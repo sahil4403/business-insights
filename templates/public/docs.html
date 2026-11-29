@@ -19,7 +19,19 @@
     <li><code>GET /mcp/server-card</code>: MCP Server Card for pre-connection discovery.</li>
     <li><code>GET /.well-known/ai-catalog.json</code>: AI Catalog that points to the Server Card.</li>
     <li><code>GET /about/</code>, <code>GET /contact/</code>, <code>GET /privacy/</code>: trust pages.</li>
+    <li><code>GET /openapi.json</code>: OpenAPI 3.1 specification for the public HTTP API.</li>
+    <li><code>GET /.well-known/api-catalog.json</code>: catalog that points to the OpenAPI specification.</li>
 </ul>
+
+<h2>Public HTTP API</h2>
+<p>The read-only API is documented at <a href="/openapi.json">/openapi.json</a>. It is public, requires no API key, and returns only product information.</p>
+<ul>
+    <li><code>GET /api/v1/site</code>: public overview, product and business names, module list.</li>
+    <li><code>GET /api/v1/resources</code>: list of public documentation and discovery resources.</li>
+    <li><code>GET /api/v1/contact</code>: public support email, GitHub links, and business region.</li>
+</ul>
+<p>Example request: <code>curl https://sahillwaghmare.pythonanywhere.com/api/v1/site</code></p>
+<p>Errors are JSON with <code>code</code>, <code>message</code>, and <code>resolution_hint</code> fields, for example when an unknown <code>/api/v1/</code> path is requested or a non-GET method is used.</p>
 
 <h2>Authentication</h2>
 <p>The business application itself is private. Pages under <code>/labour/</code>, <code>/ledger/</code>, <code>/trips/</code>, <code>/vehicles/</code>, <code>/expenses/</code>, <code>/customers/</code>, and <code>/reports/</code> require an account. The public endpoints above expose only product information and read-only tools; they do not return customer, payment, or labour records.</p>

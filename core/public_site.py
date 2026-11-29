@@ -123,6 +123,22 @@ def jsonld_payload():
                 ],
             },
             {
+                "@type": "Service",
+                "@id": f"{base}/#service",
+                "name": f"{PRODUCT_NAME} trip management",
+                "serviceType": [
+                    "Construction business management",
+                    "Trip management",
+                    "Customer ledger management",
+                ],
+                "description": (
+                    "Construction business management and trip management software "
+                    "for Shri Raj Construction & Building Materials Supplier."
+                ),
+                "provider": {"@id": org_id},
+                "url": f"{base}/login/",
+            },
+            {
                 "@type": "WebSite",
                 "@id": f"{base}/#website",
                 "url": f"{base}/",

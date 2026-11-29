@@ -75,7 +75,7 @@ class OperatorAccessMiddleware:
         if path.startswith((
             '/docs', '/about', '/contact', '/privacy', '/mcp',
             '/llms.txt', '/sitemap.xml', '/robots.txt', '/.well-known/',
-            '/server-card',
+            '/server-card', '/api/v1/', '/openapi.json',
         )):
             return True
         if path == f'/labour/{lab_id}/':

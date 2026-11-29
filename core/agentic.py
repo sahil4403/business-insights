@@ -361,6 +361,306 @@ def markdown_response(body, status=200):
     return response
 
 
+def _json_error(code, message, resolution_hint, status=400):
+    response = JsonResponse(
+        {
+            "error": {
+                "code": code,
+                "message": message,
+                "resolution_hint": resolution_hint,
+            }
+        },
+        status=status,
+    )
+    response["Cache-Control"] = "no-store"
+    return _cors(response, methods="GET, OPTIONS")
+
+
+def _api_response(payload):
+    response = JsonResponse(payload, json_dumps_params={"ensure_ascii": False})
+    response["Cache-Control"] = "public, max-age=3600"
+    return _cors(response, methods="GET, OPTIONS")
+
+
+def _openapi_response(description, schema_name):
+    return {
+        "description": description,
+        "content": {
+            "application/json": {
+                "schema": {"$ref": f"#/components/schemas/{schema_name}"}
+            }
+        },
+    }
+
+
+def _openapi_payload():
+    base = base_url()
+    method_error = _openapi_response("Method not allowed.", "ErrorV1")
+    return {
+        "openapi": "3.1.0",
+        "info": {
+            "title": "Business Insights API",
+            "version": "1.0.0",
+            "description": (
+                "Public, read-only HTTP API for Business Insights. It exposes "
+                "product information only; no authentication or API key is "
+                "required, and no customer, payment, or labour records are "
+                "available."
+            ),
+        },
+        "servers": [{"url": base, "description": "Production site"}],
+        "paths": {
+            "/api/v1/site": {
+                "get": {
+                    "operationId": "get_site_overview_v1",
+                    "summary": "Get public site overview",
+                    "description": (
+                        "Return the public product name, business name, description, "
+                        "site URLs, access note, and module list. No credentials "
+                        "are required."
+                    ),
+                    "parameters": [],
+                    "responses": {
+                        "200": _openapi_response("Public site overview.", "SiteOverviewV1"),
+                        "405": method_error,
+                    },
+                }
+            },
+            "/api/v1/resources": {
+                "get": {
+                    "operationId": "list_public_resources_v1",
+                    "summary": "List public resources",
+                    "description": (
+                        "List the public documentation, discovery files, MCP server, "
+                        "and OpenAPI specification for this site."
+                    ),
+                    "parameters": [],
+                    "responses": {
+                        "200": _openapi_response("Public resource list.", "ResourceListV1"),
+                        "405": method_error,
+                    },
+                }
+            },
+            "/api/v1/contact": {
+                "get": {
+                    "operationId": "get_contact_details_v1",
+                    "summary": "Get public contact details",
+                    "description": (
+                        "Return the public support email, GitHub links, and business "
+                        "region. No private contact records are exposed."
+                    ),
+                    "parameters": [],
+                    "responses": {
+                        "200": _openapi_response("Public contact details.", "ContactDetailsV1"),
+                        "405": method_error,
+                    },
+                }
+            },
+        },
+        "components": {
+            "schemas": {
+                "SiteOverviewV1": {
+                    "type": "object",
+                    "required": [
+                        "product",
+                        "name",
+                        "description",
+                        "url",
+                        "login_url",
+                        "access",
+                        "modules",
+                    ],
+                    "properties": {
+                        "product": {"type": "string"},
+                        "name": {"type": "string"},
+                        "description": {"type": "string"},
+                        "url": {"type": "string", "format": "uri"},
+                        "login_url": {"type": "string", "format": "uri"},
+                        "access": {"type": "string"},
+                        "modules": {"type": "array", "items": {"type": "string"}},
+                    },
+                },
+                "PublicResourceV1": {
+                    "type": "object",
+                    "required": ["title", "url", "type"],
+                    "properties": {
+                        "title": {"type": "string"},
+                        "url": {"type": "string", "format": "uri"},
+                        "type": {"type": "string"},
+                    },
+                },
+                "ResourceListV1": {
+                    "type": "object",
+                    "required": ["resources"],
+                    "properties": {
+                        "resources": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/components/schemas/PublicResourceV1"
+                            },
+                        }
+                    },
+                },
+                "ContactDetailsV1": {
+                    "type": "object",
+                    "required": ["email", "github", "github_org", "address"],
+                    "properties": {
+                        "email": {"type": "string", "format": "email"},
+                        "github": {"type": "string", "format": "uri"},
+                        "github_org": {"type": "string", "format": "uri"},
+                        "address": {
+                            "type": "object",
+                            "required": ["region", "country"],
+                            "properties": {
+                                "region": {"type": "string"},
+                                "country": {"type": "string"},
+                            },
+                        },
+                    },
+                },
+                "ErrorV1": {
+                    "type": "object",
+                    "required": ["error"],
+                    "properties": {
+                        "error": {
+                            "type": "object",
+                            "required": ["code", "message", "resolution_hint"],
+                            "properties": {
+                                "code": {"type": "string"},
+                                "message": {"type": "string"},
+                                "resolution_hint": {"type": "string"},
+                            },
+                        }
+                    },
+                },
+            }
+        },
+    }
+
+
+def _require_get(request, path):
+    if request.method in ("GET", "HEAD"):
+        return None
+    return _json_error(
+        "method_not_allowed",
+        "Only GET and HEAD are allowed for this endpoint.",
+        f"Send a GET request to {path}.",
+        status=405,
+    )
+
+
+@csrf_exempt
+def openapi_spec(request):
+    error = _require_get(request, "/openapi.json")
+    if error:
+        return error
+    return _api_response(_openapi_payload())
+
+
+@csrf_exempt
+def api_site(request):
+    error = _require_get(request, "/api/v1/site")
+    if error:
+        return error
+    base = base_url()
+    return _api_response(
+        {
+            "product": PRODUCT_NAME,
+            "name": SITE_NAME,
+            "description": SITE_DESCRIPTION,
+            "url": f"{base}/",
+            "login_url": f"{base}/login/",
+            "access": "Private application; public read-only API only.",
+            "modules": [
+                "trips",
+                "vehicles",
+                "customers",
+                "payments",
+                "expenses",
+                "labour",
+                "ledger",
+                "reports",
+            ],
+        }
+    )
+
+
+@csrf_exempt
+def api_resources(request):
+    error = _require_get(request, "/api/v1/resources")
+    if error:
+        return error
+    base = base_url()
+    return _api_response(
+        {
+            "resources": [
+                {
+                    "title": "Documentation",
+                    "url": f"{base}/docs/",
+                    "type": "text/html",
+                },
+                {
+                    "title": "MCP server",
+                    "url": f"{base}/mcp",
+                    "type": "text/html",
+                },
+                {
+                    "title": "OpenAPI specification",
+                    "url": f"{base}/openapi.json",
+                    "type": "application/json",
+                },
+                {
+                    "title": "llms.txt",
+                    "url": f"{base}/llms.txt",
+                    "type": "text/plain",
+                },
+                {
+                    "title": "Sitemap",
+                    "url": f"{base}/sitemap.xml",
+                    "type": "application/xml",
+                },
+            ]
+        }
+    )
+
+
+@csrf_exempt
+def api_contact(request):
+    error = _require_get(request, "/api/v1/contact")
+    if error:
+        return error
+    return _api_response(
+        {
+            "email": contact_email(),
+            "github": github_url(),
+            "github_org": github_org_url(),
+            "address": {
+                "region": ADDRESS_REGION,
+                "country": ADDRESS_COUNTRY,
+            },
+        }
+    )
+
+
+@csrf_exempt
+def api_catalog(request):
+    error = _require_get(request, "/.well-known/api-catalog.json")
+    if error:
+        return error
+    return _api_response(
+        {
+            "specVersion": "1.0",
+            "entries": [
+                {
+                    "identifier": "urn:air:sahillwaghmare.pythonanywhere.com:openapi:business-insights",
+                    "type": "application/openapi+json",
+                    "url": f"{base_url()}/openapi.json",
+                }
+            ],
+        }
+    )
+
+
 class AgentNegotiationMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
@@ -380,6 +680,13 @@ class AgentNegotiationMiddleware:
 
 
 def page_not_found(request, exception):
+    if request.path.startswith("/api/v1/"):
+        return _json_error(
+            "not_found",
+            "Unknown API endpoint.",
+            "Use /api/v1/site, /api/v1/resources, or /api/v1/contact.",
+            status=404,
+        )
     if prefers_markdown(request):
         base = base_url()
         path = request.path.replace("`", "\\`")
@@ -406,6 +713,7 @@ def sitemap_xml(request):
     pages = [
         ("/login/", "weekly", "1.0"),
         ("/docs/", "monthly", "0.8"),
+        ("/openapi.json", "monthly", "0.8"),
         ("/mcp", "monthly", "0.8"),
         ("/about/", "monthly", "0.5"),
         ("/contact/", "monthly", "0.5"),
@@ -443,6 +751,8 @@ Allow: /privacy/
 Allow: /llms.txt
 Allow: /sitemap.xml
 Allow: /robots.txt
+Allow: /api/v1/
+Disallow: /api/customer-search/
 Disallow: /management-portal-x99/
 Disallow: /labour/
 Disallow: /ledger/
@@ -452,7 +762,6 @@ Disallow: /expenses/
 Disallow: /customers/
 Disallow: /staff/
 Disallow: /reports/
-Disallow: /api/
 Disallow: /admin-reauth/
 Disallow: /__jserr__/
 
@@ -485,6 +794,9 @@ Do not use this site to retrieve customer, payment, expense, or labour records. 
 ## Public resources
 
 - [Documentation]({base}/docs/): API and developer documentation.
+- [OpenAPI specification]({base}/openapi.json): machine-readable OpenAPI 3.1 description of the public API.
+- [API catalog]({base}/.well-known/api-catalog.json): domain-level catalog that points to the OpenAPI specification.
+- [Public read-only API]({base}/api/v1/site): GET-only JSON endpoints for site, resources, and contact details.
 - [MCP server]({base}/mcp): Streamable HTTP MCP endpoint.
 - [MCP Server Card]({base}/mcp/server-card): server metadata for discovery.
 - [AI Catalog]({base}/.well-known/ai-catalog.json): domain-level AI discovery.
@@ -495,6 +807,10 @@ Do not use this site to retrieve customer, payment, expense, or labour records. 
 
 ## API
 
+- `GET /api/v1/site`, `GET /api/v1/resources`, and `GET /api/v1/contact` return public JSON only.
+- `GET /openapi.json` publishes the OpenAPI 3.1 specification for those endpoints.
+- No API key or account is required for the public endpoints; they never expose business records.
+- Errors are JSON objects with `code`, `message`, and `resolution_hint` fields.
 - `POST /mcp` accepts JSON-RPC 2.0 requests over Streamable HTTP.
 - Supported methods: `initialize`, `ping`, `tools/list`, and `tools/call`.
 - Public tools: `get_site_overview`, `list_public_resources`, `get_contact_details`.
