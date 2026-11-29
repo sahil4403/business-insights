@@ -1,0 +1,48 @@
+{% extends 'public_base.html' %}
+
+{% block title %}{{ product_name }} MCP Server | Model Context Protocol{% endblock %}
+{% block description %}Business Insights MCP server: public read-only tools over Streamable HTTP for AI agents.{% endblock %}
+{% block og_title %}{{ product_name }} MCP Server{% endblock %}
+{% block hero_title %}{{ product_name }} MCP Server{% endblock %}
+{% block hero_text %}Public read-only tools over the Model Context Protocol, available at <code>/mcp</code>.{% endblock %}
+
+{% block content %}
+<h1>{{ product_name }} MCP Server</h1>
+<p>The {{ product_name }} MCP server exposes public, read-only tools over the Model Context Protocol (MCP). It lets AI agents discover what {{ product_name }} does and where its public documentation lives.</p>
+
+<h2>Endpoint</h2>
+<ul>
+    <li>URL: <code>/mcp</code></li>
+    <li>Transport: Streamable HTTP</li>
+    <li>Protocol version: 2025-06-18</li>
+    <li>Requests: JSON-RPC 2.0 over HTTP POST</li>
+    <li>Authentication: none for the public read-only tools</li>
+</ul>
+
+<h2>Tools</h2>
+<ul>
+    <li><code>get_site_overview</code>: returns a public overview of {{ product_name }} and the business.</li>
+    <li><code>list_public_resources</code>: returns links to documentation and discovery files.</li>
+    <li><code>get_contact_details</code>: returns public contact and support details.</li>
+</ul>
+
+<h2>Example request</h2>
+<pre><code>curl -sS -X POST {{ site_url }}/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</code></pre>
+
+<h2>Discovery</h2>
+<ul>
+    <li>Server Card: <a href="/mcp/server-card"><code>/mcp/server-card</code></a></li>
+    <li>AI Catalog: <a href="/.well-known/ai-catalog.json"><code>/.well-known/ai-catalog.json</code></a></li>
+    <li>Documentation: <a href="/docs/"><code>/docs/</code></a></li>
+</ul>
+
+<h2>Links</h2>
+<ul>
+    <li><a href="/docs/">Documentation</a></li>
+    <li><a href="/llms.txt">llms.txt</a></li>
+    <li><a href="/sitemap.xml">Sitemap</a></li>
+</ul>
+{% endblock %}

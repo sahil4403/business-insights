@@ -24,9 +24,37 @@ from django.conf.urls.static import static
 from django.urls import include, path
 from django.views.generic import TemplateView
 from authentication.views import staff_manage
+from core import agentic
 from core.views import custom_admin_login, js_error_beacon
 
+handler404 = "core.agentic.page_not_found"
+
 urlpatterns = [
+    path("llms.txt", agentic.llms_txt, name="llms_txt"),
+    path("robots.txt", agentic.robots_txt, name="robots_txt"),
+    path("sitemap.xml", agentic.sitemap_xml, name="sitemap_xml"),
+    path("about/", agentic.about_page, name="about"),
+    path("about", agentic.about_page),
+    path("contact/", agentic.contact_page, name="contact"),
+    path("contact", agentic.contact_page),
+    path("privacy/", agentic.privacy_page, name="privacy"),
+    path("privacy", agentic.privacy_page),
+    path("docs/", agentic.docs_page, name="docs"),
+    path("docs", agentic.docs_page),
+    path("mcp/server-card", agentic.mcp_server_card, name="mcp_server_card"),
+    path("mcp/server-card/", agentic.mcp_server_card),
+    path("server-card", agentic.mcp_server_card),
+    path("server-card/", agentic.mcp_server_card),
+    path(".well-known/ai-catalog.json", agentic.ai_catalog, name="ai_catalog"),
+    path(".well-known/mcp.json", agentic.mcp_manifest_legacy, name="mcp_manifest_legacy"),
+    path(
+        ".well-known/mcp/server-card.json",
+        agentic.mcp_server_card_legacy,
+        name="mcp_server_card_legacy",
+    ),
+    path("mcp", agentic.mcp_endpoint, name="mcp"),
+    path("mcp/", agentic.mcp_endpoint),
+
     path("management-portal-x99/login/", custom_admin_login, name='admin_login_custom'),
     path("management-portal-x99/", admin.site.urls),
     path("ledger/", include("ledger.urls")),

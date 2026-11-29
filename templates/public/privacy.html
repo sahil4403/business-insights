@@ -1,0 +1,37 @@
+{% extends 'public_base.html' %}
+
+{% block title %}Privacy Policy | {{ site_name }}{% endblock %}
+{% block description %}How Business Insights stores and protects business records, cookies, and personal data.{% endblock %}
+{% block og_title %}Privacy Policy | {{ site_name }}{% endblock %}
+{% block hero_title %}Privacy Policy{% endblock %}
+{% block hero_text %}What {{ product_name }} stores, how cookies are used, and how to contact us about your data.{% endblock %}
+
+{% block content %}
+<h1>Privacy Policy</h1>
+<p>{{ product_name }} is an internal business management system for Shri Raj Construction &amp; Building Materials Supplier. This policy explains what data the system stores and how it is handled.</p>
+
+<h2>Data we store</h2>
+<p>The system stores business records such as trips, vehicles, customers, payments, expenses, labour attendance and wages, ledger entries, and the names and contact details of customers, drivers, and labourers. These records are used only to run the business.</p>
+
+<h2>Cookies and local storage</h2>
+<p>{{ product_name }} uses a session cookie to keep signed-in users logged in, a CSRF cookie to protect forms, and browser local storage to remember the light or dark theme. We do not use advertising cookies or third-party analytics trackers.</p>
+
+<h2>Third-party services</h2>
+<p>Pages load fonts from Google Fonts. The hosting provider processes requests to serve the site. No business records are sent to advertising or analytics providers.</p>
+
+<h2>Access and retention</h2>
+<p>Access is limited to authorised users. Records are retained while they are needed for business, accounting, and legal purposes. Backups are stored securely and kept for a limited period.</p>
+
+<h2>Your choices</h2>
+<p>To request access, correction, or deletion of your personal data, contact us by email. We will respond after verifying the request.</p>
+
+<h2>Contact</h2>
+<p>Email: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>
+<p><a href="/contact/">Contact page</a></p>
+
+<h2>Links</h2>
+<ul>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/docs/">Documentation</a></li>
+</ul>
+{% endblock %}

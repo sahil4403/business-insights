@@ -20,6 +20,23 @@ DEBUG = os.getenv("DJANGO_DEBUG", "False").lower() == "true"
 
 ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
 
+PUBLIC_SITE_URL = os.getenv(
+    "PUBLIC_SITE_URL",
+    "https://sahillwaghmare.pythonanywhere.com",
+).rstrip("/")
+PUBLIC_CONTACT_EMAIL = os.getenv(
+    "PUBLIC_CONTACT_EMAIL",
+    "sahil4403@users.noreply.github.com",
+)
+PUBLIC_GITHUB_URL = os.getenv(
+    "PUBLIC_GITHUB_URL",
+    "https://github.com/sahil4403/business-insights",
+)
+PUBLIC_GITHUB_ORG_URL = os.getenv(
+    "PUBLIC_GITHUB_ORG_URL",
+    "https://github.com/sahil4403",
+)
+
 # Set DJANGO_ENABLE_HTTPS=True only when serving over HTTPS (e.g. behind nginx/caddy with SSL).
 ENABLE_HTTPS = os.getenv("DJANGO_ENABLE_HTTPS", "False").lower() == "true"
 
@@ -69,6 +86,7 @@ MIDDLEWARE = [
     "django.middleware.gzip.GZipMiddleware",
     "core.no_cache.NoCacheMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "core.agentic.AgentNegotiationMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -97,6 +115,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "core.context_processors.public_site",
             ],
             "loaders": [
                 ("django.template.loaders.cached.Loader", [

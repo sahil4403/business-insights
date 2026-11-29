@@ -1,0 +1,32 @@
+{% extends 'public_base.html' %}
+
+{% block title %}Contact {{ site_name }} | {{ product_name }}{% endblock %}
+{% block description %}Contact Shri Raj Construction for support, account access, and questions about Business Insights.{% endblock %}
+{% block og_title %}Contact {{ site_name }} | {{ product_name }}{% endblock %}
+{% block hero_title %}Contact us{% endblock %}
+{% block hero_text %}Support, account access, and business contact details for {{ product_name }}.{% endblock %}
+
+{% block content %}
+<h1>Contact Shri Raj Construction</h1>
+<p>For questions about {{ product_name }}, data access, account setup, or this website, use the channels below.</p>
+
+<h2>Support and technical contact</h2>
+<p>Email: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>
+<p>GitHub issues: <a href="{{ github_url }}/issues">{{ github_url }}/issues</a></p>
+
+<h2>Business location</h2>
+<p>Shri Raj Construction &amp; Building Materials Supplier<br>Vidarbha, Maharashtra, India</p>
+
+<h2>Accounts and access</h2>
+<p>{{ product_name }} is an internal system. Accounts are created by the administrator. If you need access, contact the administrator with your name, role, and the work you need to perform. Do not share passwords or session links.</p>
+
+<h2>Security reports</h2>
+<p>If you believe you found a security issue, contact us privately by email before publishing details. Include the URL, a description, and steps to reproduce.</p>
+
+<h2>Links</h2>
+<ul>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/docs/">Documentation</a></li>
+    <li><a href="/privacy/">Privacy</a></li>
+</ul>
+{% endblock %}

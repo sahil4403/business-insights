@@ -1,0 +1,45 @@
+{% extends 'public_base.html' %}
+
+{% block title %}{{ product_name }} API Documentation | {{ site_name }}{% endblock %}
+{% block description %}Public API, MCP, and discovery documentation for Business Insights, the construction business management system.{% endblock %}
+{% block og_title %}{{ product_name }} API Documentation{% endblock %}
+{% block hero_title %}{{ product_name }} API Documentation{% endblock %}
+{% block hero_text %}Public endpoints, MCP tools, and discovery files for developers and AI agents.{% endblock %}
+
+{% block content %}
+<h1>{{ product_name }} API Documentation</h1>
+<p>{{ product_name }} is the construction business management system for Shri Raj Construction &amp; Building Materials Supplier. This page documents the public, machine-readable interfaces for developers and AI agents.</p>
+
+<h2>Public endpoints</h2>
+<ul>
+    <li><code>GET /llms.txt</code>: agent guidance and product overview.</li>
+    <li><code>GET /sitemap.xml</code>: XML sitemap of public pages.</li>
+    <li><code>GET /robots.txt</code>: crawler rules.</li>
+    <li><code>POST /mcp</code>: MCP JSON-RPC endpoint over Streamable HTTP.</li>
+    <li><code>GET /mcp/server-card</code>: MCP Server Card for pre-connection discovery.</li>
+    <li><code>GET /.well-known/ai-catalog.json</code>: AI Catalog that points to the Server Card.</li>
+    <li><code>GET /about/</code>, <code>GET /contact/</code>, <code>GET /privacy/</code>: trust pages.</li>
+</ul>
+
+<h2>Authentication</h2>
+<p>The business application itself is private. Pages under <code>/labour/</code>, <code>/ledger/</code>, <code>/trips/</code>, <code>/vehicles/</code>, <code>/expenses/</code>, <code>/customers/</code>, and <code>/reports/</code> require an account. The public endpoints above expose only product information and read-only tools; they do not return customer, payment, or labour records.</p>
+
+<h2>MCP server</h2>
+<p>The MCP server uses the Streamable HTTP transport at <code>/mcp</code>. It supports protocol version 2025-06-18 and exposes read-only tools:</p>
+<ul>
+    <li><code>get_site_overview</code>: public overview of the product and the business.</li>
+    <li><code>list_public_resources</code>: links to documentation and discovery files.</li>
+    <li><code>get_contact_details</code>: public contact and support details.</li>
+</ul>
+<p>The Server Card is available at <code>/mcp/server-card</code>. See the <a href="/mcp">MCP server page</a> for an example request.</p>
+
+<h2>Source code</h2>
+<p>The application source is published at <a href="{{ github_url }}">{{ github_url }}</a>. The organisation page is <a href="{{ github_org_url }}">{{ github_org_url }}</a>.</p>
+
+<h2>Links</h2>
+<ul>
+    <li><a href="/mcp">MCP server page</a></li>
+    <li><a href="/llms.txt">llms.txt</a></li>
+    <li><a href="/sitemap.xml">Sitemap</a></li>
+</ul>
+{% endblock %}

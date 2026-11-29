@@ -1,0 +1,113 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0d423a">
+    <title>{% block title %}{{ product_name }} | {{ site_name }}{% endblock %}</title>
+    <meta name="description" content="{% block description %}{{ site_description }}{% endblock %}">
+    <meta name="keywords" content="{{ site_keywords }}">
+    <link rel="canonical" href="{{ site_url }}{% block canonical %}{{ canonical_path }}{% endblock %}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ site_name }}">
+    <meta property="og:title" content="{% block og_title %}{{ product_name }} | {{ site_name }}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}{{ site_description }}{% endblock %}">
+    <meta property="og:url" content="{{ site_url }}{{ canonical_path }}">
+    <meta property="og:image" content="{{ site_url }}{% static 'icons/og-image.png' %}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{% block twitter_title %}{{ product_name }} | {{ site_name }}{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}{{ site_description }}{% endblock %}">
+    <meta name="twitter:image" content="{{ site_url }}{% static 'icons/og-image.png' %}">
+    {% include 'partials/site_jsonld.html' %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@500;600;700&display=swap">
+    <style>
+        :root { --brand: #16665a; --brand-dark: #115248; --ink: #0f172a; --muted: #475569; --line: #e2e8f0; --surface: #ffffff; --page: #f1f5f9; }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--page); color: var(--ink); font-family: "Fira Sans", ui-sans-serif, system-ui, sans-serif; line-height: 1.65; }
+        a { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+        a:hover { color: var(--brand-dark); }
+        .wrap { max-width: 960px; margin: 0 auto; padding: 0 1.25rem; }
+        header { background: linear-gradient(160deg, #115248 0%, #0d423a 60%, #09312b 100%); color: #fff; }
+        .topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1rem 0; }
+        .brand { display: inline-flex; align-items: center; gap: .75rem; color: #fff; text-decoration: none; font-weight: 800; letter-spacing: -.01em; }
+        .brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: .8rem; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); }
+        .brand small { display: block; font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+        nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: .35rem .9rem; font-size: .88rem; font-weight: 600; }
+        nav a { color: rgba(255,255,255,.82); text-decoration: none; }
+        nav a:hover { color: #fff; }
+        .hero { padding: 2.5rem 0 2.8rem; }
+        .hero h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1.15; letter-spacing: -.03em; }
+        .hero p { margin: .9rem 0 0; max-width: 48rem; color: rgba(255,255,255,.75); font-size: 1.02rem; }
+        main { padding: 2.2rem 0 3rem; }
+        .card { background: var(--surface); border: 1px solid var(--line); border-radius: 1.1rem; box-shadow: 0 1px 3px rgba(15,23,42,.06); padding: 1.6rem; }
+        main h1 { font-size: 1.9rem; line-height: 1.2; letter-spacing: -.02em; margin: 0 0 1rem; }
+        main h2 { font-size: 1.2rem; margin: 1.8rem 0 .6rem; letter-spacing: -.01em; }
+        main p, main li { color: var(--muted); }
+        main ul { padding-left: 1.25rem; }
+        main code { font-family: "Fira Code", ui-monospace, monospace; font-size: .88em; background: #f1f5f9; border: 1px solid var(--line); border-radius: .35rem; padding: .1rem .35rem; }
+        main pre { background: #0f172a; color: #e2e8f0; padding: 1rem; border-radius: .8rem; overflow-x: auto; }
+        main pre code { background: transparent; border: 0; color: inherit; padding: 0; }
+        .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+        .tile { border: 1px solid var(--line); border-radius: .9rem; padding: 1rem; background: #f8fafc; }
+        .tile strong { display: block; margin-bottom: .25rem; }
+        footer { border-top: 1px solid var(--line); background: #fff; padding: 1.5rem 0 2rem; font-size: .85rem; color: var(--muted); }
+        footer nav { margin: 0; }
+        footer a { color: var(--muted); }
+        .footer-links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-bottom: .5rem; }
+        @media (max-width: 640px) { nav { margin-left: 0; width: 100%; } .hero { padding: 1.8rem 0 2rem; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="wrap">
+            <div class="topbar">
+                <a class="brand" href="/login/">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M8 10h.01"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 14h.01"/><path d="M16 14h.01"/></svg>
+                    </span>
+                    <span>Shri Raj Construction<small>&amp; Building Materials Supplier</small></span>
+                </a>
+                <nav aria-label="Public pages">
+                    <a href="/docs/">Docs</a>
+                    <a href="/mcp">MCP</a>
+                    <a href="/about/">About</a>
+                    <a href="/contact/">Contact</a>
+                    <a href="/privacy/">Privacy</a>
+                </nav>
+            </div>
+        </div>
+        <div class="wrap hero">
+            <h1>{% block hero_title %}{{ product_name }}{% endblock %}</h1>
+            <p>{% block hero_text %}{{ site_description }}{% endblock %}</p>
+        </div>
+    </header>
+    <main>
+        <div class="wrap">
+            <article class="card">
+                {% block content %}{% endblock %}
+            </article>
+        </div>
+    </main>
+    <footer>
+        <div class="wrap">
+            <div class="footer-links">
+                <a href="/login/">Login</a>
+                <a href="/docs/">Documentation</a>
+                <a href="/mcp">MCP server</a>
+                <a href="/llms.txt">llms.txt</a>
+                <a href="/sitemap.xml">Sitemap</a>
+                <a href="/about/">About</a>
+                <a href="/contact/">Contact</a>
+                <a href="/privacy/">Privacy</a>
+                <a href="{{ github_url }}">GitHub</a>
+            </div>
+            <p>{{ site_name }} · {{ product_name }} production system</p>
+        </div>
+    </footer>
+</body>
+</html>

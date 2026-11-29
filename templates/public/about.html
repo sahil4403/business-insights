@@ -1,0 +1,35 @@
+{% extends 'public_base.html' %}
+
+{% block title %}About {{ product_name }} | {{ site_name }}{% endblock %}
+{% block description %}About Shri Raj Construction and Business Insights, the internal construction business management system.{% endblock %}
+{% block og_title %}About {{ product_name }} | {{ site_name }}{% endblock %}
+{% block hero_title %}About Shri Raj Construction{% endblock %}
+{% block hero_text %}The business behind {{ product_name }}, and the software that runs its daily records.{% endblock %}
+
+{% block content %}
+<h1>About Shri Raj Construction and {{ product_name }}</h1>
+<p>Shri Raj Construction &amp; Building Materials Supplier is a construction and building-materials supply business operating in the Vidarbha region of Maharashtra, India. The business supplies sand, gravel, cement, and other building materials, and operates tractors, Hyva trucks, and JCB machines for delivery and site work.</p>
+<p>{{ product_name }} is the internal software system that runs the day-to-day record keeping for the business. It replaces scattered notebooks and spreadsheets with one shared source of truth for trips, payments, expenses, vehicles, customers, and labour.</p>
+
+<h2>What the system manages</h2>
+<ul>
+    <li>Trips, drivers, vehicles, and JCB hours.</li>
+    <li>Customer ledgers, payments, and outstanding balances.</li>
+    <li>Expenses, payment reports, and vehicle document expiry alerts.</li>
+    <li>Labour wages, rozi, advances, holidays, and settlements.</li>
+</ul>
+
+<h2>Who uses it</h2>
+<p>Owners, office staff, and site operators use {{ product_name }}. Access is role-based: administrators manage the full business, while operators see only their own work. The system is a production internal tool, not a public marketplace or consumer app.</p>
+
+<h2>Technology</h2>
+<p>{{ product_name }} is a Django web application with a server-rendered interface and a mobile-friendly layout. Public documentation, an MCP server, and machine-readable discovery files are available for AI agents and developers.</p>
+
+<h2>Links</h2>
+<ul>
+    <li><a href="/docs/">Documentation</a></li>
+    <li><a href="/contact/">Contact</a></li>
+    <li><a href="/privacy/">Privacy</a></li>
+    <li><a href="{{ github_url }}">GitHub repository</a></li>
+</ul>
+{% endblock %}

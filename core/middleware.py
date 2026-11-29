@@ -72,6 +72,12 @@ class OperatorAccessMiddleware:
             return True
         if path.startswith('/static/') or path.startswith('/media/'):
             return True
+        if path.startswith((
+            '/docs', '/about', '/contact', '/privacy', '/mcp',
+            '/llms.txt', '/sitemap.xml', '/robots.txt', '/.well-known/',
+            '/server-card',
+        )):
+            return True
         if path == f'/labour/{lab_id}/':
             return True
         if path == '/labour/jcb/trips/add/':

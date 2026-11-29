@@ -4,8 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#0d423a">
-    <title>Login | Shri Raj Construction & Building Materials Supplier</title>
     {% load static %}
+    <title>{{ product_name }} | Construction Business Management | Shri Raj Construction</title>
+    <meta name="description" content="{{ site_description }}">
+    <meta name="keywords" content="{{ site_keywords }}">
+    <link rel="canonical" href="{{ site_url }}/login/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ site_name }}">
+    <meta property="og:title" content="{{ product_name }} | Construction Business Management">
+    <meta property="og:description" content="{{ site_description }}">
+    <meta property="og:url" content="{{ site_url }}/login/">
+    <meta property="og:image" content="{{ site_url }}{% static 'icons/og-image.png' %}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ product_name }} | Construction Business Management">
+    <meta name="twitter:description" content="{{ site_description }}">
+    <meta name="twitter:image" content="{{ site_url }}{% static 'icons/og-image.png' %}">
+    {% include 'partials/site_jsonld.html' %}
     <script>
     /* Theme pre-render (same as base.html): saved theme first paint se pehle. */
     try {
@@ -26,6 +42,7 @@
         html { -webkit-tap-highlight-color: transparent; }
         body { font-feature-settings: "ss01"; }
         :focus-visible { outline: 2px solid #7fbcb0; outline-offset: 2px; border-radius: 4px; }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
         .icon { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
         .icon-sm { width: 1rem; height: 1rem; }
@@ -67,6 +84,17 @@
 </head>
 
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen antialiased">
+
+<h1 class="sr-only">Business Insights — Construction Business Management System for Shri Raj Construction</h1>
+
+<noscript>
+    <section aria-label="About Business Insights" style="max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 0; font-family: 'Fira Sans', ui-sans-serif, system-ui, sans-serif; color: #0f172a;">
+        <h2 style="margin: 0 0 .5rem; font-size: 1.35rem;">Business Insights — Construction Business Management</h2>
+        <p style="margin: 0 0 .75rem; color: #475569; line-height: 1.65;">Business Insights is the internal business management system for Shri Raj Construction &amp; Building Materials Supplier. It brings daily trips, vehicles, customers, payments, expenses, labour wages, and ledger statements into one place so the team can track revenue, outstanding balances, and profitability.</p>
+        <p style="margin: 0 0 .5rem; color: #475569; line-height: 1.65;"><strong>What the system covers:</strong> trip management for tractors, Hyva trucks, and JCB machines; customer ledgers with opening balances, trip charges, payments, and outstanding statements; expense tracking, payment reports, and vehicle document expiry alerts; and labour management with daily wages (rozi), advances, holidays, and settlement statements.</p>
+        <p style="margin: 0; color: #475569; line-height: 1.65;">Access to business records requires an account issued by the administrator. Public documentation is available at <a href="/docs/">/docs/</a>, the sitemap at <a href="/sitemap.xml">/sitemap.xml</a>, and agent guidance at <a href="/llms.txt">/llms.txt</a>.</p>
+    </section>
+</noscript>
 
 <button type="button" onclick="__toggleTheme()" title="Dark mode on/off" aria-label="Toggle dark mode" class="theme-toggle-btn fixed top-4 right-4 z-50 h-10 w-10 rounded-xl bg-white/80 backdrop-blur border border-slate-200 text-slate-600 flex items-center justify-center transition active:scale-95" style="cursor:pointer;">
     <svg class="icon-md theme-icon-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -145,7 +173,7 @@
                 <div class="inline-flex h-16 w-16 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white items-center justify-center shadow-lg mb-4">
                     <svg class="icon-xl" aria-hidden="true"><use href="#i-logo"/></svg>
                 </div>
-                <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Shri Raj Construction</h1>
+                <p class="text-xl font-extrabold text-slate-900 tracking-tight">Shri Raj Construction</p>
                 <p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mt-1">& Building Materials Supplier</p>
             </div>
 
