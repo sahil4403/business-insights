@@ -1,6 +1,7 @@
+import csv
 from datetime import date
 from decimal import Decimal
-from io import BytesIO
+from io import BytesIO, StringIO
 
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
@@ -3978,3 +3979,224 @@ class MinimumEarningSettingsTest(TestCase):
         self.client.force_login(self.operator_user)
         response = self.client.get(reverse('labour:minimum_earning'))
         self.assertEqual(response.status_code, 302)
+
+
+class TractorTripExportTest(TestCase):
+    def setUp(self):
+        user_model = get_user_model()
+        self.user = user_model.objects.create_user(
+            username='tractor-export-tester',
+            password='test-password-123',
+        )
+        self.client.force_login(self.user)
+        self.tractor = Labour.objects.create(
+            name='Tractor Ram',
+            category='TRACTOR',
+            base_daily_rate=Decimal('450.00'),
+            is_active=True,
+            status='ACTIVE',
+        )
+        self.hyva = Labour.objects.create(
+            name='Hyva Shyam',
+            category='HYVA_DRIVER',
+            is_active=True,
+            status='ACTIVE',
+            is_driver=True,
+        )
+        self._trip(date(2026, 11, 1), 6, 'HAND', self.tractor)
+        self._trip(date(2026, 11, 2), 32, 'JCB', self.tractor)
+        self._trip(date(2026, 11, 2), 4, 'HAND', self.tractor)
+        self._trip(date(2026, 11, 5), 15, 'JCB', self.tractor)
+        self._trip(date(2026, 11, 5), 5, 'HAND', self.tractor)
+        self._trip(date(2026, 10, 31), 10, 'HAND', self.tractor)
+        self._trip(date(2026, 11, 3), 99, 'HAND', self.hyva)
+
+    def _trip(self, day, trips, fill_type, labour):
+        group = LabourTripGroup.objects.create(
+            date=day,
+            trip_count=trips,
+            fill_type=fill_type,
+            rate_per_trip=Decimal('450.00'),
+        )
+        group.labourers.add(labour)
+        return group
+
+    def test_tractor_page_shows_export_dialog(self):
+        response = self.client.get(
+            reverse('labour:trips'),
+            {'category': 'TRACTOR'},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="tractor-export-dialog"')
+        self.assertContains(response, 'Export Tractor Trips')
+
+    def test_non_tractor_page_hides_export_dialog(self):
+        response = self.client.get(
+            reverse('labour:trips'),
+            {'category': 'HYVA_DRIVER'},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'id="tractor-export-dialog"')
+
+    def test_viewer_can_open_and_use_tractor_export(self):
+        from django.contrib.auth.models import Group
+
+        viewer = get_user_model().objects.create_user(
+            username='tractor-export-viewer',
+            password='test-password-123',
+        )
+        viewer.groups.add(Group.objects.get_or_create(name='Viewer')[0])
+        self.client.force_login(viewer)
+
+        page = self.client.get(
+            reverse('labour:trips'),
+            {'category': 'TRACTOR'},
+        )
+        self.assertContains(page, 'id="tractor-export-dialog"')
+
+        response = self.client.get(
+            '/labour/trips/export/',
+            {'mode': 'month', 'month': '2026-11', 'export': 'csv'},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('02-Nov-2026', response.content.decode())
+
+    def test_month_csv_contains_date_summary_and_month_total(self):
+        response = self.client.get(
+            '/labour/trips/export/',
+            {'mode': 'month', 'month': '2026-11', 'export': 'csv'},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response['Content-Type'].startswith('text/csv'))
+        self.assertIn(
+            'tractor-trips-November-2026.csv',
+            response['Content-Disposition'],
+        )
+        rows = list(csv.reader(StringIO(response.content.decode())))
+        self.assertEqual(
+            rows[0],
+            ['Month', 'Date', 'Total Trips', 'JCB', 'HAND'],
+        )
+        self.assertIn(
+            ['November 2026', '02-Nov-2026', '36', '32', '4'],
+            rows,
+        )
+        self.assertIn(
+            ['November 2026', '05-Nov-2026', '20', '15', '5'],
+            rows,
+        )
+        self.assertIn(
+            ['November 2026', 'Month Total', '62', '47', '15'],
+            rows,
+        )
+        self.assertFalse(
+            any('31-Oct-2026' in cell for row in rows for cell in row)
+        )
+        self.assertFalse(
+            any('03-Nov-2026' in cell for row in rows for cell in row)
+        )
+
+    def test_custom_range_excel_contains_only_selected_dates(self):
+        response = self.client.get(
+            '/labour/trips/export/',
+            {
+                'mode': 'range',
+                'from_date': '2026-11-02',
+                'to_date': '2026-11-05',
+                'export': 'excel',
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(
+            response['Content-Type'].startswith(
+                'application/vnd.openxmlformats-officedocument'
+            )
+        )
+        workbook = load_workbook(
+            filename=BytesIO(response.content),
+            read_only=True,
+        )
+        rows = [
+            [cell.value for cell in row]
+            for row in workbook.active.iter_rows()
+        ]
+        header = next(row for row in rows if row[:2] == ['Month', 'Date'])
+        self.assertEqual(
+            header[:5],
+            ['Month', 'Date', 'Total Trips', 'JCB', 'HAND'],
+        )
+        self.assertTrue(any(
+            row[1] == '02-Nov-2026'
+            and row[2] == 36
+            and row[3] == 32
+            and row[4] == 4
+            for row in rows
+        ))
+        self.assertTrue(any(
+            row[1] == '05-Nov-2026'
+            and row[2] == 20
+            and row[3] == 15
+            and row[4] == 5
+            for row in rows
+        ))
+        self.assertFalse(any(row[1] == '01-Nov-2026' for row in rows))
+        self.assertTrue(any(
+            row[1] == 'Month Total'
+            and row[2] == 56
+            and row[3] == 47
+            and row[4] == 9
+            for row in rows
+        ))
+
+    def test_reversed_custom_range_is_normalized(self):
+        response = self.client.get(
+            '/labour/trips/export/',
+            {
+                'mode': 'range',
+                'from_date': '2026-11-05',
+                'to_date': '2026-11-02',
+                'export': 'csv',
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        body = response.content.decode()
+        self.assertIn('02-Nov-2026', body)
+        self.assertIn('05-Nov-2026', body)
+        self.assertNotIn('01-Nov-2026', body)
+
+    def test_month_pdf_is_valid_and_contains_summary(self):
+        from pypdf import PdfReader
+
+        response = self.client.get(
+            '/labour/trips/export/',
+            {'mode': 'month', 'month': '2026-11', 'export': 'pdf'},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response['Content-Type'].startswith('application/pdf'))
+        text = '\n'.join(
+            (page.extract_text() or '')
+            for page in PdfReader(BytesIO(response.content)).pages
+        )
+        self.assertIn('TRACTOR TRIP SUMMARY', text)
+        self.assertIn('02-Nov-2026', text)
+        self.assertIn('Month Total', text)
+
+    def test_empty_range_csv_says_no_trips_found(self):
+        response = self.client.get(
+            '/labour/trips/export/',
+            {
+                'mode': 'range',
+                'from_date': '2025-01-01',
+                'to_date': '2025-01-02',
+                'export': 'csv',
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('No trips found', response.content.decode())

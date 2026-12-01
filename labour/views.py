@@ -1843,13 +1843,349 @@ def trip_group_list(request):
         add_label = '＋ Add Trip'
         page_title = 'Tractor Trip Entries' if category == 'TRACTOR' else 'Trip Entries'
 
+    today = timezone.localdate()
     return render(request, 'labour/trip_group_list.html', {
         'years': years,
         'page_title': page_title,
         'category': category,
         'add_url': add_url,
         'add_label': add_label,
+        'export_default_month': today.strftime('%Y-%m'),
+        'export_default_from': today.replace(day=1).isoformat(),
+        'export_default_to': today.isoformat(),
     })
+
+
+def _tractor_trip_export_summary(groups):
+    months = []
+    month_by_key = {}
+    label_totals = defaultdict(int)
+    grand_total = 0
+
+    for group in groups:
+        month_key = (group.date.year, group.date.month)
+        month = month_by_key.get(month_key)
+        if month is None:
+            month = {
+                'label': group.date.strftime('%B %Y'),
+                'days': [],
+                'day_by_date': {},
+                'total': 0,
+                'loads': defaultdict(int),
+            }
+            month_by_key[month_key] = month
+            months.append(month)
+
+        day = month['day_by_date'].get(group.date)
+        if day is None:
+            day = {
+                'date': group.date,
+                'label': group.date.strftime('%d-%b-%Y'),
+                'total': 0,
+                'loads': defaultdict(int),
+            }
+            month['day_by_date'][group.date] = day
+            month['days'].append(day)
+
+        label = group.load_label if group.load_type else group.fill_type
+        day['total'] += group.trip_count
+        month['total'] += group.trip_count
+        grand_total += group.trip_count
+
+        if label:
+            day['loads'][label] += group.trip_count
+            month['loads'][label] += group.trip_count
+            label_totals[label] += group.trip_count
+
+    labels = [label for label in ('JCB', 'HAND') if label in label_totals]
+    labels.extend(
+        sorted(label for label in label_totals if label not in ('JCB', 'HAND'))
+    )
+
+    for month in months:
+        month['days'].sort(key=lambda day: day['date'])
+
+    return {
+        'months': months,
+        'labels': labels,
+        'grand_total': grand_total,
+        'label_totals': [label_totals.get(label, 0) for label in labels],
+        'day_count': sum(len(month['days']) for month in months),
+    }
+
+
+def _tractor_trip_csv_response(summary, filename):
+    import csv as _csv
+
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    writer = _csv.writer(response)
+    writer.writerow(['Month', 'Date', 'Total Trips', *summary['labels']])
+
+    if not summary['months']:
+        writer.writerow(['', 'No trips found', 0, *([0] * len(summary['labels']))])
+        return response
+
+    for month in summary['months']:
+        for day in month['days']:
+            writer.writerow([
+                month['label'],
+                day['label'],
+                day['total'],
+                *[day['loads'].get(label, 0) for label in summary['labels']],
+            ])
+        writer.writerow([
+            month['label'],
+            'Month Total',
+            month['total'],
+            *[month['loads'].get(label, 0) for label in summary['labels']],
+        ])
+
+    if len(summary['months']) > 1:
+        writer.writerow([
+            'All Months',
+            'Grand Total',
+            summary['grand_total'],
+            *summary['label_totals'],
+        ])
+
+    return response
+
+
+def _tractor_trip_excel_response(summary, filename):
+    from openpyxl.styles import Alignment, PatternFill
+    from openpyxl.utils import get_column_letter
+
+    workbook = Workbook()
+    worksheet = workbook.active
+    worksheet.title = 'Tractor Trips'
+    headers = ['Month', 'Date', 'Total Trips', *summary['labels']]
+    worksheet.append(headers)
+
+    if not summary['months']:
+        worksheet.append(['', 'No trips found', 0, *([0] * len(summary['labels']))])
+    else:
+        for month in summary['months']:
+            for day in month['days']:
+                worksheet.append([
+                    month['label'],
+                    day['label'],
+                    day['total'],
+                    *[day['loads'].get(label, 0) for label in summary['labels']],
+                ])
+            worksheet.append([
+                month['label'],
+                'Month Total',
+                month['total'],
+                *[month['loads'].get(label, 0) for label in summary['labels']],
+            ])
+
+        if len(summary['months']) > 1:
+            worksheet.append([
+                'All Months',
+                'Grand Total',
+                summary['grand_total'],
+                *summary['label_totals'],
+            ])
+
+    header_fill = PatternFill('solid', fgColor='16665A')
+    total_fill = PatternFill('solid', fgColor='EEF7F5')
+
+    for cell in worksheet[1]:
+        cell.font = Font(bold=True, color='FFFFFF')
+        cell.fill = header_fill
+        cell.alignment = Alignment(horizontal='center', vertical='center')
+
+    for row in worksheet.iter_rows(min_row=2, max_col=len(headers)):
+        for cell in row:
+            cell.alignment = Alignment(
+                horizontal='left' if cell.column <= 2 else 'center',
+                vertical='center',
+            )
+        if row[1].value == 'Month Total' or row[0].value == 'All Months':
+            for cell in row:
+                cell.font = Font(bold=True, color='0D423A')
+                cell.fill = total_fill
+
+    worksheet.column_dimensions['A'].width = 20
+    worksheet.column_dimensions['B'].width = 16
+    worksheet.column_dimensions['C'].width = 14
+    for index in range(4, len(headers) + 1):
+        worksheet.column_dimensions[get_column_letter(index)].width = 12
+    worksheet.freeze_panes = 'A2'
+
+    response = HttpResponse(
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    workbook.save(response)
+    return response
+
+
+def _tractor_trip_pdf_response(summary, period_label, filename):
+    from core.pdf_utils import (
+        apply_data_table_style,
+        build_pdf_header_elements,
+        build_summary_cards,
+        finish_document,
+        get_indian_current_time_str,
+        get_pdf_styles,
+        get_registered_font,
+    )
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.units import mm
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table
+
+    font_name = get_registered_font()
+    styles = get_pdf_styles(font_name)
+    buffer = BytesIO()
+    document = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        rightMargin=18 * mm,
+        leftMargin=18 * mm,
+        topMargin=16 * mm,
+        bottomMargin=18 * mm,
+    )
+
+    elements = build_pdf_header_elements(
+        font_name=font_name,
+        report_title='Tractor Trip Summary',
+        report_subtitle=period_label,
+        extra_meta=f'Generated on: {get_indian_current_time_str()}',
+    )
+
+    cards = [
+        {'label': 'Total Trips', 'value': summary['grand_total']},
+        {'label': 'Days', 'value': summary['day_count']},
+    ]
+    for index, label in enumerate(summary['labels']):
+        cards.append({
+            'label': label,
+            'value': summary['label_totals'][index],
+            'color': '#d97706' if label == 'JCB' else '#16665a',
+        })
+    elements.append(build_summary_cards(cards, font_name, columns=len(cards)))
+    elements.append(Spacer(1, 12))
+
+    if not summary['months']:
+        elements.append(Paragraph(
+            'No trips found for selected period.',
+            styles['body'],
+        ))
+    else:
+        available_width = 174 * mm
+        date_width = 52 * mm
+        total_width = 34 * mm
+        label_width = (
+            (available_width - date_width - total_width)
+            / max(len(summary['labels']), 1)
+        )
+
+        for month in summary['months']:
+            elements.append(Paragraph(f"<b>{month['label']}</b>", styles['body']))
+            elements.append(Spacer(1, 4))
+            data = [[
+                Paragraph('<b>Date</b>', styles['header']),
+                Paragraph('<b>Total Trips</b>', styles['header_c']),
+            ]]
+            data[0].extend(
+                Paragraph(f'<b>{label}</b>', styles['header_c'])
+                for label in summary['labels']
+            )
+
+            for day in month['days']:
+                row = [
+                    Paragraph(day['label'], styles['body']),
+                    Paragraph(str(day['total']), styles['body_c']),
+                ]
+                row.extend(
+                    Paragraph(str(day['loads'].get(label, 0)), styles['body_c'])
+                    for label in summary['labels']
+                )
+                data.append(row)
+
+            total_row = [
+                Paragraph('<b>Month Total</b>', styles['total']),
+                Paragraph(f"<b>{month['total']}</b>", styles['total_c']),
+            ]
+            total_row.extend(
+                Paragraph(
+                    f"<b>{month['loads'].get(label, 0)}</b>",
+                    styles['total_c'],
+                )
+                for label in summary['labels']
+            )
+            data.append(total_row)
+
+            widths = [date_width, total_width] + [label_width] * len(summary['labels'])
+            table = Table(data, colWidths=widths, repeatRows=1)
+            apply_data_table_style(table, total_row=True)
+            elements.append(table)
+            elements.append(Spacer(1, 12))
+
+    finish_document(document, elements, font_name=font_name)
+    buffer.seek(0)
+    response = HttpResponse(buffer, content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    return response
+
+
+@login_required(login_url='/login/')
+def trip_group_export(request):
+    import calendar
+
+    today = timezone.localdate()
+    mode = request.GET.get('mode', 'month')
+
+    if mode == 'range':
+        period_start = _parse_date(
+            request.GET.get('from_date'),
+            today.replace(day=1),
+        )
+        period_end = _parse_date(request.GET.get('to_date'), today)
+        if period_start > period_end:
+            period_start, period_end = period_end, period_start
+        period_label = (
+            f'{period_start:%d-%b-%Y} to {period_end:%d-%b-%Y}'
+        )
+        filename_slug = (
+            f'{period_start:%d-%b-%Y}-to-{period_end:%d-%b-%Y}'
+        )
+    else:
+        raw_month = request.GET.get('month') or today.strftime('%Y-%m')
+        try:
+            year_str, month_str = raw_month.split('-', 1)
+            year = int(year_str)
+            month = int(month_str)
+            if not 1 <= month <= 12:
+                raise ValueError
+            period_start = date(year, month, 1)
+            period_end = date(year, month, calendar.monthrange(year, month)[1])
+        except (TypeError, ValueError):
+            period_start = today.replace(day=1)
+            period_end = today
+        period_label = period_start.strftime('%B %Y')
+        filename_slug = period_start.strftime('%B-%Y')
+
+    groups = LabourTripGroup.objects.filter(
+        date__gte=period_start,
+        date__lte=period_end,
+        labourers__category='TRACTOR',
+    ).distinct().order_by('date', 'id')
+    summary = _tractor_trip_export_summary(groups)
+    filename_base = f'tractor-trips-{filename_slug}'
+    export = request.GET.get('export', 'csv')
+
+    if export == 'excel':
+        return _tractor_trip_excel_response(summary, f'{filename_base}.xlsx')
+    if export == 'pdf':
+        return _tractor_trip_pdf_response(
+            summary,
+            period_label,
+            f'{filename_base}.pdf',
+        )
+    return _tractor_trip_csv_response(summary, f'{filename_base}.csv')
 
 
 # ----------------------------------------------------------------------------

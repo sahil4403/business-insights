@@ -22,6 +22,7 @@ urlpatterns = [
     path('jcb/trips/add/', views.jcb_trip_create, name='jcb_trip_add'),
     path('jcb/trips/edit/<int:group_id>/', views.jcb_trip_edit, name='jcb_trip_edit'),
     path('trips/', views.trip_group_list, name='trips'),
+    path('trips/export/', views.trip_group_export, name='trip_export'),
     path('trips/edit/<int:group_id>/', views.trip_group_edit, name='trip_edit'),
     path('trips/delete/<int:group_id>/', views.trip_group_delete, name='trip_delete'),
     path('extras/add/', views.extra_create, name='extra_add'),
