@@ -623,7 +623,7 @@ class TractorStatementTest(TestCase):
         jcb_group.labourers.add(self.labour)
         info = _tractor_rate_info(self._statement())
 
-        self.assertIn('Trip Rate: ₹450', info)
+        self.assertIn('Hand Trip: ₹450', info)
         self.assertIn('JCB Loading: ₹100', info)
 
     def test_mixed_trip_rates_per_person(self):
@@ -636,7 +636,7 @@ class TractorStatementTest(TestCase):
             is_active=True, status='ACTIVE',
         )
         group = LabourTripGroup.objects.create(
-            date=date(2026, 9, 12), trip_count=10, rate_per_trip=Decimal('500'),
+            date=date(2026, 12, 12), trip_count=10, rate_per_trip=Decimal('500'),
         )
         group.labourers.set([sammer, ram])
         group.recalc_total()
@@ -646,6 +646,50 @@ class TractorStatementTest(TestCase):
         self.assertEqual(group.amount_for(sammer), Decimal('2250'))
         self.assertEqual(group.amount_for(ram), Decimal('2500'))
         self.assertTrue(group.mixed_trip_rates)
+
+    def test_jcb_fill_trip_rate_is_150_per_trip(self):
+        op1 = Labour.objects.create(
+            name='Jcb One', category='JCB_OPERATOR',
+            is_active=True, status='ACTIVE',
+        )
+        op2 = Labour.objects.create(
+            name='Jcb Two', category='JCB_OPERATOR',
+            is_active=True, status='ACTIVE',
+        )
+        group = LabourTripGroup.objects.create(
+            date=date(2026, 12, 12), trip_count=10, rate_per_trip=Decimal('150'),
+            fill_type='JCB', load_type='',
+        )
+        group.labourers.set([op1, op2])
+        group.recalc_total()
+        group.refresh_from_db()
+
+        self.assertEqual(group.total_amount, Decimal('1500'))
+        self.assertEqual(group.amount_for(op1), Decimal('750'))
+        self.assertEqual(group.amount_for(op2), Decimal('750'))
+        self.assertEqual(group.trip_rate_for(op1), Decimal('150'))
+
+    def test_pre_dec_groups_keep_recorded_amounts(self):
+        ravi = Labour.objects.create(
+            name='Ravi', category='TRACTOR', trip_rate=Decimal('500'),
+            is_active=True, status='ACTIVE',
+        )
+        shankar = Labour.objects.create(
+            name='Shankar', category='TRACTOR', trip_rate=Decimal('500'),
+            is_active=True, status='ACTIVE',
+        )
+        group = LabourTripGroup.objects.create(
+            date=date(2026, 11, 30), trip_count=10,
+            rate_per_trip=Decimal('450'), fill_type='JCB', load_type='',
+        )
+        group.labourers.set([ravi, shankar])
+        group.refresh_from_db()
+
+        # History freeze: recorded total (10 × 450) ÷ 2, naye rates nahi.
+        self.assertEqual(group.total_amount, Decimal('4500'))
+        self.assertEqual(group.amount_for(ravi), Decimal('2250'))
+        self.assertEqual(group.amount_for(shankar), Decimal('2250'))
+        self.assertEqual(group.trip_rate_for(ravi), Decimal('450'))
 
     def test_excel_tractor_layout(self):
         response = self.client.get(

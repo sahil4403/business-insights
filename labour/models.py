@@ -1,8 +1,14 @@
+from datetime import date
 from decimal import Decimal
 
 from django.conf import settings
 from django.db import models
 from master_data.models import LabourType
+
+
+# Per-person / JCB ₹150 rate rule sirf is date se lagu.
+# Isse pehle ke groups ka amount recorded total se hi split hota hai.
+TRIP_RATE_CHANGE_DATE = date(2026, 12, 1)
 
 
 class LabourPerson(models.Model):
@@ -582,15 +588,50 @@ class LabourTripGroup(models.Model):
                 people[key] = member
         return list(people.values())
 
+    JCB_TRACTOR_TRIP_RATE = Decimal('150')
+
+    @property
+    def has_new_rate_rule(self):
+        return self.date >= TRIP_RATE_CHANGE_DATE
+
+    def trip_rate_for(self, labour):
+        """Is group me ek labour ka per-trip rate (display/exports).
+
+        - Dec 2026 se pehle — jo rate record hua tha (group ka).
+        - Load-type groups (Hyva/JCB flow) — group ka rate.
+        - JCB fill wale tractor trips — fixed ₹150.
+        - Hand tractor trips — labour ke profile ka trip_rate (500/450).
+        """
+        if not self.has_new_rate_rule or self.load_type:
+            return self.rate_per_trip
+        if self.fill_type == 'JCB':
+            return self.JCB_TRACTOR_TRIP_RATE
+        rate = getattr(labour, 'trip_rate', None)
+        return rate if rate is not None else Decimal('0')
+
     def amount_for(self, labour):
         """Is group se ek labour ki kamai.
 
+        Dec 2026 se:  trip_count × rate ÷ crew
         - Load-type groups (Hyva/JCB flow) — group rate barabar split.
-        - Tractor labour — `trip_count × apna trip_rate ÷ crew size`
-          (ek trip ka rate poore crew me baant te hain).
-        - Baaki categories — purana barabar split.
+        - Tractor trips — per-person rate (Hand 500/450, JCB fixed 150).
+        Pehle ke groups — recorded total ÷ unique crew (history freeze).
         """
-        if self.load_type or getattr(labour, 'category', '') != 'TRACTOR':
+        if self.load_type:
+            n = self.labourers.count()
+            return (self.total_amount / n) if n else Decimal('0')
+        if not self.has_new_rate_rule:
+            crew = self.crew_members()
+            if not crew:
+                return Decimal('0')
+            return (self.total_amount / len(crew)).quantize(Decimal('0.01'))
+        if self.fill_type == 'JCB':
+            crew = self.crew_members()
+            if not crew:
+                return Decimal('0')
+            share = (self.trip_count * self.JCB_TRACTOR_TRIP_RATE) / len(crew)
+            return share.quantize(Decimal('0.01'))
+        if getattr(labour, 'category', '') != 'TRACTOR':
             n = self.labourers.count()
             return (self.total_amount / n) if n else Decimal('0')
         rate = getattr(labour, 'trip_rate', None)
@@ -636,7 +677,9 @@ class LabourTripGroup(models.Model):
     @property
     def mixed_trip_rates(self):
         """Tractor members ke trip rates alag-alag hain?"""
-        if self.load_type:
+        if not self.has_new_rate_rule:
+            return False
+        if self.load_type or self.fill_type == 'JCB':
             return False
         rates = {
             l.trip_rate

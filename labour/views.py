@@ -4956,7 +4956,7 @@ def _labour_book_excel(statements, period_start, period_end, filename='labour_bo
                         desc += ' · Not counted'
                     # Is labour ke share ka amount dikhao (group ka full amount NAHI).
                     share = g.amount_for(labour)
-                    rate_shown = g.rate_per_trip if g.load_type else labour.trip_rate
+                    rate_shown = g.trip_rate_for(labour)
                     grand = share + extra - advance
                     ws.cell(row=rr, column=1, value=d.strftime('%d-%b-%Y'))
                     ws.cell(row=rr, column=2, value=desc)
@@ -5111,19 +5111,27 @@ def _hyva_rate_info(st):
 
 
 def _tractor_rate_info(st):
-    """Tractor statement rate line — per-person trip rate (+ load rates)."""
+    """Tractor statement rate line — per-person rate (Dec+) + old rates."""
     labour = st.get('labour')
+    groups = list(st.get('trip_groups') or [])
     parts = []
-    if labour is not None and getattr(labour, 'trip_rate', None) is not None:
+    has_new_hand = any(
+        g.has_new_rate_rule and not g.load_type for g in groups
+    )
+    if (
+        has_new_hand
+        and labour is not None
+        and getattr(labour, 'trip_rate', None) is not None
+    ):
         parts.append(f"Trip Rate: ₹{labour.trip_rate:,.0f}")
     fill_labels = {'HAND': 'Hand Trip', 'JCB': 'JCB Loading'}
     seen = []
-    for g in st.get('trip_groups') or []:
-        if g.fill_type == 'HAND' and not g.load_type:
+    for g in groups:
+        if g.has_new_rate_rule and not g.load_type and g.fill_type == 'HAND':
             continue
         key = (
             fill_labels.get(g.fill_type, g.get_fill_type_display()),
-            g.rate_per_trip,
+            g.trip_rate_for(labour),
         )
         if key not in seen:
             seen.append(key)
@@ -5739,7 +5747,7 @@ def _labour_book_pdf(statements, period_start, period_end, filename='labour_book
                         desc += ' · Not counted'
                     # Is labour ke share ka amount dikhao (group ka full amount NAHI).
                     share = g.amount_for(labour)
-                    rate_shown = g.rate_per_trip if g.load_type else labour.trip_rate
+                    rate_shown = g.trip_rate_for(labour)
                     grand = share + extra - advance
                     entries_data.append([
                         Paragraph(d.strftime('%d-%b-%Y'), styles['body']),

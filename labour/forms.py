@@ -151,6 +151,8 @@ class LabourTripGroupForm(forms.ModelForm):
             return self.cleaned_data.get('rate_per_trip') or Decimal('500')
         if self.instance and self.instance.pk:
             return self.instance.rate_per_trip
+        if self.cleaned_data.get('fill_type') == 'JCB':
+            return Decimal('150')
         return Decimal('500')
 
 

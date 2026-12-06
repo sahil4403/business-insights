@@ -41,7 +41,7 @@
     <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 mb-1" data-animate>{{ page_title }}</h1>
     <p class="text-sm text-slate-500 mb-4" data-animate>{% if editing_group %}Change trips/rate/labourers — total aur sabke hisse apne aap update honge{% else %}Group of labourers who worked this batch of trips together{% endif %}</p>
 
-    <form method="post" action="{% url 'labour:trip_add' %}" class="space-y-4" id="trip-group-form">
+    <form method="post" action="{% url 'labour:trip_add' %}" class="space-y-4" id="trip-group-form" data-group-rate="{{ form.instance.rate_per_trip|default:450 }}">
         {% csrf_token %}
 
         {% if form.non_field_errors %}
@@ -133,6 +133,10 @@
 <script>
 (function () {
     var tripInput = document.querySelector('input[name="trip_count"]');
+    var fillInput = document.querySelector('select[name="fill_type"]');
+    var dateInput = document.querySelector('input[name="date"]');
+    var formEl = document.getElementById('trip-group-form');
+    var oldGroupRate = parseFloat(formEl && formEl.dataset.groupRate) || 0;
 
     function updateTotal() {
         var count = parseInt(tripInput.value) || 0;
@@ -144,8 +148,13 @@
             if (cb && cb.checked) checked.push(pill);
         });
         var crew = checked.length || 1;
+        var isJcb = fillInput && fillInput.value === 'JCB';
+        var isHistory = dateInput && dateInput.value && dateInput.value < '2026-12-01';
         checked.forEach(function (pill) {
-            var rate = parseFloat(pill.dataset.rate) || 0;
+            var rate;
+            if (isHistory) rate = oldGroupRate;
+            else if (isJcb) rate = 150;
+            else rate = parseFloat(pill.dataset.rate) || 0;
             var amt = (rate * count) / crew;
             total += amt;
             parts.push((pill.dataset.label || '') + ' ₹' + amt.toFixed(0));
@@ -160,6 +169,8 @@
     }
 
     if (tripInput) tripInput.addEventListener('input', updateTotal);
+    if (fillInput) fillInput.addEventListener('change', updateTotal);
+    if (dateInput) dateInput.addEventListener('change', updateTotal);
 
     // Pill state
     document.querySelectorAll('.labour-pill input').forEach(function (cb) {
