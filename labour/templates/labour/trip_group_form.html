@@ -86,7 +86,7 @@
                         <input type="checkbox" name="labourers" value="{{ l.id }}"{% if l.id in selected_labourer_ids %} checked{% endif %}>
                         <span class="pname flex-1 min-w-0">
                             <span class="block truncate">{{ l.name }}{% if l.is_driver %} <span class="text-[10px] text-blue-600 font-bold">🚗</span>{% endif %}</span>
-                            <span class="block text-[10px] text-slate-400 font-semibold">₹{{ l.trip_rate|default:500 }}/trip</span>
+                            <span class="block text-[10px] text-slate-400 font-semibold js-rate-label" data-default-rate="{{ l.trip_rate|default:500 }}">₹{{ l.trip_rate|default:500 }}/trip</span>
                         </span>
                     </label>
                 {% empty %}
@@ -138,6 +138,16 @@
     var formEl = document.getElementById('trip-group-form');
     var oldGroupRate = parseFloat(formEl && formEl.dataset.groupRate) || 0;
 
+    function syncRateLabels() {
+        var isJcb = fillInput && fillInput.value === 'JCB';
+        document.querySelectorAll('.labour-pill').forEach(function (pill) {
+            var label = pill.querySelector('.js-rate-label');
+            if (!label) return;
+            var rate = isJcb ? 150 : (parseFloat(label.dataset.defaultRate) || 0);
+            label.textContent = '₹' + rate + '/trip';
+        });
+    }
+
     function updateTotal() {
         var count = parseInt(tripInput.value) || 0;
         var total = 0;
@@ -169,8 +179,15 @@
     }
 
     if (tripInput) tripInput.addEventListener('input', updateTotal);
-    if (fillInput) fillInput.addEventListener('change', updateTotal);
+    if (fillInput) {
+        fillInput.addEventListener('change', function () {
+            syncRateLabels();
+            updateTotal();
+        });
+    }
     if (dateInput) dateInput.addEventListener('change', updateTotal);
+
+    syncRateLabels();
 
     // Pill state
     document.querySelectorAll('.labour-pill input').forEach(function (cb) {
