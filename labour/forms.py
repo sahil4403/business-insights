@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django import forms
 from django.utils import timezone
 
@@ -23,7 +25,8 @@ class DateInput(forms.DateInput):
 class LabourForm(forms.ModelForm):
     class Meta:
         model = Labour
-        fields = ['name', 'category', 'sub_category', 'base_daily_rate', 'is_driver']
+        fields = ['name', 'category', 'sub_category', 'base_daily_rate',
+                  'trip_rate', 'is_driver']
         widgets = {
             'name': forms.TextInput(attrs={
                 'class': 'input',
@@ -43,6 +46,12 @@ class LabourForm(forms.ModelForm):
                 'step': '0.01',
                 'placeholder': 'Full day rate (₹)',
             }),
+            'trip_rate': forms.NumberInput(attrs={
+                'class': 'input',
+                'min': 0,
+                'step': '0.01',
+                'placeholder': 'Per trip rate (₹)',
+            }),
         }
 
     def __init__(self, *args, **kwargs):
@@ -50,8 +59,17 @@ class LabourForm(forms.ModelForm):
         # sub_category stays hidden unless category is MISTRI (toggled by JS)
         self.fields['sub_category'].required = False
         self.fields['base_daily_rate'].required = False
+        self.fields['trip_rate'].required = False
         if self.instance and self.instance.pk and self.instance.category != 'MISTRI':
             self.fields['sub_category'].widget.attrs['disabled'] = True
+
+    def clean_trip_rate(self):
+        value = self.cleaned_data.get('trip_rate')
+        if value is not None:
+            return value
+        if self.instance and self.instance.pk:
+            return self.instance.trip_rate
+        return Decimal('500')
 
     def save(self, commit=True):
         instance = super().save(commit=False)
@@ -105,11 +123,15 @@ class LabourTripGroupForm(forms.ModelForm):
         labels = {
             'trip_count': 'Trip Count',
             'rate_per_trip': 'Rate per Trip (₹)',
+            'trip_rate': 'Trip Rate (₹/trip)',
         }
 
     def __init__(self, *args, category=None, keep_labourers=(), **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['date'].initial = timezone.localdate()
+        # Tractor entries ab per-person `Labour.trip_rate` se calculate hote
+        # hain — group ka single rate form se nahi aata.
+        self.fields['rate_per_trip'].required = False
         self.fields['labourers'].widget.attrs.update({
             'class': 'labour-multiselect',
             'size': 6,
@@ -122,6 +144,14 @@ class LabourTripGroupForm(forms.ModelForm):
         self.fields['labourers'].queryset = qs.distinct().order_by('name')
         # ensure labourers checkbox list has class
         self.fields['labourers'].widget.attrs.setdefault('data-searchable', '1')
+
+    def clean_rate_per_trip(self):
+        from decimal import Decimal
+        if 'rate_per_trip' in self.data:
+            return self.cleaned_data.get('rate_per_trip') or Decimal('500')
+        if self.instance and self.instance.pk:
+            return self.instance.rate_per_trip
+        return Decimal('500')
 
 
 class LabourHyvaTripForm(forms.Form):

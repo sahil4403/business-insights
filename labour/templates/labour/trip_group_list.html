@@ -113,15 +113,17 @@
                                                                 {% if r.group.fill_type == 'JCB' %}bg-amber-50 text-amber-700{% else %}bg-slate-100 text-slate-500{% endif %}">{{ r.group.fill_type }}</span>
                                                         {% endif %}
                                                         <span class="text-[12px] text-slate-700 font-bold num">{{ r.group.trip_count }} trips</span>
+                                                        {% if r.group.load_type %}
                                                         <span class="text-slate-300 hidden md:inline-block">|</span>
                                                         <span class="text-[12px] text-slate-500 font-medium num">@ ₹{{ r.group.rate_per_trip|floatformat:0 }}</span>
+                                                        {% endif %}
                                                     </div>
 
                                                     <span class="text-slate-300 hidden md:inline-block">|</span>
 
                                                     <!-- Labourers -->
                                                     <div class="flex flex-wrap items-center gap-1 mt-1 md:mt-0">
-                                                        {% for l in r.labourers %}<span class="inline-block bg-[#eef7f5] text-[#115248] rounded-md px-1.5 py-0.5 text-[11px] font-semibold">{% if l.is_driver %}🚗 {% endif %}{{ l.name }}</span>{% endfor %}
+                                                        {% for l, share in r.shares %}<span class="inline-block bg-[#eef7f5] text-[#115248] rounded-md px-1.5 py-0.5 text-[11px] font-semibold">{% if l.is_driver %}🚗 {% endif %}{{ l.name }} <span class="opacity-70">₹{{ share|floatformat:0 }}</span></span>{% endfor %}
                                                         {% if r.group.note %}<span class="text-[11px] text-slate-400 ml-1 italic truncate max-w-[150px] md:max-w-xs">🗒 {{ r.group.note }}</span>{% endif %}
                                                     </div>
                                                 </div>
@@ -132,8 +134,8 @@
                                                     <!-- Amount -->
                                                     <div class="text-left md:text-right">
                                                         <div class="font-extrabold text-slate-900 text-[14px] num">₹{{ r.group.total_amount|floatformat:0 }}</div>
-                                                        {% if r.labourers %}
-                                                            <div class="text-[10px] text-slate-400 num mt-0.5">₹{{ r.per_head|floatformat:0 }} / head</div>
+                                                        {% if r.mixed_rates %}
+                                                            <div class="text-[10px] text-amber-600 font-semibold num mt-0.5">mixed rates</div>
                                                         {% endif %}
                                                     </div>
 

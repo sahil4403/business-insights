@@ -560,6 +560,7 @@ class TractorStatementTest(TestCase):
             name='Ankush Bhau',
             category='TRACTOR',
             base_daily_rate=Decimal('450.00'),
+            trip_rate=Decimal('450.00'),
             is_active=True,
             status='ACTIVE',
             is_driver=True,
@@ -622,8 +623,29 @@ class TractorStatementTest(TestCase):
         jcb_group.labourers.add(self.labour)
         info = _tractor_rate_info(self._statement())
 
-        self.assertIn('Hand Trip: ₹450', info)
+        self.assertIn('Trip Rate: ₹450', info)
         self.assertIn('JCB Loading: ₹100', info)
+
+    def test_mixed_trip_rates_per_person(self):
+        sammer = Labour.objects.create(
+            name='Sammer', category='TRACTOR', trip_rate=Decimal('450'),
+            is_active=True, status='ACTIVE',
+        )
+        ram = Labour.objects.create(
+            name='Ram', category='TRACTOR', trip_rate=Decimal('500'),
+            is_active=True, status='ACTIVE',
+        )
+        group = LabourTripGroup.objects.create(
+            date=date(2026, 9, 12), trip_count=10, rate_per_trip=Decimal('500'),
+        )
+        group.labourers.set([sammer, ram])
+        group.recalc_total()
+        group.refresh_from_db()
+
+        self.assertEqual(group.total_amount, Decimal('4750'))
+        self.assertEqual(group.amount_for(sammer), Decimal('2250'))
+        self.assertEqual(group.amount_for(ram), Decimal('2500'))
+        self.assertTrue(group.mixed_trip_rates)
 
     def test_excel_tractor_layout(self):
         response = self.client.get(
@@ -907,6 +929,7 @@ class SameNameLabourTest(TestCase):
         self.day = date(2026, 10, 16)
         self.mamaji_tractor = Labour.objects.create(
             name='Mamaji', category='TRACTOR',
+            trip_rate=Decimal('450'),
             is_active=True, status='ACTIVE',
         )
         self.mamaji_mistri = Labour.objects.create(
@@ -3213,6 +3236,7 @@ class PersonLinkTest(TestCase):
         self.tractor = Labour.objects.create(
             name='Mamaji',
             category='TRACTOR',
+            trip_rate=Decimal('450'),
             is_active=True,
             status='ACTIVE',
         )
@@ -3639,7 +3663,11 @@ class MinimumTripEarningTest(TestCase):
         self._bhatta(self.hyva)
 
         response = self.client.get(
-            reverse('labour:detail', args=[self.hyva.pk])
+            reverse('labour:detail', args=[self.hyva.pk]),
+            {
+                'from_date': self.period_start.isoformat(),
+                'to_date': self.period_end.isoformat(),
+            },
         )
 
         self.assertEqual(response.status_code, 200)
@@ -3787,7 +3815,11 @@ class MinimumTripEarningTest(TestCase):
         self._bhatta(self.hyva)
 
         response = self.client.get(
-            reverse('labour:detail', args=[self.hyva.pk])
+            reverse('labour:detail', args=[self.hyva.pk]),
+            {
+                'from_date': self.period_start.isoformat(),
+                'to_date': self.period_end.isoformat(),
+            },
         )
 
         content = response.content.decode()

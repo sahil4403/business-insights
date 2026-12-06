@@ -121,6 +121,13 @@ class Labour(models.Model):
         help_text="Base daily rate (Rozi full day). One & Half = 1.5x, Half = 0.5x"
     )
 
+    trip_rate = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal('500'),
+        help_text="Per-trip earning rate (Tractor trips). Har banda apne rate se kamata hai"
+    )
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         null=True,
@@ -566,6 +573,49 @@ class LabourTripGroup(models.Model):
         self.total_amount = self.trip_count * self.rate_per_trip
         super().save(*args, **kwargs)
 
+    def crew_members(self):
+        """Unique real people in this group (linked records = ek hi person)."""
+        people = {}
+        for member in self.labourers.all():
+            key = member.person_id or ('l', member.pk)
+            if key not in people:
+                people[key] = member
+        return list(people.values())
+
+    def amount_for(self, labour):
+        """Is group se ek labour ki kamai.
+
+        - Load-type groups (Hyva/JCB flow) — group rate barabar split.
+        - Tractor labour — `trip_count × apna trip_rate ÷ crew size`
+          (ek trip ka rate poore crew me baant te hain).
+        - Baaki categories — purana barabar split.
+        """
+        if self.load_type or getattr(labour, 'category', '') != 'TRACTOR':
+            n = self.labourers.count()
+            return (self.total_amount / n) if n else Decimal('0')
+        rate = getattr(labour, 'trip_rate', None)
+        if rate is None:
+            return Decimal('0')
+        crew = self.crew_members()
+        if not crew:
+            return Decimal('0')
+        share = (self.trip_count * rate) / len(crew)
+        return share.quantize(Decimal('0.01'))
+
+    def recalc_total(self, save=True):
+        """Total = unique people ke individual shares ka sum."""
+        if self.load_type:
+            total = self.trip_count * self.rate_per_trip
+        else:
+            total = sum(
+                (self.amount_for(l) for l in self.crew_members()),
+                Decimal('0'),
+            )
+        self.total_amount = total
+        if save and self.pk:
+            super().save(update_fields=['total_amount'])
+        return total
+
     def __str__(self):
         names = ', '.join(self.labourers.values_list('name', flat=True)[:3])
         return f"{self.date} · {self.trip_count} trips · {names}"
@@ -580,8 +630,20 @@ class LabourTripGroup(models.Model):
     def per_labour_share(self):
         n = self.labourers.count()
         if not n:
-            return 0
+            return Decimal('0')
         return self.total_amount / n
+
+    @property
+    def mixed_trip_rates(self):
+        """Tractor members ke trip rates alag-alag hain?"""
+        if self.load_type:
+            return False
+        rates = {
+            l.trip_rate
+            for l in self.labourers.all()
+            if l.category == 'TRACTOR'
+        }
+        return len(rates) > 1
 
 
 class LabourExtraPayment(models.Model):

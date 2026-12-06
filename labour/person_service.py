@@ -408,12 +408,7 @@ def day_earnings(members, period_start, period_end, combined=True,
             continue
 
         if combined:
-            # Denominator = unique real persons in the group, same as the
-            # existing combined salary total. Add this person's share once.
-            persons = {_person_key(m, True) for m in group_members}
-            n = len(persons)
-            if not n:
-                continue
+            # Same real person ke multiple records ek hi baar count ho.
             seen = set()
             for member in in_scope:
                 key = _person_key(member, True)
@@ -421,10 +416,11 @@ def day_earnings(members, period_start, period_end, combined=True,
                     continue
                 seen.add(key)
                 group_key = (key, member.category, group.date)
+                amount = group.amount_for(member)
                 _add(
                     trip_by_group,
                     group_key,
-                    group.total_amount / n,
+                    amount,
                 )
                 trip_items.append({
                     'group_key': group_key,
@@ -433,27 +429,26 @@ def day_earnings(members, period_start, period_end, combined=True,
                     'category': member.category,
                     'label': group.load_label or 'Trip',
                     'trip_count': group.trip_count,
-                    'amount': group.total_amount / n,
+                    'amount': amount,
                 })
         else:
-            n = len(group_members)
-            if n:
-                member = in_scope[0]
-                group_key = (('l', member.pk), member.category, group.date)
-                _add(
-                    trip_by_group,
-                    group_key,
-                    group.total_amount / n,
-                )
-                trip_items.append({
-                    'group_key': group_key,
-                    'group_id': group.pk,
-                    'date': group.date,
-                    'category': member.category,
-                    'label': group.load_label or 'Trip',
-                    'trip_count': group.trip_count,
-                    'amount': group.total_amount / n,
-                })
+            member = in_scope[0]
+            group_key = (('l', member.pk), member.category, group.date)
+            amount = group.amount_for(member)
+            _add(
+                trip_by_group,
+                group_key,
+                amount,
+            )
+            trip_items.append({
+                'group_key': group_key,
+                'group_id': group.pk,
+                'date': group.date,
+                'category': member.category,
+                'label': group.load_label or 'Trip',
+                'trip_count': group.trip_count,
+                'amount': amount,
+            })
 
     for extra in LabourExtraPayment.objects.filter(
         labour_id__in=ids,

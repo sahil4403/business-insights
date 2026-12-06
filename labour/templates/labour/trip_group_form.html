@@ -4,16 +4,6 @@
 
 {% block head %}
 <style>
-    .rate-chip {
-        display: inline-flex; align-items: center; justify-content: center;
-        height: 2.5rem; min-width: 3.5rem; padding: 0 0.85rem;
-        border-radius: 999px; background: #f1f5f9; color: #334155;
-        font-weight: 700; font-size: 0.9rem; cursor: pointer;
-        transition: all 0.15s ease; border: 1.5px solid transparent;
-    }
-    .rate-chip:hover { background: #e2e8f0; }
-    .rate-chip.active { background: #16665a; color: #fff; border-color: #115248; box-shadow: 0 2px 8px rgba(22,102,90,0.3); }
-
     .labour-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
     @media (min-width: 640px) { .labour-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     .labour-pill {
@@ -75,16 +65,11 @@
                 </div>
             </div>
 
-            <div>
-                <label class="label">Rate per Trip (₹)</label>
-                <div class="flex flex-wrap gap-2 mb-2" id="rate-chips">
-                    <button type="button" class="rate-chip" data-rate="100">₹100</button>
-                    <button type="button" class="rate-chip" data-rate="400">₹400</button>
-                    <button type="button" class="rate-chip" data-rate="450" id="chip-450">₹450</button>
-                    <button type="button" class="rate-chip" data-rate="500">₹500</button>
-                </div>
-                {{ form.rate_per_trip }}
-            </div>
+            <p class="text-[12px] text-slate-500 bg-slate-50 border border-slate-100 rounded-xl px-3 py-2">
+                Har labourer ka rate <b>÷ group ke labourers</b> hota hai
+                (10 trips, 10 labour → 500-rate wale ko ₹500, 450-rate wale ko ₹450).
+                Total = sabki kamai ka sum.
+            </p>
         </div>
 
         <div class="app-surface p-4 md:p-5">
@@ -97,9 +82,12 @@
             </div>
             <div class="labour-grid" id="labour-grid">
                 {% for l in form.labourers.field.queryset %}
-                    <label class="labour-pill" data-name="{{ l.name|lower }}">
+                    <label class="labour-pill" data-name="{{ l.name|lower }}" data-label="{{ l.name }}" data-rate="{{ l.trip_rate|default:500 }}" data-labour-id="{{ l.id }}">
                         <input type="checkbox" name="labourers" value="{{ l.id }}"{% if l.id in selected_labourer_ids %} checked{% endif %}>
-                        <span class="pname">{{ l.name }}{% if l.is_driver %} <span class="text-[10px] text-blue-600 font-bold">🚗</span>{% endif %}</span>
+                        <span class="pname flex-1 min-w-0">
+                            <span class="block truncate">{{ l.name }}{% if l.is_driver %} <span class="text-[10px] text-blue-600 font-bold">🚗</span>{% endif %}</span>
+                            <span class="block text-[10px] text-slate-400 font-semibold">₹{{ l.trip_rate|default:500 }}/trip</span>
+                        </span>
                     </label>
                 {% empty %}
                     <div class="col-span-2 text-center text-slate-500 text-sm py-4">No labour added yet. <a href="{% url 'labour:create' %}" class="text-brand-600 font-bold">Add first →</a></div>
@@ -119,7 +107,7 @@
         <div class="total-preview" id="total-preview">
             <div>
                 <div class="lbl">Estimated Total</div>
-                <div class="text-[12px] opacity-85" id="per-labour-hint">Add labourers to see per-head share</div>
+                <div class="text-[12px] opacity-85" id="per-labour-hint">Add labourers to see per-person amount</div>
             </div>
             <div class="val num">₹<span id="total-val">0</span></div>
         </div>
@@ -144,37 +132,33 @@
 
 <script>
 (function () {
-    var chips = document.querySelectorAll('.rate-chip');
-    var rateInput = document.getElementById('rate-input');
     var tripInput = document.querySelector('input[name="trip_count"]');
 
     function updateTotal() {
-        var rate = parseFloat(rateInput.value) || 0;
         var count = parseInt(tripInput.value) || 0;
-        var total = rate * count;
-        document.getElementById('total-val').textContent = total.toFixed(0);
-        var n = document.querySelectorAll('.labour-pill input:checked').length;
-        var hint = document.getElementById('per-labour-hint');
-        if (n > 0 && total > 0) {
-            hint.textContent = 'Divided across ' + n + ' labourer' + (n > 1 ? 's' : '') + ' · ₹' + (total / n).toFixed(0) + ' each';
-        } else {
-            hint.textContent = 'Add labourers to see per-head share';
-        }
-        // Active chip state
-        chips.forEach(function (c) {
-            if (parseFloat(c.dataset.rate) === rate) c.classList.add('active');
-            else c.classList.remove('active');
+        var total = 0;
+        var parts = [];
+        var checked = [];
+        document.querySelectorAll('.labour-pill').forEach(function (pill) {
+            var cb = pill.querySelector('input');
+            if (cb && cb.checked) checked.push(pill);
         });
+        var crew = checked.length || 1;
+        checked.forEach(function (pill) {
+            var rate = parseFloat(pill.dataset.rate) || 0;
+            var amt = (rate * count) / crew;
+            total += amt;
+            parts.push((pill.dataset.label || '') + ' ₹' + amt.toFixed(0));
+        });
+        document.getElementById('total-val').textContent = total.toFixed(0);
+        var hint = document.getElementById('per-labour-hint');
+        if (parts.length) {
+            hint.textContent = parts.join(' · ');
+        } else {
+            hint.textContent = 'Add labourers to see per-person amount';
+        }
     }
 
-    chips.forEach(function (c) {
-        c.addEventListener('click', function () {
-            rateInput.value = c.dataset.rate;
-            updateTotal();
-        });
-    });
-
-    if (rateInput) rateInput.addEventListener('input', updateTotal);
     if (tripInput) tripInput.addEventListener('input', updateTotal);
 
     // Pill state

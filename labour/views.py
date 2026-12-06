@@ -127,9 +127,8 @@ def _per_labour_trip_share(labour, period_start, period_end):
     for grp in LabourTripGroup.objects.filter(
         date__gte=period_start, date__lte=period_end
     ).prefetch_related('labourers'):
-        n = grp.labourers.count()
-        if n and grp.labourers.filter(pk=labour.pk).exists():
-            total += grp.total_amount / n
+        if grp.labourers.filter(pk=labour.pk).exists():
+            total += grp.amount_for(labour)
     return total
 
 
@@ -758,9 +757,10 @@ def labour_detail(request, labour_id):
         return trip_groups_by_date[_day_order[d]]
 
     for g in trip_groups:
+        g.my_share = g.amount_for(labour)
         bucket = _get_bucket(g.date)
         bucket['groups'].append(g)
-        bucket['trip_total'] += g.total_amount
+        bucket['trip_total'] += g.my_share
         bucket['trip_count'] += g.trip_count
 
     for e in extras_list:
@@ -921,6 +921,7 @@ def trip_group_create(request):
         form = LabourTripGroupForm(request.POST, **form_kwargs)
         if form.is_valid():
             obj = form.save()
+            obj.recalc_total()
             messages.success(
                 request,
                 f'Trip entry saved · {obj.trip_count} trips · ₹{obj.total_amount}.',
@@ -1697,6 +1698,7 @@ def trip_group_edit(request, group_id):
                                    category=category, keep_labourers=existing_ids)
         if form.is_valid():
             obj = form.save()
+            obj.recalc_total()
             messages.success(
                 request,
                 f'Trip entry updated · {obj.trip_count} trips · ₹{obj.total_amount}.',
@@ -1755,6 +1757,8 @@ def trip_group_list(request):
         row = {
             'group': g,
             'labourers': labourers,
+            'shares': [(l, g.amount_for(l)) for l in labourers],
+            'mixed_rates': g.mixed_trip_rates,
             'per_head': g.per_labour_share if labourers else Decimal('0'),
         }
         
@@ -4178,11 +4182,9 @@ def _attach_daily_detail_sections(data, labour_groups, period_start, period_end)
         worked_ids = set()
         for g in groups:
             members = list(g.labourers.all())
-            if members:
-                share = g.total_amount / len(members)
-                for lab in members:
-                    trip_earn[lab.id] += share
-                    worked_ids.add(lab.id)
+            for lab in members:
+                trip_earn[lab.id] += g.amount_for(lab)
+                worked_ids.add(lab.id)
         per_labour = {}
         for e in row.get('day_extras', []):
             lid = getattr(e, 'labour_id', None)
@@ -4953,13 +4955,13 @@ def _labour_book_excel(statements, period_start, period_end, filename='labour_bo
                     if getattr(g, 'below_minimum', False):
                         desc += ' · Not counted'
                     # Is labour ke share ka amount dikhao (group ka full amount NAHI).
-                    n = g.labourers.count() or 1
-                    share = g.total_amount / n
+                    share = g.amount_for(labour)
+                    rate_shown = g.rate_per_trip if g.load_type else labour.trip_rate
                     grand = share + extra - advance
                     ws.cell(row=rr, column=1, value=d.strftime('%d-%b-%Y'))
                     ws.cell(row=rr, column=2, value=desc)
                     ws.cell(row=rr, column=3, value=g.trip_count)
-                    ws.cell(row=rr, column=4, value=float(g.rate_per_trip)).number_format = '#,##0'
+                    ws.cell(row=rr, column=4, value=float(rate_shown)).number_format = '#,##0'
                     ws.cell(row=rr, column=5, value=float(share)).number_format = '#,##0'
                     ws.cell(row=rr, column=6, value=float(extra)).number_format = '#,##0'
                     ws.cell(row=rr, column=7, value=float(advance)).number_format = '#,##0'
@@ -5109,19 +5111,25 @@ def _hyva_rate_info(st):
 
 
 def _tractor_rate_info(st):
-    """Distinct per-trip rates with description — Hand Trip / JCB Loading."""
+    """Tractor statement rate line — per-person trip rate (+ load rates)."""
+    labour = st.get('labour')
+    parts = []
+    if labour is not None and getattr(labour, 'trip_rate', None) is not None:
+        parts.append(f"Trip Rate: ₹{labour.trip_rate:,.0f}")
     fill_labels = {'HAND': 'Hand Trip', 'JCB': 'JCB Loading'}
     seen = []
     for g in st.get('trip_groups') or []:
+        if g.fill_type == 'HAND' and not g.load_type:
+            continue
         key = (
             fill_labels.get(g.fill_type, g.get_fill_type_display()),
             g.rate_per_trip,
         )
         if key not in seen:
             seen.append(key)
-    if not seen:
+    parts.extend(f"{label}: ₹{rate:,.0f}" for label, rate in seen)
+    if not parts:
         return ''
-    parts = [f"{label}: ₹{rate:,.0f}" for label, rate in seen]
     return 'Rate — ' + ' · '.join(parts)
 
 
@@ -5214,8 +5222,7 @@ def _category_summary(st):
     grand_trips = 0
     grand_amount = Decimal('0')
     for g in st.get('trip_groups') or []:
-        n = g.labourers.count() or 1
-        share = g.total_amount / n
+        share = g.amount_for(labour)
         grand_trips += g.trip_count
         grand_amount += share
         desc = _trip_group_desc(labour, g)
@@ -5467,6 +5474,7 @@ def _rozi_entries_data(st, styles, show_day_type=True):
     """
     from reportlab.platypus import Paragraph
 
+    labour = st['labour']
     rozi_by_date = st.get('rozi_by_date', {})
     extra_by_date = {row['date']: row['extra_amount'] for row in st['rows']}
     advance_by_date = {row['date']: row['advance_amount'] for row in st['rows']}
@@ -5508,8 +5516,7 @@ def _rozi_entries_data(st, styles, show_day_type=True):
                 extra = extra_by_date.get(d, Decimal('0')) if first_of_day else Decimal('0')
                 genuine_extra = extra - rozi_amt
                 advance = advance_by_date.get(d, Decimal('0')) if first_of_day else Decimal('0')
-                n = g.labourers.count() or 1
-                share = g.total_amount / n
+                share = g.amount_for(labour)
                 data.append([
                     Paragraph(d.strftime('%d-%b-%Y'), styles['body']),
                     Paragraph(g.load_label or 'Tractor Trip', styles['body']),
@@ -5731,14 +5738,14 @@ def _labour_book_pdf(statements, period_start, period_end, filename='labour_book
                     if getattr(g, 'below_minimum', False):
                         desc += ' · Not counted'
                     # Is labour ke share ka amount dikhao (group ka full amount NAHI).
-                    n = g.labourers.count() or 1
-                    share = g.total_amount / n
+                    share = g.amount_for(labour)
+                    rate_shown = g.rate_per_trip if g.load_type else labour.trip_rate
                     grand = share + extra - advance
                     entries_data.append([
                         Paragraph(d.strftime('%d-%b-%Y'), styles['body']),
                         Paragraph(desc, styles['body']),
                         Paragraph(str(g.trip_count), styles['body_r']),
-                        Paragraph(f"₹{g.rate_per_trip:,.2f}", styles['body_r']),
+                        Paragraph(f"₹{rate_shown:,.2f}", styles['body_r']),
                         Paragraph(f"₹{share:,.2f}", styles['body_r']),
                         Paragraph(f"₹{extra:,.2f}", styles['body_r']),
                         Paragraph(f"₹{advance:,.2f}", styles['body_r']),
