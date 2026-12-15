@@ -236,13 +236,5 @@
         if (el) el.value = v;
     };
 
-    // Save ke baad browser Back dabane par purana filled form na dikhe —
-    // bfcache se restore hua page turant fresh reload karo (server no-store
-    // bhejta hai, isliye saaf blank form aata hai).
-    window.addEventListener('pageshow', function (event) {
-        if (event.persisted) {
-            window.location.reload();
-        }
-    });
 </script>
 {% endblock %}

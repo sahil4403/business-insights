@@ -1085,5 +1085,16 @@
             }, { passive: true, capture: true });
         })();
     </script>
+    <script>
+        // Save ke baad browser Back dabane par bfcache se purana filled form
+        // na dikhe — POST form wale page ko fresh reload karo.
+        window.addEventListener('pageshow', function (event) {
+            if (!event.persisted) return;
+            var hasPostForm = Array.prototype.some.call(document.forms, function (f) {
+                return (f.getAttribute('method') || '').toLowerCase() === 'post';
+            });
+            if (hasPostForm) window.location.reload();
+        });
+    </script>
 </body>
 </html>
