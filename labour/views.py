@@ -13,6 +13,7 @@ import re
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.cache import never_cache
 from django.db import transaction
 from django.db.models import F, Max, Sum, Q
 from django.http import HttpResponse
@@ -908,6 +909,7 @@ def _parse_labourers(val):
     return tuple(ids)
 
 
+@never_cache
 @login_required(login_url='/login/')
 def trip_group_create(request):
     """Create a new trip-group entry. Supports 'add_another' flow."""
@@ -1681,6 +1683,7 @@ def jcb_trip_edit(request, group_id):
 # automatically (total = trips × rate, split across the group).
 # ----------------------------------------------------------------------------
 
+@never_cache
 @login_required(login_url='/login/')
 def trip_group_edit(request, group_id):
     try:
