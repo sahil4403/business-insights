@@ -361,3 +361,26 @@ class DarkModeToggleTest(TestCase):
         self.assertIn('css/dark-glass.css', html)
         self.assertIn('sr-theme', html)
         self.assertIn('__toggleTheme()', html)
+
+
+class MysqlBackupDueTest(TestCase):
+    def test_due_logic(self):
+        import tempfile
+        from datetime import date
+        from unittest import mock
+        from core import backup
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(backup.os.path, 'expanduser', return_value=tmp):
+                root = backup.Path(tmp)
+                root.mkdir(exist_ok=True)
+                self.assertTrue(backup._mysql_backup_due())
+                (root / '.last_success').write_text(date.today().isoformat() + 'T08:00:00')
+                self.assertFalse(backup._mysql_backup_due())
+                (root / '.last_success').unlink()
+                (root / '.last_attempt').write_text('x')
+                self.assertFalse(backup._mysql_backup_due())
+                old = backup.time.time() - 3600
+                import os
+                os.utime(root / '.last_attempt', (old, old))
+                self.assertTrue(backup._mysql_backup_due())

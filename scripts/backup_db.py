@@ -34,6 +34,7 @@ LATEST_DIR = BACKUP_ROOT / 'latest'
 DAILY_DIR = BACKUP_ROOT / 'daily'
 MONTHLY_DIR = BACKUP_ROOT / 'monthly'
 LOG_FILE = BACKUP_ROOT / 'backup.log'
+SUCCESS_MARKER = BACKUP_ROOT / '.last_success'
 
 KEEP_DAILY_DAYS = 30
 DEFAULT_DRIVE_FOLDER = 'Business Insights Backups'
@@ -219,6 +220,10 @@ def run_backup(upload_enabled=True, keep_days=KEEP_DAILY_DAYS):
 
     if not upload_enabled:
         log('Drive upload skipped (--no-upload)')
+        try:
+            SUCCESS_MARKER.write_text(datetime.now().isoformat(timespec='seconds'))
+        except OSError:
+            pass
         return 0
 
     drive_folder = os.environ.get('BACKUP_DRIVE_FOLDER', DEFAULT_DRIVE_FOLDER)
@@ -236,6 +241,11 @@ def run_backup(upload_enabled=True, keep_days=KEEP_DAILY_DAYS):
         log(f'Uploaded to Drive: {drive_folder} ({len(to_upload)} file(s))')
     except Exception as exc:
         log(f'WARNING: Drive upload failed: {exc}')
+        return 0
+    try:
+        SUCCESS_MARKER.write_text(datetime.now().isoformat(timespec='seconds'))
+    except OSError:
+        pass
     return 0
 
 
