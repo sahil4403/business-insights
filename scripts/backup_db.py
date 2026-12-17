@@ -222,12 +222,13 @@ def run_backup(upload_enabled=True, keep_days=KEEP_DAILY_DAYS):
         return 0
 
     drive_folder = os.environ.get('BACKUP_DRIVE_FOLDER', DEFAULT_DRIVE_FOLDER)
+    # monthly file local me sirf ek baar banti hai (month ki first snapshot);
+    # upload har run pe karo taaki pichhla failed upload self-heal ho jaye.
     to_upload = [
         (daily_path, f'daily/{day_name}'),
         (latest_path, 'latest/backup_latest.sql.gz'),
+        (monthly_path, f'monthly/{month_name}'),
     ]
-    if created_month:
-        to_upload.append((monthly_path, f'monthly/{month_name}'))
     try:
         for local_path, subpath in to_upload:
             upload(local_path, drive_folder, subpath)
