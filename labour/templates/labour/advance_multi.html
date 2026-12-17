@@ -50,9 +50,13 @@
         {% endif %}
 
         {% if labour_rows %}
-            <div class="divide-y divide-slate-100">
+            <div class="relative">
+                <input type="search" id="adv-search" class="input h-10 pl-9" placeholder="Search name…" autocomplete="off">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+            </div>
+            <div class="divide-y divide-slate-100" id="adv-rows">
                 {% for l, amount, has_existing in labour_rows %}
-                    <div class="adv-row">
+                    <div class="adv-row" data-name="{{ l.name|lower }}">
                         <div class="pname truncate">
                             {{ l.name }}
                             {% if l.show_badge %}<span class="text-[10px] text-amber-700 font-bold ml-1">· {{ l.role_badge }}</span>{% endif %}
@@ -73,6 +77,7 @@
                     </div>
                 {% endfor %}
             </div>
+            <div id="adv-no-match" class="hidden py-6 text-center text-slate-500 text-sm">Koi naam nahi mila.</div>
         {% else %}
             <div class="py-8 text-center text-slate-500 text-sm">
                 No labour added yet. <a href="{% url 'labour:create' %}" class="text-brand-600 font-bold">Add first →</a>
@@ -92,6 +97,21 @@
 <script>
     function __confirmAdvanceSave() {
         return confirm('Advance save hogaye hai.');
+    }
+
+    var advSearch = document.getElementById('adv-search');
+    if (advSearch) {
+        advSearch.addEventListener('input', function () {
+            var q = this.value.trim().toLowerCase();
+            var any = false;
+            document.querySelectorAll('#adv-rows .adv-row').forEach(function (row) {
+                var show = !q || (row.dataset.name || '').indexOf(q) !== -1;
+                row.style.display = show ? '' : 'none';
+                if (show) any = true;
+            });
+            var empty = document.getElementById('adv-no-match');
+            if (empty) empty.classList.toggle('hidden', any || !q);
+        });
     }
 </script>
 {% endblock %}
