@@ -3684,6 +3684,17 @@ ROZI_PRIORITY_RANK.setdefault(
 )
 
 
+def _rozi_priority_group(name):
+    rank = ROZI_PRIORITY_RANK.get(_rozi_name_norm(name))
+    if rank is None:
+        return 4
+    if rank <= 5:
+        return 1
+    if rank <= 10:
+        return 2
+    return 3
+
+
 def _attach_daily_detail_sections(data, labour_groups, period_start, period_end):
     """Per-day Loading / Trips / Tractor / Rozi-table sections jod do.
 
@@ -4309,13 +4320,20 @@ def _attach_daily_detail_sections(data, labour_groups, period_start, period_end)
                 bucket = tables['tractor']
             else:
                 bucket = tables['hyva_jcb']
+            _nm = names.get(_t, f'#{_t}')
             bucket.append({
                 'sr': len(bucket) + 1,
-                'name': names.get(_t, f'#{_t}'),
+                'name': _nm,
                 'rozi': _r['rozi'],
                 'advance': _r['advance'],
                 'merged': len(_r['ids']) if len(_r['ids']) > 1 else 0,
+                'group': _rozi_priority_group(_nm),
             })
+        for bucket in tables.values():
+            prev_group = None
+            for _row in bucket:
+                _row['gap_before'] = prev_group is not None and _row['group'] != prev_group
+                prev_group = _row['group']
         row['rozi_tables'] = tables
 
 
@@ -4485,6 +4503,8 @@ def _daily_activity_excel(data, filename='daily_activity.xlsx'):
                 r += 1
                 ws.cell(row=r, column=1, value=title).font = bold
                 for t in trows:
+                    if t.get('gap_before'):
+                        r += 1
                     r += 1
                     ws.cell(row=r, column=1, value=t['sr'])
                     ws.cell(row=r, column=2, value=t['name'])

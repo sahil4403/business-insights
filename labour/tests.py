@@ -1117,6 +1117,13 @@ class SameNameLabourTest(TestCase):
         ])
         self.assertEqual([r['sr'] for r in row['rozi_tables']['tractor']],
                          list(range(1, 11)))
+        gaps = [r['gap_before'] for r in row['rozi_tables']['tractor']]
+        self.assertEqual(gaps, [
+            False, False,
+            True, False, False,
+            True, False, False,
+            True, False,
+        ])
 
     def test_extra_stays_on_own_record(self):
         # 15-Oct case: Mistri Extra 100 + tractor trip kaam → alag-alag,

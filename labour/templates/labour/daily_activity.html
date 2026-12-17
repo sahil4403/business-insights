@@ -301,6 +301,7 @@
                                     <thead><tr class="text-left text-slate-400 text-[10px] uppercase"><th class="py-0.5">Sr</th><th class="py-0.5">Name</th><th class="py-0.5 text-right">Rozi</th><th class="py-0.5 text-right">Advance</th></tr></thead>
                                     <tbody>
                                         {% for r in row.rozi_tables.mistri %}
+                                        {% if r.gap_before %}<tr aria-hidden="true"><td colspan="4" class="p-0" style="height:0.5rem;"></td></tr>{% endif %}
                                         <tr class="border-t border-slate-100"><td class="py-0.5">{{ r.sr }})</td><td class="py-0.5 font-semibold">{{ r.name }}</td><td class="py-0.5 text-right">₹{{ r.rozi|floatformat:0 }}</td><td class="py-0.5 text-right">₹{{ r.advance|floatformat:0 }}</td></tr>
                                         {% endfor %}
                                     </tbody>
@@ -314,6 +315,7 @@
                                     <thead><tr class="text-left text-slate-400 text-[10px] uppercase"><th class="py-0.5">Sr</th><th class="py-0.5">Name</th><th class="py-0.5 text-right">Rozi</th><th class="py-0.5 text-right">Advance</th></tr></thead>
                                     <tbody>
                                         {% for r in row.rozi_tables.tractor %}
+                                        {% if r.gap_before %}<tr aria-hidden="true"><td colspan="4" class="p-0" style="height:0.5rem;"></td></tr>{% endif %}
                                         <tr class="border-t border-slate-100"><td class="py-0.5">{{ r.sr }})</td><td class="py-0.5 font-semibold">{{ r.name }}</td><td class="py-0.5 text-right">₹{{ r.rozi|floatformat:0 }}</td><td class="py-0.5 text-right">₹{{ r.advance|floatformat:0 }}</td></tr>
                                         {% endfor %}
                                     </tbody>
@@ -327,6 +329,7 @@
                                     <thead><tr class="text-left text-slate-400 text-[10px] uppercase"><th class="py-0.5">Sr</th><th class="py-0.5">Name</th><th class="py-0.5 text-right">Rozi</th><th class="py-0.5 text-right">Advance</th></tr></thead>
                                     <tbody>
                                         {% for r in row.rozi_tables.hyva_jcb %}
+                                        {% if r.gap_before %}<tr aria-hidden="true"><td colspan="4" class="p-0" style="height:0.5rem;"></td></tr>{% endif %}
                                         <tr class="border-t border-slate-100"><td class="py-0.5">{{ r.sr }})</td><td class="py-0.5 font-semibold">{{ r.name }}</td><td class="py-0.5 text-right">₹{{ r.rozi|floatformat:0 }}</td><td class="py-0.5 text-right">₹{{ r.advance|floatformat:0 }}</td></tr>
                                         {% endfor %}
                                     </tbody>
