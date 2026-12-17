@@ -3663,6 +3663,27 @@ def _daily_activity_data(period_start, period_end):
     return result
 
 
+# Daily Activity ke Rozi tables me regular/permanent naam pehle, phir
+# priority, phir kam priority — baaki naam uske baad A-Z.
+ROZI_PRIORITY_LIST = [
+    'Ankush Bhau', 'Kishan Bhau', 'Shubham Bhau', 'Hari Bhau', 'Mamaji', 'Ravi',
+    'Omkar', 'Nagen', 'Yogesh', 'Manoj ( CH )', 'Sandeep',
+    'Durgesh', 'Lelaram', 'Shekar', 'Tameshwar', 'Tukaram', 'Manish', 'Tilak',
+]
+
+
+def _rozi_name_norm(name):
+    return re.sub(r'[^a-z0-9]+', '', (name or '').lower())
+
+
+ROZI_PRIORITY_RANK = {
+    _rozi_name_norm(n): i for i, n in enumerate(ROZI_PRIORITY_LIST)
+}
+ROZI_PRIORITY_RANK.setdefault(
+    _rozi_name_norm('Lelagram'), ROZI_PRIORITY_RANK[_rozi_name_norm('Lelaram')]
+)
+
+
 def _attach_daily_detail_sections(data, labour_groups, period_start, period_end):
     """Per-day Loading / Trips / Tractor / Rozi-table sections jod do.
 
@@ -4272,7 +4293,14 @@ def _attach_daily_detail_sections(data, labour_groups, period_start, period_end)
             _r['advance'] += vals['advance']
             if lid not in _r['ids']:
                 _r['ids'].append(lid)
-        for _t in sorted(_agg, key=lambda i: names.get(i, '')):
+        def _rozi_row_key(lid):
+            nm = names.get(lid, '')
+            rank = ROZI_PRIORITY_RANK.get(_rozi_name_norm(nm))
+            if rank is not None:
+                return (0, rank, '')
+            return (1, 0, nm.lower())
+
+        for _t in sorted(_agg, key=_rozi_row_key):
             _r = _agg[_t]
             cat = labour_cats.get(_t, '')
             if cat == 'MISTRI':

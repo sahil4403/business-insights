@@ -1093,6 +1093,31 @@ class SameNameLabourTest(TestCase):
         self.assertEqual(len(row['rozi_tables']['tractor']), 1)
         self.assertNotIn('dup_names', row)
 
+    def test_daily_activity_rozi_priority_order(self):
+        # Daily Activity Rozi table: regulars → priority → less priority,
+        # baaki naam uske baad A-Z.
+        from .models import LabourRozi
+        from .views import _daily_activity_data
+
+        for nm in ['Tilak', 'Zzz Kumar', 'Durgesh', 'Ravi', 'Sandeep',
+                   'Ankush Bhau', 'Manoj (CH)', 'Omkar', 'Aaa Unknown', 'Lelaram']:
+            lab = Labour.objects.create(
+                name=nm, category='TRACTOR', trip_rate=Decimal('450'),
+                is_active=True, status='ACTIVE',
+            )
+            LabourRozi.objects.create(
+                labour=lab, date=self.day, day_type='FULL', amount=Decimal('500'),
+            )
+        data = _daily_activity_data(self.day, self.day)
+        row = [r for r in data['day_list'] if r['date'] == self.day][0]
+        got = [r['name'] for r in row['rozi_tables']['tractor']]
+        self.assertEqual(got, [
+            'Ankush Bhau', 'Ravi', 'Omkar', 'Manoj (CH)', 'Sandeep',
+            'Durgesh', 'Lelaram', 'Tilak', 'Aaa Unknown', 'Zzz Kumar',
+        ])
+        self.assertEqual([r['sr'] for r in row['rozi_tables']['tractor']],
+                         list(range(1, 11)))
+
     def test_extra_stays_on_own_record(self):
         # 15-Oct case: Mistri Extra 100 + tractor trip kaam → alag-alag,
         # Extra apne record par, koi flag/note nahi.
