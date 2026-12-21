@@ -189,7 +189,6 @@
     }
 
 async function downloadDoc(url, filename, saveBase) {
-    if (window.__showPageLoader) window.__showPageLoader();
     const saveName = (saveBase || 'document') + '.' + __extOf(filename);
     try {
         const blob = await __fetchBlob(url);
@@ -202,8 +201,6 @@ async function downloadDoc(url, filename, saveBase) {
         setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     } catch (e) {
         window.open(url, '_blank');
-    } finally {
-        if (window.__hidePageLoader) window.__hidePageLoader();
     }
 }
 

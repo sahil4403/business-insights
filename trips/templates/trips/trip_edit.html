@@ -826,7 +826,6 @@ function confirmSaveAndViewStatement(shouldSave) {
     const customerSelect = document.getElementById("id_customer");
     const customerId = customerSelect ? customerSelect.value : "";
     if (!customerId) return;
-    if (window.__showPageLoader) window.__showPageLoader();
 
     if (shouldSave) {
         const form = customerSelect.closest("form");

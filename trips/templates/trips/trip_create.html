@@ -343,7 +343,7 @@
     <!-- ACTIONS: in-flow on mobile (never hides under Safari toolbar) / right-aligned on desktop -->
     <div class="pt-2 mt-6 flex gap-3 md:justify-end">
         <a href="{% url 'trips:list' %}" class="btn btn-secondary flex-1 md:flex-none">Cancel</a>
-        <button type="submit" data-no-loader="1" class="btn btn-primary flex-1 md:flex-none">Create Trip</button>
+        <button type="submit" class="btn btn-primary flex-1 md:flex-none">Create Trip</button>
     </div>
 
 </form>
@@ -987,7 +987,6 @@ function confirmSaveAndViewStatement(shouldSave) {
     const customerSelect = document.getElementById("id_customer");
     const customerId = customerSelect ? customerSelect.value : "";
     if (!customerId) return;
-    if (window.__showPageLoader) window.__showPageLoader();
 
     if (shouldSave) {
         const form = customerSelect.closest("form");
@@ -1356,8 +1355,6 @@ function confirmSaveAndViewStatement(shouldSave) {
             if (!valid) {
                 e.preventDefault();
                 e.stopImmediatePropagation();
-                // Hide loading screen
-                if (window.__hidePageLoader) window.__hidePageLoader();
                 if (firstInvalid) {
                     firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     setTimeout(function() { firstInvalid.focus(); }, 300);

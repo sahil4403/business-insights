@@ -187,8 +187,7 @@
         function goToTab(i) {
             var href = links[i].getAttribute('href');
             if (!href) return;
-            // Loading bar turant; navigate bhi turant — koi artificial delay nahi.
-            if (window.__navLoading) window.__navLoading();
+            // Navigate turant — koi artificial delay nahi.
             window.location.href = href;
         }
 

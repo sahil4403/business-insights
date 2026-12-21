@@ -64,13 +64,7 @@
         }
         .tabbar-link:active, .nav-link:active, .app-chip:active { opacity: .65; }
 
-        /* PAGE LOADER BAR + BUSY BUTTONS */
-        #page-loader { position: fixed !important; top: 0 !important; left: 0 !important; height: 3px; width: 0;
-            background: linear-gradient(90deg, #16665a, #2ab39b);
-            z-index: 99999; opacity: 0; pointer-events: none;
-            transition: width .25s ease, opacity .3s ease;
-            overflow: visible !important; }
-        #page-loader.active { opacity: 1; width: 70%; }
+        /* BUSY BUTTONS */
         .btn-busy { opacity: .55 !important; pointer-events: none !important; }
 
         :root {
@@ -531,7 +525,7 @@
         __jsReport('PROMISE', msg, stack);
     });
     </script>
-<script defer src="{% static 'js/liquid-tabbar.js' %}?v=20261222fast2"></script>
+<script defer src="{% static 'js/liquid-tabbar.js' %}?v=20261222fast3"></script>
     <script>
         document.documentElement.classList.add('has-js');
 
@@ -694,37 +688,9 @@
         })();
     </script>
     <script>
-        // NAV FEEDBACK: ek patli top progress bar — fast pages par flash nahi,
-        // slow pages par hi ~120ms baad dikhti hai. Koi full-screen overlay nahi.
+        // DARK MODE: choice localStorage me (per-device), refresh /
+        // navigation / re-login par barkarar. Default light.
         (function () {
-            var bar = document.createElement('div');
-            bar.id = 'page-loader';
-            document.body.appendChild(bar);
-
-            var showTimer = 0;
-            var growTimer = 0;
-            function hide() {
-                clearTimeout(showTimer);
-                clearTimeout(growTimer);
-                bar.className = '';
-                bar.style.width = '0';
-            }
-            function start() {
-                if (bar.className === 'active') return;
-                clearTimeout(showTimer);
-                showTimer = setTimeout(function () {
-                    bar.className = 'active';
-                    bar.style.width = '35%';
-                    growTimer = setTimeout(function () {
-                        if (bar.className === 'active') bar.style.width = '70%';
-                    }, 300);
-                }, 120);
-            }
-            window.__showPageLoader = start;
-            window.__hidePageLoader = hide;
-            window.__navLoading = start;
-            // DARK MODE: choice localStorage me (per-device), refresh /
-            // navigation / re-login par barkarar. Default light.
             window.__applyTheme = function (t) {
                 if (t !== 'dark' && t !== 'light') { t = 'light'; }
                 document.documentElement.setAttribute('data-theme', t);
@@ -744,28 +710,6 @@
                 var m = document.querySelector('meta[name="theme-color"]');
                 if (m) m.setAttribute('content', t === 'dark' ? '#0b141f' : '#16665a');
             })();
-            window.addEventListener('load', hide);
-            window.addEventListener('pageshow', hide);
-            window.addEventListener('pagehide', hide);
-
-            document.addEventListener('click', function (e) {
-                if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-                if (!a) return;
-                var href = a.getAttribute('href') || '';
-                if (!href || href.charAt(0) === '#' || href.indexOf('javascript:') === 0) return;
-                if (a.target === '_blank' || a.hasAttribute('download')) return;
-                if (a.origin !== location.origin) return;
-                if (a.dataset.noLoader === '1' || /([?&])export=/.test(href)) return;
-                if (a.pathname === location.pathname && a.search === location.search) return;
-                start();
-            }, true);
-
-            document.addEventListener('submit', function (e) {
-                if (e.defaultPrevented) return;
-                if (e.target && e.target.closest && e.target.closest('[data-no-loader="1"]')) return;
-                start();
-            }, true);
         })();
     </script>
     <script>

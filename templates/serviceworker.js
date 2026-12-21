@@ -4,10 +4,10 @@
  * - Cache-First: Static assets (CSS, JS, fonts, icons, manifest)
  * - Network-First: Dynamic pages (HTML, API responses)
  * - Stale-While-Revalidate: Media files (/media/)
- * Version: 20261222.1 - Update this when changing caching logic
+ * Version: 20261222.2 - Update this when changing caching logic
  */
 
-const CACHE_VERSION = 'bizinsights-v20261222.1';
+const CACHE_VERSION = 'bizinsights-v20261222.2';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const DYNAMIC_CACHE = `${CACHE_VERSION}-dynamic`;
 const MEDIA_CACHE = `${CACHE_VERSION}-media`;
@@ -22,7 +22,7 @@ const PRECACHE_ASSETS = [
   '/static/css/dark-glass.css?v=20261008dark1',
   '/static/icons/icon-192.svg',
   '/static/icons/icon-512.svg',
-  '/static/js/liquid-tabbar.js?v=20261222fast2',
+  '/static/js/liquid-tabbar.js?v=20261222fast3',
   'https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@500;600;700&display=swap',
 ];
 

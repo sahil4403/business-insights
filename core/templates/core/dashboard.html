@@ -368,7 +368,6 @@
 {% block scripts %}
 <script>
 function clearDashboardFilter() {
-    if (window.__showPageLoader) window.__showPageLoader();
     const fromInput = document.getElementById('from_date');
     const toInput = document.getElementById('to_date');
     if (fromInput) fromInput.value = '';

@@ -750,15 +750,7 @@
     }
 
     async function whatsappSharePdf(pdfUrl, filename, msgText) {
-        var loaderEl = document.getElementById('page-loader');
-        function busy(on) {
-            if (!loaderEl) return;
-            loaderEl.className = on ? 'active' : '';
-            loaderEl.style.width = on ? '40%' : '0';
-        }
-
         try {
-            busy(true);
             const blob = await warmWaPdf(pdfUrl);
             const file = new File([blob], filename, { type: 'application/pdf' });
 
@@ -773,11 +765,9 @@
                 throw new Error('file-share-not-supported');
             }
 
-            busy(false);
             await navigator.share(shareData);
             return false;
         } catch (err) {
-            busy(false);
             if (err && err.name === 'AbortError') return false; // user ne sheet band ki
 
             // FALLBACK: sirf PDF auto-download (wa.me apne aap nahi khulega —

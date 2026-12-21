@@ -765,24 +765,9 @@
             window.addEventListener('scroll', onScroll, { passive: true });
         })();
 
-        // Loading overlay helper — programmatic form.submit() event fire
-        // NAHI karta, isliye overlay manually on karna padta hai
-        function showNavLoader() {
-            if (window.__showPageLoader) window.__showPageLoader();
-        }
-
-        // Download ke baad overlay zor se hide karo. Attachment response par
-        // browser download karta hai aur window 'load'/'pageshow' fire NAHI
-        // hote, isliye base.html ka auto-reset kabhi nahi chalta — warna
-        // loading screen hamesha atki rehti hai.
-        function hidePageLoader() {
-            if (window.__hidePageLoader) window.__hidePageLoader();
-        }
-
         // Transaction type chips
         document.querySelectorAll('.chip-type').forEach(function (chip) {
             chip.addEventListener('click', function () {
-                showNavLoader();
                 const form = document.getElementById('tripFiltersForm');
                 const hidden = form.querySelector('input[name="transaction_type"]');
                 if (hidden) hidden.value = chip.dataset.value;
@@ -838,7 +823,6 @@ function clearTripSearch() {
     if (!form) return;
     const el = form.elements['search'];
     if (el) el.value = '';
-    showNavLoader();
     form.submit();
 }
 
@@ -882,18 +866,12 @@ function clearTripSearch() {
 
 function downloadExport(qs) {
     const query = qs !== undefined && qs !== '' ? qs : buildExportQuery('');
-    showNavLoader();
     window.location.href = "{% url 'trips:export' %}" + (query ? '?' + query : '');
-    // Attachment download par page navigate nahi hota → load event nahi →
-    // overlay khud hatana padta hai. Failsafe: thodi der baad hide.
-    setTimeout(hidePageLoader, 3000);
 }
 
 function downloadExportCsv() {
     const query = buildExportQuery('');
-    showNavLoader();
     window.location.href = "{% url 'trips:export' %}?format=csv" + (query ? '&' + query : '');
-    setTimeout(hidePageLoader, 3000);
 }
 
         // QUICK DATE-SORT: chip tap -> select flip -> filters apply
@@ -901,7 +879,6 @@ function toggleDateSort() {
     const sel = document.getElementById('sort');
     if (!sel) return;
     sel.value = (sel.value === 'oldest') ? 'newest' : 'oldest';
-    showNavLoader();
     const form = document.getElementById('tripFiltersForm');
     if (form) form.submit();
 }

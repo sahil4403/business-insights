@@ -205,9 +205,6 @@ document.querySelectorAll('.cat-tile').forEach(function (tile) {
     tile.addEventListener('click', function (e) {
         if (e.target.closest('.tile-add')) return;
         var href = tile.getAttribute('data-href');
-        // Loader dikhao aur turant navigate karo
-        if (typeof window.__navLoading === 'function') window.__navLoading();
-        if (window.__showPageLoader) window.__showPageLoader();
         window.location.href = href;
     });
 });

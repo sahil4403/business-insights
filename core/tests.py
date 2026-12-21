@@ -414,6 +414,17 @@ class MotionShellTest(TestCase):
         js = self.client.get('/serviceworker.js').content.decode()
         self.assertNotIn('vendor-motion.js', js)
 
+    def test_top_progress_loader_removed_everywhere(self):
+        files = [
+            Path(settings.BASE_DIR) / 'templates' / 'base.html',
+            Path(settings.BASE_DIR) / 'core' / 'templates' / 'core' / 'customer_report.html',
+            Path(settings.BASE_DIR) / 'static' / 'js' / 'liquid-tabbar.js',
+        ]
+        for path in files:
+            src = path.read_text()
+            for needle in ('page-loader', '__showPageLoader', '__hidePageLoader', '__navLoading'):
+                self.assertNotIn(needle, src, f'{needle} still present in {path.name}')
+
 
 class LiquidTabbarPerformanceTest(TestCase):
     def test_no_artificial_nav_delay_or_idle_raf_loop(self):

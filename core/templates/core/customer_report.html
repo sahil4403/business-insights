@@ -35,12 +35,7 @@
         }
         .tabbar-link:active, .app-chip:active { opacity: .65; }
 
-        /* PAGE LOADER BAR + BUSY BUTTONS */
-        #page-loader { position: fixed; top: 0; left: 0; height: 3px; width: 0;
-            background: linear-gradient(90deg, #16665a, #2ab39b);
-            z-index: 99999; opacity: 0; pointer-events: none;
-            transition: width .25s ease, opacity .3s ease; }
-        #page-loader.active { opacity: 1; width: 70%; }
+        /* BUSY BUTTONS */
         .btn-busy { opacity: .55 !important; pointer-events: none !important; }
 
         input[type="date"] { -webkit-appearance: none; appearance: none; }
@@ -805,59 +800,6 @@
         })();
     </script>
     <script>
-        // NAV FEEDBACK: ek patli top progress bar — fast pages par flash nahi.
-        (function () {
-            var bar = document.createElement('div');
-            bar.id = 'page-loader';
-            document.body.appendChild(bar);
-
-            var showTimer = 0;
-            var growTimer = 0;
-            function hide() {
-                clearTimeout(showTimer);
-                clearTimeout(growTimer);
-                bar.className = '';
-                bar.style.width = '0';
-            }
-            function start() {
-                if (bar.className === 'active') return;
-                clearTimeout(showTimer);
-                showTimer = setTimeout(function () {
-                    bar.className = 'active';
-                    bar.style.width = '35%';
-                    growTimer = setTimeout(function () {
-                        if (bar.className === 'active') bar.style.width = '70%';
-                    }, 300);
-                }, 120);
-            }
-            window.__showPageLoader = start;
-            window.__hidePageLoader = hide;
-            window.__navLoading = start;
-            window.addEventListener('load', hide);
-            window.addEventListener('pageshow', hide);
-            window.addEventListener('pagehide', hide);
-
-            document.addEventListener('click', function (e) {
-                if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-                if (!a) return;
-                var href = a.getAttribute('href') || '';
-                if (!href || href.charAt(0) === '#' || href.indexOf('javascript:') === 0) return;
-                if (a.target === '_blank' || a.hasAttribute('download')) return;
-                if (a.origin !== location.origin) return;
-                if (a.dataset.noLoader === '1' || /([?&])export=/.test(href)) return;
-                if (a.pathname === location.pathname && a.search === location.search) return;
-                start();
-            }, true);
-
-            document.addEventListener('submit', function (e) {
-                if (e.defaultPrevented) return;
-                if (e.target && e.target.closest && e.target.closest('[data-no-loader="1"]')) return;
-                start();
-            }, true);
-        })();
-    </script>
-    <script>
         // INSTANT-NAV PREFETCH: ek hi lightweight prefetch — hover/touch/focus par.
         (function () {
             var done = new Set();
@@ -882,7 +824,7 @@
             document.addEventListener('focusin', fromEvent, true);
         })();
     </script>
-    <script defer src="{% static 'js/liquid-tabbar.js' %}?v=20261222fast2"></script>
+    <script defer src="{% static 'js/liquid-tabbar.js' %}?v=20261222fast3"></script>
     <script>
     /* Standalone page: base.html wala theme helper yahan nahi hai. */
     if (typeof window.__toggleTheme !== 'function') {
