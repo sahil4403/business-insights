@@ -3665,11 +3665,21 @@ def _daily_activity_data(period_start, period_end):
 
 # Daily Activity ke Rozi tables me regular/permanent naam pehle, phir
 # priority, phir kam priority — baaki naam uske baad A-Z.
-ROZI_PRIORITY_LIST = [
+ROZI_REGULAR_NAMES = [
     'Ankush Bhau', 'Kishan Bhau', 'Shubham Bhau', 'Hari Bhau', 'Mamaji', 'Ravi',
+]
+ROZI_PRIORITY_NAMES = [
     'Omkar', 'Nagen', 'Yogesh', 'Manoj ( CH )', 'Sandeep',
+    'Rameshwar', 'Bimlesh',
+]
+ROZI_LESS_PRIORITY_NAMES = [
     'Durgesh', 'Lelaram', 'Shekar', 'Tameshwar', 'Tukaram', 'Manish', 'Tilak',
 ]
+ROZI_PRIORITY_LIST = (
+    ROZI_REGULAR_NAMES + ROZI_PRIORITY_NAMES + ROZI_LESS_PRIORITY_NAMES
+)
+ROZI_REGULAR_COUNT = len(ROZI_REGULAR_NAMES)
+ROZI_PRIORITY_END = len(ROZI_REGULAR_NAMES) + len(ROZI_PRIORITY_NAMES)
 
 
 def _rozi_name_norm(name):
@@ -3688,9 +3698,9 @@ def _rozi_priority_group(name):
     rank = ROZI_PRIORITY_RANK.get(_rozi_name_norm(name))
     if rank is None:
         return 4
-    if rank <= 5:
+    if rank < ROZI_REGULAR_COUNT:
         return 1
-    if rank <= 10:
+    if rank < ROZI_PRIORITY_END:
         return 2
     return 3
 

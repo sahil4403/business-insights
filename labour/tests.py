@@ -1100,7 +1100,8 @@ class SameNameLabourTest(TestCase):
         from .views import _daily_activity_data
 
         for nm in ['Tilak', 'Zzz Kumar', 'Durgesh', 'Ravi', 'Sandeep',
-                   'Ankush Bhau', 'Manoj (CH)', 'Omkar', 'Aaa Unknown', 'Lelaram']:
+                   'Bimlesh', 'Ankush Bhau', 'Manoj (CH)', 'Omkar',
+                   'Rameshwar', 'Aaa Unknown', 'Lelaram']:
             lab = Labour.objects.create(
                 name=nm, category='TRACTOR', trip_rate=Decimal('450'),
                 is_active=True, status='ACTIVE',
@@ -1113,14 +1114,15 @@ class SameNameLabourTest(TestCase):
         got = [r['name'] for r in row['rozi_tables']['tractor']]
         self.assertEqual(got, [
             'Ankush Bhau', 'Ravi', 'Omkar', 'Manoj (CH)', 'Sandeep',
-            'Durgesh', 'Lelaram', 'Tilak', 'Aaa Unknown', 'Zzz Kumar',
+            'Rameshwar', 'Bimlesh', 'Durgesh', 'Lelaram', 'Tilak',
+            'Aaa Unknown', 'Zzz Kumar',
         ])
         self.assertEqual([r['sr'] for r in row['rozi_tables']['tractor']],
-                         list(range(1, 11)))
+                         list(range(1, 13)))
         gaps = [r['gap_before'] for r in row['rozi_tables']['tractor']]
         self.assertEqual(gaps, [
             False, False,
-            True, False, False,
+            True, False, False, False, False,
             True, False, False,
             True, False,
         ])
