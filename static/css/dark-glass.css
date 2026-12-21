@@ -195,11 +195,6 @@ html[data-theme="dark"]::before {
     color: #dbe5ef !important;
 }
 [data-theme="dark"] .lq-dropdown-item { color: #dbe5ef !important; }
-[data-theme="dark"] #page-loader-overlay,
-[data-theme="dark"] #nav-overlay,
-[data-theme="dark"] #page-loader-overlay {
-    background: rgba(2, 6, 12, .55) !important;
-}
 
 /* ---------- 7. PAGE <style> PASTELS (dark readable) ---------- */
 [data-theme="dark"] .summary-card { background: var(--d-surface-2) !important; border-color: var(--d-border) !important; }

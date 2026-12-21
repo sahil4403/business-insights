@@ -74,7 +74,7 @@
 <div class="flex items-center gap-2 px-3 py-2">
     <a href="{% url 'core:dashboard' %}"
        class="shrink-0 h-9 px-3 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold flex items-center gap-1 active:bg-slate-50"
-       onclick="event.preventDefault();var pl=document.getElementById('page-loader-overlay');if(pl)pl.classList.add('active');var tb=document.getElementById('page-loader');if(tb){tb.className='active';tb.style.width='35%';}window.location.href=this.href;return false;">
+       >
         ← Back
     </a>
     <span class="text-xs font-bold text-brand-600">Add Trip</span>
@@ -94,7 +94,7 @@
 <div class="mb-4 md:mb-8" data-animate>
     <a href="{% url 'core:dashboard' %}"
        class="shrink-0 h-9 px-3 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold flex items-center gap-1 active:bg-slate-50 w-fit mb-3"
-       onclick="event.preventDefault();var pl=document.getElementById('page-loader-overlay');if(pl)pl.classList.add('active');var tb=document.getElementById('page-loader');if(tb){tb.className='active';tb.style.width='35%';}window.location.href=this.href;return false;">
+       >
         ← Back
     </a>
     <h1 class="text-xl md:text-3xl font-bold text-slate-900">Add Trip</h1>
@@ -984,10 +984,10 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
 function confirmSaveAndViewStatement(shouldSave) {
-    var pl = document.getElementById('page-loader-overlay'); if(pl) pl.classList.add('active');
     const customerSelect = document.getElementById("id_customer");
     const customerId = customerSelect ? customerSelect.value : "";
     if (!customerId) return;
+    if (window.__showPageLoader) window.__showPageLoader();
 
     if (shouldSave) {
         const form = customerSelect.closest("form");
@@ -1357,12 +1357,7 @@ function confirmSaveAndViewStatement(shouldSave) {
                 e.preventDefault();
                 e.stopImmediatePropagation();
                 // Hide loading screen
-                var plo = document.getElementById('page-loader-overlay');
-                if (plo) plo.classList.remove('active');
-                var pl = document.getElementById('page-loader');
-                if (pl) { pl.className = ''; pl.style.width = '0'; }
-                var nav = document.getElementById('nav-overlay');
-                if (nav) nav.classList.remove('on');
+                if (window.__hidePageLoader) window.__hidePageLoader();
                 if (firstInvalid) {
                     firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     setTimeout(function() { firstInvalid.focus(); }, 300);

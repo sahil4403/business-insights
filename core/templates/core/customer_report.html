@@ -20,8 +20,13 @@
         /* NATIVE-APP FEEL */
         @media (prefers-reduced-motion: no-preference) {
             @view-transition { navigation: auto; }
+            ::view-transition-old(page-content) { animation: pageOut .16s ease both; }
+            ::view-transition-new(page-content) { animation: pageIn .24s cubic-bezier(.22,1,.36,1) both; }
         }
-        html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+        @keyframes pageOut { to { opacity: 0; transform: translateY(-4px); } }
+        @keyframes pageIn { from { opacity: 0; transform: translateY(8px); } }
+        #app-shell { view-transition-name: page-content; }
+        html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
         body { overscroll-behavior-y: contain; }
         button, a, input, select, textarea, [role="button"], summary { touch-action: manipulation; }
         @media (max-width: 767px) {
@@ -123,32 +128,27 @@
         .app-fab { position:fixed; right:1.25rem; bottom:calc(5.25rem + env(safe-area-inset-bottom)); z-index:60; display:inline-flex; align-items:center; gap:0.5rem; height:3.25rem; padding:0 1.25rem; border-radius:999px; background:#16665a; color:#fff; font-weight:700; font-size:0.9rem; box-shadow:0 8px 24px rgba(22,102,90,0.35); transition:transform .15s ease; }
         .app-fab:active { transform:scale(0.95); }
         @media (min-width:768px){ .app-fab{ position:static; height:2.75rem; box-shadow:none; } }
+        /* ---------- MOTION (CSS-only progressive enhancement) ---------- */
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+        .has-js[data-anim-pending] [data-animate] {
+            animation: fadeUp .5s cubic-bezier(.22,1,.36,1) backwards;
+            animation-delay: calc(var(--i, 0) * 45ms);
+        }
+        .has-js[data-reveal-pending] [data-reveal] {
+            opacity: 0; transform: translateY(16px);
+            transition: opacity .5s cubic-bezier(.22,1,.36,1), transform .5s cubic-bezier(.22,1,.36,1);
+        }
+        .has-js[data-reveal-pending] [data-reveal].is-inview { opacity: 1; transform: none; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+            html { scroll-behavior: auto; }
+            .has-js[data-anim-pending] [data-animate] { animation: none !important; }
+            .has-js[data-reveal-pending] [data-reveal] { opacity: 1; transform: none; transition: none !important; }
+            ::view-transition-old(page-content), ::view-transition-new(page-content) { animation: none !important; }
+        }
     </style>
     <link rel="stylesheet" href="{% static 'css/liquid-glass.css' %}?v=20260824cg">
     <link rel="stylesheet" href="{% static 'css/dark-glass.css' %}?v=20261008dark1">
-    <style>
-        /* NAV LOADING OVERLAY — center spinner + blur + clicks block */
-        #nav-overlay {
-            position: fixed; inset: 0; z-index: 2147483000;
-            display: flex; align-items: center; justify-content: center;
-            background: rgba(245,247,250,.42);
-            -webkit-backdrop-filter: blur(7px) saturate(120%);
-            backdrop-filter: blur(7px) saturate(120%);
-            opacity: 0; pointer-events: none;
-            transition: opacity .18s ease;
-        }
-        #nav-overlay.on { opacity: 1; pointer-events: auto; }
-        .nav-spin {
-            width: 48px; height: 48px; border-radius: 50%;
-            border: 4px solid rgba(22,102,90,.16);
-            border-top-color: #16665a;
-            animation: navspin .8s linear infinite;
-        }
-        @keyframes navspin { to { transform: rotate(360deg); } }
-        @media (prefers-reduced-motion: reduce) {
-            #nav-overlay { transition: none; }
-        }
-    </style>
 </head>
 
 <body class="bg-[#f5f7fa] text-slate-800 font-sans min-h-screen antialiased">
@@ -159,7 +159,7 @@
     <div class="flex items-center gap-2 px-3 py-2 max-w-7xl mx-auto">
         <a href="{% url 'core:dashboard' %}"
            class="shrink-0 h-9 px-3 rounded-full border border-[#eef1f6] bg-white text-slate-600 text-xs font-bold flex items-center gap-1 active:bg-slate-50"
-           onclick="event.preventDefault();var pl=document.getElementById('page-loader-overlay');if(pl)pl.classList.add('active');var tb=document.getElementById('page-loader');if(tb){tb.className='active';tb.style.width='35%';}window.location.href=this.href;return false;">
+           >
             <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             Back
         </a>
@@ -184,7 +184,7 @@
         <a href="{% url 'core:dashboard' %}"
            aria-label="Back to Dashboard"
            class="shrink-0 w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-600 font-bold flex items-center justify-center hover:text-brand-700 hover:border-brand-300 active:bg-slate-50 transition"
-           onclick="event.preventDefault();var pl=document.getElementById('page-loader-overlay');if(pl)pl.classList.add('active');var tb=document.getElementById('page-loader');if(tb){tb.className='active';tb.style.width='35%';}window.location.href=this.href;return false;">
+           >
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         </a>
     </div>
@@ -200,7 +200,7 @@
         <a href="{% url 'core:dashboard' %}"
            aria-label="Back to Dashboard"
            class="md:hidden shrink-0 w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-600 font-bold flex items-center justify-center hover:text-brand-700 hover:border-brand-300 active:bg-slate-50 transition"
-           onclick="event.preventDefault();var pl=document.getElementById('page-loader-overlay');if(pl)pl.classList.add('active');var tb=document.getElementById('page-loader');if(tb){tb.className='active';tb.style.width='35%';}window.location.href=this.href;return false;">
+           >
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         </a>
         <div class="hidden md:block">
@@ -211,7 +211,7 @@
         <a href="{% url 'core:overdue_reminders' %}"
            class="inline-flex items-center gap-1.5 px-3 h-10 rounded-full text-[12px] font-bold no-underline transition active:opacity-70"
            style="background:#fff7ed;border:1px solid #fed7aa;color:#c2410c;"
-           onclick="event.preventDefault();var pl=document.getElementById('page-loader-overlay');if(pl)pl.classList.add('active');var tb=document.getElementById('page-loader');if(tb){tb.className='active';tb.style.width='35%';}window.location.href=this.href;return false;">
+           >
              🔔 {{ overdue_count }} Overdue
             <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
         </a>
@@ -436,7 +436,7 @@
                 </div>
                 <a href="{% url 'core:dashboard' %}"
                    class="app-chip h-10 border border-[#eef1f6]"
-                   onclick="event.preventDefault();var pl=document.getElementById('page-loader-overlay');if(pl)pl.classList.add('active');var tb=document.getElementById('page-loader');if(tb){tb.className='active';tb.style.width='35%';}window.location.href=this.href;return false;">
+                   >
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                     Back to Business Dashboard
                 </a>
@@ -516,7 +516,7 @@
                                 <td class="px-5 py-3.5 whitespace-nowrap">
                                     {% if customer.customer_id %}
                                         <a href="{% url 'ledger:customer_statement' customer.customer_id %}?next={{ request.get_full_path|urlencode }}"
-                                           onclick="event.preventDefault();var pl=document.getElementById('page-loader-overlay');if(pl)pl.classList.add('active');var tb=document.getElementById('page-loader');if(tb){tb.className='active';tb.style.width='35%';}window.location.href=this.href;return false;"
+
                                            class="app-chip active-soft h-9 px-3.5 text-[13px]">
                                             View Statement
                                         </a>
@@ -764,61 +764,101 @@
     </script>
 
     <script>
-        // TAP FEEDBACK: top loader bar on navigation, busy state + double-tap
-        // guard on buttons/links so users never click repeatedly.
+        document.documentElement.classList.add('has-js');
+
+        // MOTION: CSS entrance + IntersectionObserver scroll reveal
+        (function () {
+            var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduced) return;
+            var items = document.querySelectorAll('[data-animate]');
+            if (items.length) {
+                items.forEach(function (el, i) {
+                    el.style.setProperty('--i', String(Math.min(i, 10)));
+                });
+                document.documentElement.setAttribute('data-anim-pending', '');
+                setTimeout(function () {
+                    document.documentElement.removeAttribute('data-anim-pending');
+                }, 1600);
+            }
+            var reveal = document.querySelectorAll('[data-reveal]');
+            if (reveal.length && 'IntersectionObserver' in window) {
+                document.documentElement.setAttribute('data-reveal-pending', '');
+                var io = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        if (!entry.isIntersecting) return;
+                        entry.target.classList.add('is-inview');
+                        io.unobserve(entry.target);
+                    });
+                }, { threshold: 0.06, rootMargin: '0px 0px -6% 0px' });
+                reveal.forEach(function (el) { io.observe(el); });
+                setTimeout(function () {
+                    reveal.forEach(function (el) {
+                        if (el.classList.contains('is-inview')) return;
+                        var r = el.getBoundingClientRect();
+                        if (r.top < window.innerHeight) {
+                            el.classList.add('is-inview');
+                            try { io.unobserve(el); } catch (e) {}
+                        }
+                    });
+                }, 2600);
+            }
+        })();
+    </script>
+    <script>
+        // NAV FEEDBACK: ek patli top progress bar — fast pages par flash nahi.
         (function () {
             var bar = document.createElement('div');
             bar.id = 'page-loader';
             document.body.appendChild(bar);
 
-            function reset() { bar.className = ''; bar.style.width = '0'; }
-            function start() { bar.className = 'active'; bar.style.width = '35%';
-                setTimeout(function () { if (bar.className === 'active') bar.style.width = '70%'; }, 300); }
-            window.addEventListener('load', reset);
-            window.addEventListener('pageshow', reset);
+            var showTimer = 0;
+            var growTimer = 0;
+            function hide() {
+                clearTimeout(showTimer);
+                clearTimeout(growTimer);
+                bar.className = '';
+                bar.style.width = '0';
+            }
+            function start() {
+                if (bar.className === 'active') return;
+                clearTimeout(showTimer);
+                showTimer = setTimeout(function () {
+                    bar.className = 'active';
+                    bar.style.width = '35%';
+                    growTimer = setTimeout(function () {
+                        if (bar.className === 'active') bar.style.width = '70%';
+                    }, 300);
+                }, 120);
+            }
+            window.__showPageLoader = start;
+            window.__hidePageLoader = hide;
+            window.__navLoading = start;
+            window.addEventListener('load', hide);
+            window.addEventListener('pageshow', hide);
+            window.addEventListener('pagehide', hide);
 
-            var lastHref = '', lastTime = 0;
             document.addEventListener('click', function (e) {
-                var t = e.target;
-                if (!t || !t.closest) return;
-
-                var btn = t.closest('button[type="submit"], input[type="submit"]');
-                if (btn) {
-                    var f = btn.closest('form');
-                    if (f) {
-                        if (f.getAttribute('data-busy') === '1') { e.preventDefault(); return; }
-                        f.setAttribute('data-busy', '1');
-                        Array.prototype.forEach.call(
-                            f.querySelectorAll('button[type="submit"],input[type="submit"]'),
-                            function (b) { b.classList.add('btn-busy'); }
-                        );
-                        start();
-                    }
-                    return;
-                }
-
-                var a = t.closest('a[href]');
+                if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
                 if (!a) return;
                 var href = a.getAttribute('href') || '';
-                if (!href || href.charAt(0) === '#') return;
-                if (a.origin !== location.origin) return;
+                if (!href || href.charAt(0) === '#' || href.indexOf('javascript:') === 0) return;
                 if (a.target === '_blank' || a.hasAttribute('download')) return;
-                if (/([?&])export=/.test(href)) return; // exports download — no page transition
-                if (a.dataset.noLoader === '1') return;
+                if (a.origin !== location.origin) return;
+                if (a.dataset.noLoader === '1' || /([?&])export=/.test(href)) return;
+                if (a.pathname === location.pathname && a.search === location.search) return;
+                start();
+            }, true);
 
-                var now = Date.now();
-                if (href === lastHref && now - lastTime < 1500) {
-                    e.preventDefault();
-                    return;
-                }
-                lastHref = href; lastTime = now;
+            document.addEventListener('submit', function (e) {
+                if (e.defaultPrevented) return;
+                if (e.target && e.target.closest && e.target.closest('[data-no-loader="1"]')) return;
                 start();
             }, true);
         })();
     </script>
     <script>
-        // INSTANT-NAV PREFETCH: start loading internal pages on hover/touch,
-        // so taps feel instant like a native app.
+        // INSTANT-NAV PREFETCH: ek hi lightweight prefetch — hover/touch/focus par.
         (function () {
             var done = new Set();
             function prefetch(url) {
@@ -833,77 +873,16 @@
                     document.head.appendChild(l);
                 } catch (err) {}
             }
-            document.addEventListener('pointerenter', function (e) {
+            function fromEvent(e) {
                 var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-                if (a) prefetch(a.href);
-            }, true);
-            document.addEventListener('touchstart', function (e) {
-                var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-                if (a) prefetch(a.href);
-            }, { passive: true, capture: true });
-        })();
-    </script>
-
-    <script>
-        // NAV LOADING OVERLAY: internal link/form par spinner+blur,
-        // load hote hi hat jata hai. Exports/download/_blank skip.
-        (function () {
-            var ov = document.createElement('div');
-            ov.id = 'nav-overlay';
-            ov.innerHTML = '<div class="nav-spin"></div>';
-            document.body.appendChild(ov);
-
-            var safety = 0;
-            function show() {
-                // Don't show if page-loader-overlay is already active (avoids
-                // two competing overlays on mobile where backdrop-filter may fail)
-                var plo = document.getElementById('page-loader-overlay');
-                if (plo && plo.classList.contains('active')) return;
-                clearTimeout(safety);
-                ov.classList.add('on');
-                safety = setTimeout(hide, 8000); // failsafe
+                if (a && !a.hasAttribute('data-no-prefetch')) prefetch(a.href);
             }
-            function hide() { clearTimeout(safety); ov.classList.remove('on'); }
-
-            // Tabbar (liquid-tabbar.js) navigate hote waqt ise call karta hai
-            window.__navLoading = show;
-
-            window.addEventListener('load', hide);
-            window.addEventListener('pageshow', hide);
-
-            document.addEventListener('click', function (e) {
-                var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-                if (!a) return;
-                var href = a.getAttribute('href') || '';
-                if (!href || href.charAt(0) === '#') return;
-                if (a.target === '_blank' || a.hasAttribute('download')) return;
-                if (a.origin !== location.origin) return;
-                if (a.dataset.noLoader === '1') return;
-                if (/([?&])export=/.test(href)) return;
-                if (a.pathname === location.pathname &&
-                    a.search === location.search) return;
-                show();
-            }, true);
-
-            document.addEventListener('submit', function (e) {
-                if (e.defaultPrevented) return;
-                show();
-            }, true);
-
-            // NAVBAR: tab button chhuste hi TURANT overlay
-            document.addEventListener('pointerdown', function (e) {
-                var l = e.target && e.target.closest ? e.target.closest('.lq-link') : null;
-                if (!l) return;
-                var a = l;
-                if (a.origin !== location.origin) return;
-                if (a.pathname === location.pathname &&
-                    a.search === location.search) return;
-                show();
-                setTimeout(hide, 1500); // no-nav failsafe
-            }, true);
+            document.addEventListener('pointerenter', fromEvent, true);
+            document.addEventListener('touchstart', fromEvent, { passive: true, capture: true });
+            document.addEventListener('focusin', fromEvent, true);
         })();
     </script>
-    <script src="{% static 'js/liquid-tabbar.js' %}?v=20260824cg"></script>
+    <script defer src="{% static 'js/liquid-tabbar.js' %}?v=20261221fast1"></script>
     <script>
     /* Standalone page: base.html wala theme helper yahan nahi hai. */
     if (typeof window.__toggleTheme !== 'function') {

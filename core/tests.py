@@ -384,3 +384,30 @@ class MysqlBackupDueTest(TestCase):
                 import os
                 os.utime(root / '.last_attempt', (old, old))
                 self.assertTrue(backup._mysql_backup_due())
+
+
+class MotionShellTest(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username='motion-shell-tester',
+            password='test-password-123',
+        )
+        self.client.force_login(self.user)
+
+    def test_dashboard_uses_native_motion_and_single_loader(self):
+        html = self.client.get(reverse('core:dashboard')).content.decode()
+        self.assertIn('@view-transition', html)
+        self.assertIn('data-reveal-pending', html)
+        self.assertNotIn('vendor-motion.js', html)
+        self.assertNotIn('page-loader-overlay', html)
+        self.assertNotIn('nav-overlay', html)
+
+    def test_login_page_has_css_entrance_only(self):
+        self.client.logout()
+        html = self.client.get(reverse('authentication:login')).content.decode()
+        self.assertNotIn('vendor-motion.js', html)
+        self.assertIn('data-anim-pending', html)
+
+    def test_service_worker_does_not_precache_motion_library(self):
+        js = self.client.get('/serviceworker.js').content.decode()
+        self.assertNotIn('vendor-motion.js', js)

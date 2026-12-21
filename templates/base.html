@@ -12,9 +12,6 @@
     <link rel="apple-touch-icon" href="{% static 'icons/icon-192.svg' %}">
     <link rel="preload" href="{% static 'css/app.css' %}" as="style">
     <link rel="preload" href="{% static 'css/liquid-glass.css' %}" as="style">
-    <link rel="prefetch" href="/customers/">
-    <link rel="prefetch" href="/trips/">
-    <link rel="prefetch" href="/labour/">
     <title>{% block title %}Business Insights{% endblock %}</title>
     <meta name="description" content="{{ site_description }}">
     <link rel="canonical" href="{{ site_url }}{{ request.path }}">
@@ -50,8 +47,13 @@
         /* NATIVE-APP FEEL */
         @media (prefers-reduced-motion: no-preference) {
             @view-transition { navigation: auto; }
+            ::view-transition-old(page-content) { animation: pageOut .16s ease both; }
+            ::view-transition-new(page-content) { animation: pageIn .24s cubic-bezier(.22,1,.36,1) both; }
         }
-        html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+        @keyframes pageOut { to { opacity: 0; transform: translateY(-4px); } }
+        @keyframes pageIn { from { opacity: 0; transform: translateY(8px); } }
+        #app-shell { view-transition-name: page-content; }
+        html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
         body { overscroll-behavior-y: contain; }
         button, a, input, select, textarea, [role="button"], summary { touch-action: manipulation; }
         /* Stop iOS auto-zoom on input focus (zooms when font < 16px) */
@@ -62,25 +64,6 @@
         .tabbar-link:active, .nav-link:active, .app-chip:active { opacity: .65; }
 
         /* PAGE LOADER BAR + BUSY BUTTONS */
-        /* PAGE LOADER OVERLAY + TOP BAR — nav-overlay jaisa hi style rakha
-           taaki saare loading screens consistent dikhen */
-        #page-loader-overlay {
-            position: fixed; inset: 0; z-index: 2147483000;
-            display: flex; align-items: center; justify-content: center;
-            background: rgba(245,247,250,.42);
-            -webkit-backdrop-filter: blur(7px) saturate(120%);
-            backdrop-filter: blur(7px) saturate(120%);
-            opacity: 0; pointer-events: none;
-            transition: opacity .18s ease;
-        }
-        #page-loader-overlay.active { opacity: 1; pointer-events: auto; }
-        #page-loader-spinner {
-            width: 48px; height: 48px; border-radius: 50%;
-            border: 4px solid rgba(22,102,90,.16);
-            border-top-color: #16665a;
-            animation: navspin .8s linear infinite;
-        }
-        @keyframes navspin { to { transform: rotate(360deg); } }
         #page-loader { position: fixed !important; top: 0 !important; left: 0 !important; height: 3px; width: 0;
             background: linear-gradient(90deg, #16665a, #2ab39b);
             z-index: 99999; opacity: 0; pointer-events: none;
@@ -293,10 +276,17 @@
         .lq-link.active { color: var(--brand-dark); }
         @media (min-width: 768px) { .lq-bar { display: none; } }
 
-        /* ---------- MOTION (progressive enhancement) ---------- */
-        .has-js[data-anim-pending] [data-animate],
-        .has-js[data-reveal-pending] [data-reveal] { opacity: 0; }
-        .has-js[data-anim-pending] [data-animate] { will-change: opacity, transform; }
+        /* ---------- MOTION (CSS-only progressive enhancement) ---------- */
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+        .has-js[data-anim-pending] [data-animate] {
+            animation: fadeUp .5s cubic-bezier(.22,1,.36,1) backwards;
+            animation-delay: calc(var(--i, 0) * 45ms);
+        }
+        .has-js[data-reveal-pending] [data-reveal] {
+            opacity: 0; transform: translateY(16px);
+            transition: opacity .5s cubic-bezier(.22,1,.36,1), transform .5s cubic-bezier(.22,1,.36,1);
+        }
+        .has-js[data-reveal-pending] [data-reveal].is-inview { opacity: 1; transform: none; }
 
         /* ---------- MICRO-INTERACTIONS (tap/hover press feedback) ---------- */
         @media (hover: none), (pointer: coarse) {
@@ -318,6 +308,11 @@
         @keyframes modalPanelIn { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+            html { scroll-behavior: auto; }
+            .has-js[data-anim-pending] [data-animate] { animation: none !important; }
+            .has-js[data-reveal-pending] [data-reveal] { opacity: 1; transform: none; transition: none !important; }
+            ::view-transition-old(root), ::view-transition-new(root),
+            ::view-transition-old(page-content), ::view-transition-new(page-content) { animation: none !important; }
         }
 
         @media (min-width: 768px) {
@@ -327,30 +322,6 @@
         }
     </style>
     {% block head %}{% endblock %}
-    <style>
-        /* NAV LOADING OVERLAY — page transition par center spinner +
-           blur backdrop + sab clicks block, jab tak naya page load na ho */
-        #nav-overlay {
-            position: fixed; inset: 0; z-index: 2147483000;
-            display: flex; align-items: center; justify-content: center;
-            background: rgba(245,247,250,.42);
-            -webkit-backdrop-filter: blur(7px) saturate(120%);
-            backdrop-filter: blur(7px) saturate(120%);
-            opacity: 0; pointer-events: none;
-            transition: opacity .18s ease;
-        }
-        #nav-overlay.on { opacity: 1; pointer-events: auto; }
-        .nav-spin {
-            width: 48px; height: 48px; border-radius: 50%;
-            border: 4px solid rgba(22,102,90,.16);
-            border-top-color: #16665a;
-            animation: navspin .8s linear infinite;
-        }
-        @keyframes navspin { to { transform: rotate(360deg); } }
-        @media (prefers-reduced-motion: reduce) {
-            #nav-overlay { transition: none; }
-        }
-    </style>
 </head>
 
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen antialiased">
@@ -559,81 +530,46 @@
         __jsReport('PROMISE', msg, stack);
     });
     </script>
-<script src="{% static 'js/liquid-tabbar.js' %}?v=20260824cg"></script>
-    <script src="{% static 'js/vendor-motion.js' %}"></script>
+<script defer src="{% static 'js/liquid-tabbar.js' %}?v=20261221fast1"></script>
     <script>
         document.documentElement.classList.add('has-js');
 
-        // ---------- MOTION: staggered entrance + scroll reveal ----------
+        // ---------- MOTION: CSS entrance + IntersectionObserver scroll reveal ----------
         (function () {
             var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (!window.Motion || reduced) return; // CSS keeps them visible without JS/motion
+            if (reduced) return;
 
-            // STAGGERED ENTRANCE [data-animate]
+            // STAGGERED ENTRANCE [data-animate] — CSS keyframes, JS sirf index deta hai
             var items = document.querySelectorAll('[data-animate]');
             if (items.length) {
-                document.documentElement.setAttribute('data-anim-pending', '');
-                var anims = [];
                 items.forEach(function (el, i) {
-                    anims.push(Motion.animate(
-                        el,
-                        { opacity: [0, 1], transform: ['translateY(14px)', 'translateY(0px)'] },
-                        { duration: 0.5, delay: Math.min(i * 0.07, 0.42), ease: [0.22, 1, 0.36, 1] }
-                    ).finished);
+                    el.style.setProperty('--i', String(Math.min(i, 10)));
                 });
-                // Inline transform/opacity clear — Motion apna final frame (translateY(0px))
-                // .finished ke baad bhi likh sakta hai, jo stacking context chhod deta hai
-                // aur dropdowns/popovers ko siblings ke picchhe le jata hai. Isliye macro-task
-                // + safety net se strike-karo.
-                function clearEntranceStyles() {
-                    items.forEach(function (el) {
-                        el.style.opacity = '1';
-                        el.style.transform = '';
-                    });
-                }
-                Promise.all(anims)
-                    .catch(function () {})
-                    .finally(function () {
-                        setTimeout(clearEntranceStyles, 0);
-                        document.documentElement.removeAttribute('data-anim-pending');
-                    });
-                // Safety nets: content kabhi invisible na rahe
-                setTimeout(clearEntranceStyles, 1200);
-                setTimeout(function () { document.documentElement.removeAttribute('data-anim-pending'); }, 1800);
+                document.documentElement.setAttribute('data-anim-pending', '');
+                setTimeout(function () {
+                    document.documentElement.removeAttribute('data-anim-pending');
+                }, 1600);
             }
 
-            // SCROLL REVEAL [data-reveal] — IntersectionObserver, sirf viewport
-            // ke paas aane par fade-up (long lists/statement ke liye).
+            // SCROLL REVEAL [data-reveal] — viewport ke paas aane par .is-inview
             var reveal = document.querySelectorAll('[data-reveal]');
             if (reveal.length && 'IntersectionObserver' in window) {
                 document.documentElement.setAttribute('data-reveal-pending', '');
-                var easing = [0.22, 1, 0.36, 1];
                 var io = new IntersectionObserver(function (entries) {
                     entries.forEach(function (entry) {
                         if (!entry.isIntersecting) return;
-                        var el = entry.target;
-                        io.unobserve(el);
-                        el.setAttribute('data-reveal-done', '1');
-                        Motion.animate(el,
-                            { opacity: [0, 1], transform: ['translateY(16px)', 'translateY(0px)'] },
-                            { duration: 0.5, delay: 0, ease: easing }
-                        ).finished.catch(function () {}).finally(function () { el.style.opacity = '1'; el.style.transform = ''; });
+                        entry.target.classList.add('is-inview');
+                        io.unobserve(entry.target);
                     });
                 }, { threshold: 0.06, rootMargin: '0px 0px -6% 0px' });
                 reveal.forEach(function (el) { io.observe(el); });
-                // Safety net: koi element already in-view ho aur kabhi animate na
-                // hua ho (layout shift/anchor jump) to turant dikha do. data-reveal-done
-                // truthy rkha hai taaki done elements yahan skip ho jayen aur wapas
-                // opacity:0 (CSS pending rule) ke under na chale jayen. Below-fold
-                // elements waise hi hidden (offscreen) — kuch kabhi invisible nahi rehta.
+                // Safety net: in-view element kabhi hidden na rahe
                 setTimeout(function () {
                     reveal.forEach(function (el) {
-                        if (el.getAttribute('data-reveal-done')) return;
+                        if (el.classList.contains('is-inview')) return;
                         var r = el.getBoundingClientRect();
                         if (r.top < window.innerHeight) {
-                            el.style.opacity = '1';
-                            el.style.transform = '';
-                            el.setAttribute('data-reveal-done', '1');
+                            el.classList.add('is-inview');
                             try { io.unobserve(el); } catch (e) {}
                         }
                     });
@@ -687,19 +623,6 @@
         // (browser restores the frozen snapshot via bfcache — overlay hides on
         // pageshow but the disabled button + text need an explicit reset).
         function stripSaving() {
-            // Skip page-loader-overlay removal if min-visible window active
-            // (loader ko at least 500ms dikhne do chahe page instant load ho)
-            var ts = 0;
-            try { ts = parseInt(sessionStorage.getItem('__navLoaderStart') || '0', 10); } catch(e){}
-            var skipLoader = ts && Date.now() - ts < 5000;
-            if (!skipLoader) {
-                var no = document.getElementById('nav-overlay');
-                if (no) no.classList.remove('on');
-                var plo = document.getElementById('page-loader-overlay');
-                if (plo) plo.classList.remove('active');
-                var bar = document.getElementById('page-loader');
-                if (bar) { bar.className = ''; bar.style.width = '0'; }
-            }
             document.querySelectorAll('form[data-submitting="1"]').forEach(function (form) {
                 const btn = form.querySelector('button[type="submit"], input[type="submit"]');
                 if (btn) {
@@ -721,93 +644,84 @@
             }
         });
 
-        // Scroll-reveal top bar (mobile) — stays visible while scrolled down so Back stays tappable
-        const scrollTopbar = document.getElementById('scroll-topbar');
-        if (scrollTopbar) {
-            let lastY = window.scrollY;
+        // Scroll-linked bars (topbar / FAB / bottom nav) — ek hi rAF-throttled listener
+        (function () {
+            const scrollTopbar = document.getElementById('scroll-topbar');
+            const fabEl = document.querySelector('.app-fab');
+            const lqBar = document.querySelector('.lq-bar');
+            if (!scrollTopbar && !fabEl && !lqBar) return;
+            let ticking = false;
             let topbarInputFocused = false;
-            scrollTopbar.addEventListener('focusin', function () {
-                topbarInputFocused = true;
-                scrollTopbar.classList.add('show');
-            });
-            scrollTopbar.addEventListener('focusout', function () {
-                topbarInputFocused = false;
-                if (window.scrollY <= 90) scrollTopbar.classList.remove('show');
-            });
-            window.addEventListener('scroll', function () {
-                if (topbarInputFocused) return;
-                const y = window.scrollY;
-                if (y > 90) scrollTopbar.classList.add('show');
-                else scrollTopbar.classList.remove('show');
-                lastY = y;
-            }, { passive: true });
-        }
-
-        // Floating action button: auto-hide while scrolling down, return on scroll up (mobile)
-        const fabEl = document.querySelector('.app-fab');
-        if (fabEl) {
             let fabLastY = window.scrollY;
-            window.addEventListener('scroll', function () {
-                if (window.innerWidth >= 768) { fabEl.classList.remove('app-hidden'); return; }
-                const y = window.scrollY;
-                if (y > fabLastY + 6 && y > 140) fabEl.classList.add('app-hidden');
-                else if (y < fabLastY - 6) fabEl.classList.remove('app-hidden');
-                fabLastY = y;
-            }, { passive: true });
-        }
-
-        // Bottom nav: auto-hide while scrolling down, return on scroll up (mobile)
-        const lqBar = document.querySelector('.lq-bar');
-        if (lqBar) {
             let lqLastY = window.scrollY;
-            window.addEventListener('scroll', function () {
-                if (window.innerWidth >= 768) { lqBar.classList.remove('app-hidden'); return; }
+            if (scrollTopbar) {
+                scrollTopbar.addEventListener('focusin', function () {
+                    topbarInputFocused = true;
+                    scrollTopbar.classList.add('show');
+                });
+                scrollTopbar.addEventListener('focusout', function () {
+                    topbarInputFocused = false;
+                    if (window.scrollY <= 90) scrollTopbar.classList.remove('show');
+                });
+            }
+            function onScroll() {
+                ticking = false;
                 const y = window.scrollY;
-                if (y > lqLastY + 6 && y > 140) lqBar.classList.add('app-hidden');
-                else if (y < lqLastY - 6) lqBar.classList.remove('app-hidden');
-                lqLastY = y;
+                if (scrollTopbar && !topbarInputFocused) {
+                    if (y > 90) scrollTopbar.classList.add('show');
+                    else scrollTopbar.classList.remove('show');
+                }
+                if (fabEl) {
+                    if (window.innerWidth >= 768) fabEl.classList.remove('app-hidden');
+                    else if (y > fabLastY + 6 && y > 140) fabEl.classList.add('app-hidden');
+                    else if (y < fabLastY - 6) fabEl.classList.remove('app-hidden');
+                    fabLastY = y;
+                }
+                if (lqBar) {
+                    if (window.innerWidth >= 768) lqBar.classList.remove('app-hidden');
+                    else if (y > lqLastY + 6 && y > 140) lqBar.classList.add('app-hidden');
+                    else if (y < lqLastY - 6) lqBar.classList.remove('app-hidden');
+                    lqLastY = y;
+                }
+            }
+            window.addEventListener('scroll', function () {
+                if (!ticking) {
+                    ticking = true;
+                    requestAnimationFrame(onScroll);
+                }
             }, { passive: true });
-        }
+        })();
     </script>
     <script>
-        // TAP FEEDBACK: full-screen loader overlay + top bar on navigation
+        // NAV FEEDBACK: ek patli top progress bar — fast pages par flash nahi,
+        // slow pages par hi ~120ms baad dikhti hai. Koi full-screen overlay nahi.
         (function () {
-            // Create top bar
             var bar = document.createElement('div');
             bar.id = 'page-loader';
             document.body.appendChild(bar);
 
-            // Create full-screen overlay with spinner (nav-overlay jaisa)
-            var overlay = document.createElement('div');
-            overlay.id = 'page-loader-overlay';
-            overlay.innerHTML = '<div id="page-loader-spinner"></div>';
-            document.body.appendChild(overlay);
-
-            var MIN_VISIBLE = 200; // loader halka sa dikhe (flicker nahi), par page ko slow feel na ho
-            var startTs = 0;
-            var NAV_KEY = '__navLoaderStart';
-            function reset() {
-                var ts = startTs || parseInt(sessionStorage.getItem(NAV_KEY) || '0', 10);
-                if (ts && Date.now() - ts < 5000 && Date.now() - ts < MIN_VISIBLE) {
-                    setTimeout(reset, MIN_VISIBLE - (Date.now() - ts) + 20);
-                    return;
-                }
-                bar.className = ''; bar.style.width = '0';
-                overlay.classList.remove('active');
-                startTs = 0;
-                sessionStorage.removeItem(NAV_KEY);
+            var showTimer = 0;
+            var growTimer = 0;
+            function hide() {
+                clearTimeout(showTimer);
+                clearTimeout(growTimer);
+                bar.className = '';
+                bar.style.width = '0';
             }
             function start() {
-                var now = Date.now();
-                startTs = now;
-                try { sessionStorage.setItem(NAV_KEY, String(now)); } catch (e) {}
-                bar.className = 'active'; bar.style.width = '35%';
-                overlay.classList.add('active');
-                setTimeout(function () { if (bar.className === 'active') bar.style.width = '70%'; }, 300);
+                if (bar.className === 'active') return;
+                clearTimeout(showTimer);
+                showTimer = setTimeout(function () {
+                    bar.className = 'active';
+                    bar.style.width = '35%';
+                    growTimer = setTimeout(function () {
+                        if (bar.className === 'active') bar.style.width = '70%';
+                    }, 300);
+                }, 120);
             }
-            // Expose to other scripts (e.g., cat-tile handler) jo direct
-            // window.location.href se navigate karte hain.
             window.__showPageLoader = start;
+            window.__hidePageLoader = hide;
+            window.__navLoading = start;
             // DARK MODE: choice localStorage me (per-device), refresh /
             // navigation / re-login par barkarar. Default light.
             window.__applyTheme = function (t) {
@@ -827,87 +741,34 @@
             (function () {
                 var t = document.documentElement.getAttribute('data-theme') || 'light';
                 var m = document.querySelector('meta[name="theme-color"]');
-                if (m) { m.setAttribute('content', t === 'dark' ? '#0b141f' : '#16665a'); }
+                if (m) m.setAttribute('content', t === 'dark' ? '#0b141f' : '#16665a');
             })();
-            // Agar pichle page se navigation abhi aaya hai aur min-visible time
-            // baaki hai, to destination page par bhi loader dikhao. Slow
-            // network par bhi loader dikhe — isliye "recent" window 5s rakha.
-            (function () {
-                try {
-                    var ts = parseInt(sessionStorage.getItem(NAV_KEY) || '0', 10);
-                    if (ts && Date.now() - ts < 5000) {
-                        bar.className = 'active'; bar.style.width = '35%';
-                        overlay.classList.add('active');
-                    }
-                } catch (e) {}
-            })();
-            window.addEventListener('load', reset);
-            window.addEventListener('pageshow', reset);
+            window.addEventListener('load', hide);
+            window.addEventListener('pageshow', hide);
+            window.addEventListener('pagehide', hide);
 
-            var lastHref = '', lastTime = 0;
-            function isNavString(s) {
-                if (!s) return false;
-                return /window\.location|location\.href|\.submit\(|document\.location|\.assign\(|\.replace\(/.test(s);
-            }
             document.addEventListener('click', function (e) {
-                var t = e.target;
-                if (!t || !t.closest) return;
-
-                // Explicit opt-out
-                if (t.closest('[data-no-loader="1"]')) return;
-
-                // Buttons inside forms (submit + implicit): allow normal form submit
-                var btn = t.closest('button, input[type="submit"]');
-                if (btn && btn.closest('form')) {
-                    return;
-                }
-
-                // Buttons outside forms: check for data-href / data-url
-                if (btn && !btn.closest('form')) {
-                    var dh = btn.dataset.href || btn.dataset.url;
-                    if (dh) {
-                        var now = Date.now();
-                        if (dh === lastHref && now - lastTime < 1500) { e.preventDefault(); return; }
-                        lastHref = dh; lastTime = now;
-                        start();
-                        e.preventDefault();
-                        window.location.href = dh;
-                        return;
-                    }
-                    // Check onclick for navigation patterns
-                    var oc = btn.getAttribute('onclick');
-                    if (oc && isNavString(oc)) {
-                        start();
-                        return;
-                    }
-                }
-
-                // Internal links
-                var a = t.closest('a[href]');
+                if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
                 if (!a) return;
                 var href = a.getAttribute('href') || '';
-                if (!href || href.charAt(0) === '#') return;
-                if (a.origin !== location.origin) return;
+                if (!href || href.charAt(0) === '#' || href.indexOf('javascript:') === 0) return;
                 if (a.target === '_blank' || a.hasAttribute('download')) return;
-                if (/([?&])export=/.test(href)) return; // exports download — no page transition
-                if (a.dataset.noLoader === '1') return;
-
-                var now2 = Date.now();
-                if (href === lastHref && now2 - lastTime < 1500) {
-                    e.preventDefault();
-                    return;
-                }
-                lastHref = href; lastTime = now2;
-                // Loader dikhao aur turant navigate karo — koi artificial delay nahi.
+                if (a.origin !== location.origin) return;
+                if (a.dataset.noLoader === '1' || /([?&])export=/.test(href)) return;
+                if (a.pathname === location.pathname && a.search === location.search) return;
                 start();
-                e.preventDefault();
-                window.location.href = href;
+            }, true);
+
+            document.addEventListener('submit', function (e) {
+                if (e.defaultPrevented) return;
+                if (e.target && e.target.closest && e.target.closest('[data-no-loader="1"]')) return;
+                start();
             }, true);
         })();
     </script>
     <script>
-        // INSTANT-NAV PREFETCH: start loading internal pages on hover/touch,
-        // so taps feel instant like a native app.
+        // INSTANT-NAV PREFETCH: ek hi lightweight prefetch — hover/touch/focus par.
         (function () {
             var done = new Set();
             function prefetch(url) {
@@ -922,99 +783,15 @@
                     document.head.appendChild(l);
                 } catch (err) {}
             }
-            document.addEventListener('pointerenter', function (e) {
+            function fromEvent(e) {
                 var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-                if (a) prefetch(a.href);
-            }, true);
-            document.addEventListener('touchstart', function (e) {
-                var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-                if (a) prefetch(a.href);
-            }, { passive: true, capture: true });
-        })();
-    </script>
-    <script>
-        // NAV LOADING OVERLAY: internal link/form par turant spinner+
-        // blur dikha do; naya page load hote hi hat jata hai.
-        // Exports (CSV/Excel/PDF), download, _blank, same-page — skip.
-        (function () {
-            var ov = document.createElement('div');
-            ov.id = 'nav-overlay';
-            ov.innerHTML = '<div class="nav-spin"></div>';
-            document.body.appendChild(ov);
-
-            var safety = 0;
-            function show() {
-                // Don't show if page-loader-overlay is already active (avoids
-                // two competing overlays on mobile where backdrop-filter may fail)
-                var plo = document.getElementById('page-loader-overlay');
-                if (plo && plo.classList.contains('active')) return;
-                clearTimeout(safety);
-                ov.classList.add('on');
-                safety = setTimeout(hide, 8000); // failsafe
+                if (a && !a.hasAttribute('data-no-prefetch')) prefetch(a.href);
             }
-            function hide() { clearTimeout(safety); ov.classList.remove('on'); }
-
-            // Tabbar (liquid-tabbar.js) navigate hote waqt ise call karta hai
-            window.__navLoading = show;
-
-            window.addEventListener('load', hide);
-            window.addEventListener('pageshow', hide); // bfcache back
-
-            document.addEventListener('click', function (e) {
-                var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-                if (!a) return;
-                var href = a.getAttribute('href') || '';
-                if (!href || href.charAt(0) === '#') return;
-                if (a.target === '_blank' || a.hasAttribute('download')) return;
-                if (a.origin !== location.origin) return;
-                if (a.dataset.noLoader === '1') return;
-                if (/([?&])export=/.test(href)) return; // export links
-                if (a.pathname === location.pathname &&
-                    a.search === location.search) return; // same page
-                show();
-            }, true);
-
-            document.addEventListener('submit', function (e) {
-                if (e.defaultPrevented) return;
-                if (e.target && e.target.closest && e.target.closest('[data-no-loader="1"]')) return;
-                show();
-            }, true);
-
-            // NAVBAR: tab button chhuste hi TURANT overlay (blob animation
-            // ke 100ms delay me bhi spinner dikhe). Agar navigation nahi
-            // hui (same-page bounce) to khud hat jayega.
-            document.addEventListener('pointerdown', function (e) {
-                var l = e.target && e.target.closest ? e.target.closest('.lq-link') : null;
-                if (!l) return;
-                var href = l.getAttribute('href') || '';
-                var a = l;
-                if (a.origin !== location.origin) return;
-                if (a.pathname === location.pathname &&
-                    a.search === location.search) return;
-                show();
-                setTimeout(hide, 1500); // no-nav failsafe
-            }, true);
+            document.addEventListener('pointerenter', fromEvent, true);
+            document.addEventListener('touchstart', fromEvent, { passive: true, capture: true });
+            document.addEventListener('focusin', fromEvent, true);
         })();
     </script>
-
-    <!-- Skeleton Loading CSS -->
-    <style>
-        .skeleton {
-            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-            background-size: 200% 100%;
-            animation: shimmer 1.5s infinite linear;
-            border-radius: 8px;
-        }
-        @keyframes shimmer {
-            0% { background-position: 200% 0; }
-            100% { background-position: -200% 0; }
-        }
-        .skeleton-text { height: 1rem; margin-bottom: 0.5rem; }
-        .skeleton-title { height: 1.5rem; width: 60%; margin-bottom: 1rem; }
-        .skeleton-card { height: 100px; }
-        .skeleton-avatar { width: 48px; height: 48px; border-radius: 50%; }
-        .skeleton-btn { height: 48px; width: 100%; border-radius: 12px; }
-    </style>
 
     <!-- Service Worker Registration -->
     <script>
@@ -1022,7 +799,6 @@
             window.addEventListener('load', function() {
                 navigator.serviceWorker.register('/serviceworker.js', { scope: '/' })
                     .then(function(reg) {
-                        console.log('[PWA] Service Worker registered:', reg.scope);
                         if (reg.waiting) {
                             reg.waiting.postMessage('SKIP_WAITING');
                         }
@@ -1039,51 +815,6 @@
                     });
             });
         }
-
-        // Touch feedback for all interactive elements
-        document.addEventListener('DOMContentLoaded', function() {
-            document.querySelectorAll('button, a, .btn, .app-chip, .app-fab, .lq-link, .nav-link, [role="button"]').forEach(function(el) {
-                el.style.touchAction = 'manipulation';
-                el.addEventListener('touchstart', function() {
-                    el.style.transition = 'transform 0.1s ease, opacity 0.1s ease';
-                    el.style.transform = 'scale(0.97)';
-                    el.style.opacity = '0.85';
-                }, { passive: true });
-                el.addEventListener('touchend', function() {
-                    el.style.transform = '';
-                    el.style.opacity = '';
-                }, { passive: true });
-                el.addEventListener('touchcancel', function() {
-                    el.style.transform = '';
-                    el.style.opacity = '';
-                }, { passive: true });
-            });
-        });
-
-        // Prefetch on hover/touch for instant navigation
-        (function() {
-            var prefetched = new Set();
-            function prefetch(url) {
-                if (!url || prefetched.has(url)) return;
-                try {
-                    var u = new URL(url, location.href);
-                    if (u.origin !== location.origin || u.pathname.startsWith('/static')) return;
-                    prefetched.add(url);
-                    var link = document.createElement('link');
-                    link.rel = 'prefetch';
-                    link.href = url;
-                    document.head.appendChild(link);
-                } catch (e) {}
-            }
-            document.addEventListener('mouseover', function(e) {
-                var a = e.target.closest('a[href]');
-                if (a && !a.hasAttribute('data-no-prefetch')) prefetch(a.href);
-            }, true);
-            document.addEventListener('touchstart', function(e) {
-                var a = e.target.closest('a[href]');
-                if (a && !a.hasAttribute('data-no-prefetch')) prefetch(a.href);
-            }, { passive: true, capture: true });
-        })();
     </script>
     <script>
         // Save ke baad browser Back dabane par bfcache se purana filled form

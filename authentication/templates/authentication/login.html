@@ -78,9 +78,14 @@
         .field-input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 4px rgba(22,102,90,0.14); }
         .field-input::placeholder { color: #94a3b8; }
 
-        .has-js[data-anim-pending] [data-animate] { opacity: 0; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+        .has-js[data-anim-pending] [data-animate] {
+            animation: fadeUp .55s cubic-bezier(.22,1,.36,1) backwards;
+            animation-delay: calc(var(--i, 0) * 80ms);
+        }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+            .has-js[data-anim-pending] [data-animate] { animation: none !important; }
         }
     </style>
 </head>
@@ -255,27 +260,19 @@
     </div>
 </div>
 
-<script src="{% static 'js/vendor-motion.js' %}"></script>
 <script>
     document.documentElement.classList.add('has-js');
 
-    // Motion entrance
+    // CSS entrance stagger (no motion library)
     (function () {
         var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var items = document.querySelectorAll('[data-animate]');
-        if (!items.length || !window.Motion || reduced) return;
-        document.documentElement.setAttribute('data-anim-pending', '');
-        var anims = [];
+        if (!items.length || reduced) return;
         items.forEach(function (el, i) {
-            anims.push(Motion.animate(el,
-                { opacity: [0, 1], transform: ['translateY(16px)', 'translateY(0px)'] },
-                { duration: 0.55, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }
-            ));
+            el.style.setProperty('--i', String(Math.min(i, 6)));
         });
-        Promise.all(anims.map(function (a) { return a.finished; }))
-            .catch(function () {})
-            .finally(function () { document.documentElement.removeAttribute('data-anim-pending'); });
-        setTimeout(function () { document.documentElement.removeAttribute('data-anim-pending'); }, 1800);
+        document.documentElement.setAttribute('data-anim-pending', '');
+        setTimeout(function () { document.documentElement.removeAttribute('data-anim-pending'); }, 1400);
     })();
 
     function togglePasswordVisibility() {

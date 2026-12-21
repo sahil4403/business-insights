@@ -52,7 +52,7 @@
 <div class="flex items-center gap-2 px-3 py-2">
     <a href="{% url 'core:dashboard' %}"
        class="shrink-0 h-9 px-3 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold flex items-center gap-1 active:bg-slate-50"
-       onclick="event.preventDefault();var pl=document.getElementById('page-loader-overlay');if(pl)pl.classList.add('active');var tb=document.getElementById('page-loader');if(tb){tb.className='active';tb.style.width='35%';}window.location.href=this.href;return false;">
+       >
         ← Back
     </a>
     <form method="get" class="flex-1 relative">
@@ -768,10 +768,7 @@
         // Loading overlay helper — programmatic form.submit() event fire
         // NAHI karta, isliye overlay manually on karna padta hai
         function showNavLoader() {
-            var ov = document.getElementById('nav-overlay');
-            if (!ov) return;
-            ov.classList.add('on');
-            setTimeout(function () { ov.classList.remove('on'); }, 8000);
+            if (window.__showPageLoader) window.__showPageLoader();
         }
 
         // Download ke baad overlay zor se hide karo. Attachment response par
@@ -779,12 +776,7 @@
         // hote, isliye base.html ka auto-reset kabhi nahi chalta — warna
         // loading screen hamesha atki rehti hai.
         function hidePageLoader() {
-            var pl = document.getElementById('page-loader-overlay');
-            if (pl) pl.classList.remove('active');
-            var tb = document.getElementById('page-loader');
-            if (tb) { tb.className = ''; tb.style.width = '0'; }
-            var ov = document.getElementById('nav-overlay');
-            if (ov) ov.classList.remove('on');
+            if (window.__hidePageLoader) window.__hidePageLoader();
         }
 
         // Transaction type chips
@@ -842,7 +834,6 @@
         }
 
 function clearTripSearch() {
-    var pl = document.getElementById('page-loader-overlay'); if(pl) pl.classList.add('active');
     const form = document.getElementById('tripFiltersForm');
     if (!form) return;
     const el = form.elements['search'];
@@ -890,7 +881,6 @@ function clearTripSearch() {
         }
 
 function downloadExport(qs) {
-    var pl = document.getElementById('page-loader-overlay'); if(pl) pl.classList.add('active');
     const query = qs !== undefined && qs !== '' ? qs : buildExportQuery('');
     showNavLoader();
     window.location.href = "{% url 'trips:export' %}" + (query ? '?' + query : '');
@@ -900,7 +890,6 @@ function downloadExport(qs) {
 }
 
 function downloadExportCsv() {
-    var pl = document.getElementById('page-loader-overlay'); if(pl) pl.classList.add('active');
     const query = buildExportQuery('');
     showNavLoader();
     window.location.href = "{% url 'trips:export' %}?format=csv" + (query ? '&' + query : '');
@@ -909,7 +898,6 @@ function downloadExportCsv() {
 
         // QUICK DATE-SORT: chip tap -> select flip -> filters apply
 function toggleDateSort() {
-    var pl = document.getElementById('page-loader-overlay'); if(pl) pl.classList.add('active');
     const sel = document.getElementById('sort');
     if (!sel) return;
     sel.value = (sel.value === 'oldest') ? 'newest' : 'oldest';
