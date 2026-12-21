@@ -40,21 +40,30 @@
         var vel = 0;
         var prevTargetX = null;
         var ready = false;
+        var rafId = 0;
 
         function setImmediate(i) {
             var r = slotRect(links[i]);
             pos = { x: r.x + reducedPad, w: r.w - reducedPad * 2 };
             target = { x: pos.x, w: pos.w };
+            vel = 0;
+            prevTargetX = null;
             paint();
             blob.style.opacity = '1';
             bar.classList.add('lq-ready');
             ready = true;
         }
 
+        // On-demand rAF: sirf tab animate karo jab blob move ho raha ho.
+        function requestTick() {
+            if (!rafId) rafId = requestAnimationFrame(tick);
+        }
+
         function goToSlot(i) {
             var r = slotRect(links[i]);
             target.x = r.x + reducedPad;
             target.w = r.w - reducedPad * 2;
+            if (ready) requestTick();
         }
 
         // Initial placement (after fonts/layout settle)
@@ -77,17 +86,25 @@
         }
 
         function tick() {
-            if (!ready) { requestAnimationFrame(tick); return; }
+            rafId = 0;
+            if (!ready) return;
             var dx = target.x - pos.x;
             var dw = target.w - pos.w;
             vel = prevTargetX === null ? 0 : (target.x - prevTargetX);
             prevTargetX = target.x;
-            pos.x += dx * 0.24;
-            pos.w += dw * 0.24;
+            var moving = Math.abs(dx) > 0.1 || Math.abs(dw) > 0.1;
+            if (!moving) {
+                pos.x = target.x;
+                pos.w = target.w;
+                vel = 0;
+                prevTargetX = null;
+            } else {
+                pos.x += dx * 0.24;
+                pos.w += dw * 0.24;
+            }
             paint();
-            requestAnimationFrame(tick);
+            if (moving) requestTick();
         }
-        requestAnimationFrame(tick);
 
         // ---- Pointer interactions ----
         var dragging = false;
@@ -121,6 +138,7 @@
             moved = Math.max(moved, Math.abs(e.clientX - startClientX));
             var half = pos.w / 2;
             target.x = Math.max(reducedPad, Math.min(lx - half, bar.offsetWidth - pos.w - reducedPad));
+            if (ready) requestTick();
             links.forEach(function (l, idx) {
                 var cx = l.offsetLeft + l.offsetWidth / 2;
                 l.classList.toggle('lq-hover', Math.abs(cx - lx) < l.offsetWidth / 2);
@@ -168,10 +186,10 @@
 
         function goToTab(i) {
             var href = links[i].getAttribute('href');
-            // Loading overlay TURANT (slide/tap dono se navigate hote waqt)
+            if (!href) return;
+            // Loading bar turant; navigate bhi turant — koi artificial delay nahi.
             if (window.__navLoading) window.__navLoading();
-            // Blob ka spring animation dikhne do, phir navigate
-            setTimeout(function () { window.location.href = href; }, moved > 10 ? 130 : 100);
+            window.location.href = href;
         }
 
         function samePage(href) {

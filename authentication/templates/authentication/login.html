@@ -36,7 +36,8 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@500;600;700&display=swap">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@500;600;700&display=swap"></noscript>
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
     <link rel="stylesheet" href="{% static 'css/dark-glass.css' %}?v=20261008dark1">
     <style>
@@ -80,8 +81,8 @@
 
         @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
         .has-js[data-anim-pending] [data-animate] {
-            animation: fadeUp .55s cubic-bezier(.22,1,.36,1) backwards;
-            animation-delay: calc(var(--i, 0) * 80ms);
+            animation: fadeUp .26s cubic-bezier(.22,1,.36,1) backwards;
+            animation-delay: calc(var(--i, 0) * 35ms);
         }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
@@ -269,10 +270,10 @@
         var items = document.querySelectorAll('[data-animate]');
         if (!items.length || reduced) return;
         items.forEach(function (el, i) {
-            el.style.setProperty('--i', String(Math.min(i, 6)));
+            el.style.setProperty('--i', String(Math.min(i, 5)));
         });
         document.documentElement.setAttribute('data-anim-pending', '');
-        setTimeout(function () { document.documentElement.removeAttribute('data-anim-pending'); }, 1400);
+        setTimeout(function () { document.documentElement.removeAttribute('data-anim-pending'); }, 800);
     })();
 
     function togglePasswordVisibility() {

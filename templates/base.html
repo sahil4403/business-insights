@@ -39,7 +39,8 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@500;600;700&display=swap">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@500;600;700&display=swap"></noscript>
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
     <link rel="stylesheet" href="{% static 'css/liquid-glass.css' %}?v=20260826glass3">
     <link rel="stylesheet" href="{% static 'css/dark-glass.css' %}?v=20261008dark1">
@@ -47,8 +48,8 @@
         /* NATIVE-APP FEEL */
         @media (prefers-reduced-motion: no-preference) {
             @view-transition { navigation: auto; }
-            ::view-transition-old(page-content) { animation: pageOut .16s ease both; }
-            ::view-transition-new(page-content) { animation: pageIn .24s cubic-bezier(.22,1,.36,1) both; }
+            ::view-transition-old(page-content) { animation: pageOut .08s ease both; }
+            ::view-transition-new(page-content) { animation: pageIn .15s cubic-bezier(.22,1,.36,1) both; }
         }
         @keyframes pageOut { to { opacity: 0; transform: translateY(-4px); } }
         @keyframes pageIn { from { opacity: 0; transform: translateY(8px); } }
@@ -279,12 +280,12 @@
         /* ---------- MOTION (CSS-only progressive enhancement) ---------- */
         @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
         .has-js[data-anim-pending] [data-animate] {
-            animation: fadeUp .5s cubic-bezier(.22,1,.36,1) backwards;
-            animation-delay: calc(var(--i, 0) * 45ms);
+            animation: fadeUp .22s cubic-bezier(.22,1,.36,1) backwards;
+            animation-delay: calc(var(--i, 0) * 16ms);
         }
         .has-js[data-reveal-pending] [data-reveal] {
-            opacity: 0; transform: translateY(16px);
-            transition: opacity .5s cubic-bezier(.22,1,.36,1), transform .5s cubic-bezier(.22,1,.36,1);
+            opacity: 0; transform: translateY(12px);
+            transition: opacity .28s cubic-bezier(.22,1,.36,1), transform .28s cubic-bezier(.22,1,.36,1);
         }
         .has-js[data-reveal-pending] [data-reveal].is-inview { opacity: 1; transform: none; }
 
@@ -530,7 +531,7 @@
         __jsReport('PROMISE', msg, stack);
     });
     </script>
-<script defer src="{% static 'js/liquid-tabbar.js' %}?v=20261221fast1"></script>
+<script defer src="{% static 'js/liquid-tabbar.js' %}?v=20261222fast2"></script>
     <script>
         document.documentElement.classList.add('has-js');
 
@@ -543,12 +544,12 @@
             var items = document.querySelectorAll('[data-animate]');
             if (items.length) {
                 items.forEach(function (el, i) {
-                    el.style.setProperty('--i', String(Math.min(i, 10)));
+                    el.style.setProperty('--i', String(Math.min(i, 5)));
                 });
                 document.documentElement.setAttribute('data-anim-pending', '');
                 setTimeout(function () {
                     document.documentElement.removeAttribute('data-anim-pending');
-                }, 1600);
+                }, 750);
             }
 
             // SCROLL REVEAL [data-reveal] — viewport ke paas aane par .is-inview
@@ -561,7 +562,7 @@
                         entry.target.classList.add('is-inview');
                         io.unobserve(entry.target);
                     });
-                }, { threshold: 0.06, rootMargin: '0px 0px -6% 0px' });
+                }, { threshold: 0.05, rootMargin: '0px 0px -4% 0px' });
                 reveal.forEach(function (el) { io.observe(el); });
                 // Safety net: in-view element kabhi hidden na rahe
                 setTimeout(function () {
@@ -573,7 +574,7 @@
                             try { io.unobserve(el); } catch (e) {}
                         }
                     });
-                }, 2600);
+                }, 1200);
             }
         })();
 

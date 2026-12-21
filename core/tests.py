@@ -1,7 +1,9 @@
 import html
 import re
 from decimal import Decimal
+from pathlib import Path
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -411,3 +413,10 @@ class MotionShellTest(TestCase):
     def test_service_worker_does_not_precache_motion_library(self):
         js = self.client.get('/serviceworker.js').content.decode()
         self.assertNotIn('vendor-motion.js', js)
+
+
+class LiquidTabbarPerformanceTest(TestCase):
+    def test_no_artificial_nav_delay_or_idle_raf_loop(self):
+        js = (Path(settings.BASE_DIR) / 'static' / 'js' / 'liquid-tabbar.js').read_text()
+        self.assertNotIn('setTimeout(function () { window.location.href = href;', js)
+        self.assertEqual(js.count('requestAnimationFrame(tick)'), 1)
