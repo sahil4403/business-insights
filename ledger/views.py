@@ -15,8 +15,6 @@ from django.http import HttpResponse, Http404
 from django.db import transaction
 
 from openpyxl import Workbook
-from openpyxl.styles import Alignment as XlsAlignment, Font as XlsFont, PatternFill
-from openpyxl.utils import get_column_letter
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -27,7 +25,6 @@ from reportlab.platypus import (
     Paragraph,
     Spacer,
     Table,
-    TableStyle,
     PageBreak,
     KeepTogether,
 )

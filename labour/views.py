@@ -15,7 +15,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.cache import never_cache
 from django.db import transaction
-from django.db.models import F, Max, Sum, Q
+from django.db.models import F, Max, Sum
 from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
@@ -33,7 +33,6 @@ from .forms import (
     LabourJcbTripForm,
     LabourExtraPaymentForm,
     LabourAdvanceForm,
-    LabourAdvanceMultiForm,
     LabourDriverPaymentForm,
     LabourSettlementForm,
     LabourRoziForm,
@@ -45,7 +44,6 @@ from .models import (
     LabourExtraPayment,
     LabourAdvance,
     LabourDriverPayment,
-    LabourOldBalance,
     LabourSettlement,
     LabourRozi,
     LabourHoliday,
@@ -117,20 +115,6 @@ def _safe_back_url(request, fallback):
     if raw.startswith('/labour/'):
         return raw
     return fallback
-
-
-def _per_labour_trip_share(labour, period_start, period_end):
-    """
-    Return total trip-share for this labour between period_start..period_end.
-    Each trip group splits total_amount across its labourers.
-    """
-    total = Decimal('0')
-    for grp in LabourTripGroup.objects.filter(
-        date__gte=period_start, date__lte=period_end
-    ).prefetch_related('labourers'):
-        if grp.labourers.filter(pk=labour.pk).exists():
-            total += grp.amount_for(labour)
-    return total
 
 
 def _day_aggregates_for_labour(labour, period_start, period_end, combined=False):
@@ -3406,7 +3390,6 @@ def _labour_summary_pdf(data):
         finish_document,
         build_thankyou_note,
         get_pdf_styles,
-        BRAND,
         BRAND_DARK,
     )
     font_name = get_registered_font()
@@ -4357,7 +4340,6 @@ def _period_label(start, end):
 
 def _daily_activity_excel(data, filename='daily_activity.xlsx'):
     from openpyxl.styles import PatternFill as _PF, Font as _F, Alignment as _A
-    from openpyxl.utils import get_column_letter as _gcl
 
     wb = Workbook()
     ws = wb.active
@@ -4817,7 +4799,6 @@ def _write_minimum_breakdown_excel(
 
 def _labour_book_excel(statements, period_start, period_end, filename='labour_book.xlsx'):
     from openpyxl.styles import PatternFill as _PF, Font as _F, Alignment as _A
-    from openpyxl.utils import get_column_letter as gcl
 
     workbook = Workbook()
     workbook.remove(workbook.active)
@@ -5655,7 +5636,6 @@ def _labour_book_pdf(statements, period_start, period_end, filename='labour_book
         finish_document,
         build_thankyou_note,
         get_pdf_styles,
-        BRAND,
         BRAND_DARK,
     )
     font_name = get_registered_font()

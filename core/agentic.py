@@ -2,7 +2,6 @@ import hashlib
 import json
 from datetime import date
 
-from django.conf import settings
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.utils.cache import patch_vary_headers
@@ -19,7 +18,6 @@ from core.public_site import (
     MCP_SUPPORTED_VERSIONS,
     PRODUCT_NAME,
     SITE_DESCRIPTION,
-    SITE_KEYWORDS,
     SITE_NAME,
     base_url,
     contact_email,

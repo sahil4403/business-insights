@@ -4,12 +4,10 @@ from decimal import Decimal, InvalidOperation
 
 import openpyxl
 from django.core.management.base import BaseCommand
-from django.db.models import Sum
 
 from customers.models import Customer
 from labour.models import Labour
 from master_data.models import Material
-from trips.models import Trip
 
 
 TRIPS_FILE = "historical_data/All Hyva Trips Clean Data.xlsx"

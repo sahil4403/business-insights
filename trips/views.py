@@ -22,7 +22,6 @@ from .forms import TripForm, TripPaymentForm
 from core.audit import log_action
 
 from master_data.models import Material, VehicleType
-from vehicles.models import Vehicle
 from labour.models import Labour
 from customers.models import Customer
 from core.utils import get_safe_next

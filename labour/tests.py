@@ -6,7 +6,6 @@ from io import BytesIO, StringIO
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 from django.urls import reverse
-from django.utils import timezone
 from openpyxl import load_workbook
 
 from .models import Labour, LabourAdvance, LabourDriverPayment, LabourExtraPayment, LabourHoliday, LabourRozi, LabourTripGroup
@@ -522,7 +521,6 @@ class HyvaStatementTest(TestCase):
 
         # Order: PageBreak, Attendance, Work (KeepTogether), phir Payment flow.
         # Summaries hamesha naye page se shuru hoti hain.
-        from reportlab.platypus import Paragraph
         self.assertEqual(len(blocks), 6)
         self.assertIsInstance(blocks[0], PageBreak)
         self.assertTrue(

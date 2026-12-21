@@ -56,8 +56,6 @@ class StatementPaginationTest(TestCase):
         self.assertContains(self.client.get(self.url, {'page': 'abc'}), 'Page 1 of 2')
 
     def test_balances_stay_correct(self):
-        from decimal import Decimal as D
-
         p1 = self.client.get(self.url).content.decode()
         # 25 trips x Rs 100, no payments: newest row balance 2500.
         self.assertIn('₹2500.00', p1)

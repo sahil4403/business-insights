@@ -312,10 +312,6 @@ def advance_total_for_date(labour, day):
     return advance_total(labour, day, day)
 
 
-def advance_rows_for_date(labour, day):
-    return list(advance_qs(labour).filter(date=day).order_by('id'))
-
-
 def add_advance(labour, day, amount, note=''):
     """Add an advance without overwriting another section's entry.
 

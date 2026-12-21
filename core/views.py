@@ -27,9 +27,8 @@ from django.urls import reverse
 from django.utils.http import urlencode
 
 
-from django.contrib.auth import authenticate, login as auth_login
+from django.contrib.auth import login as auth_login
 from django.contrib.admin.forms import AdminAuthenticationForm
-from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from core.utils import get_safe_next
@@ -104,15 +103,9 @@ from vehicles.models import Vehicle
 from labour.models import Labour, LabourOldBalance
 from django.db.models.functions import Coalesce
 from django.db.models import (
-    Case,
-    CharField,
     Count,
-    DecimalField,
-    F,
     Q,
     Sum,
-    Value,
-    When,
 )
 
 
@@ -122,9 +115,7 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import (
     SimpleDocTemplate,
     Table,
-    TableStyle,
     Paragraph,
-    Spacer,
 )
 
 
