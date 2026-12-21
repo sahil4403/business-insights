@@ -525,7 +525,7 @@
         __jsReport('PROMISE', msg, stack);
     });
     </script>
-<script defer src="{% static 'js/liquid-tabbar.js' %}?v=20261222fast3"></script>
+<script defer src="{% static 'js/liquid-tabbar.js' %}?v=20261222skeleton1"></script>
     <script>
         document.documentElement.classList.add('has-js');
 
@@ -781,5 +781,6 @@
             if (hasPostForm) window.location.reload();
         });
     </script>
+    {% include 'partials/nav_skeleton.html' %}
 </body>
 </html>

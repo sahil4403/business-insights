@@ -119,7 +119,7 @@
 
             <!-- Month Quick Select Row -->
             <div class="flex items-center gap-2 pt-1 border-t border-slate-100">
-                <select name="month_preset" id="month-preset-select" class="input !py-1 text-sm flex-1" onchange="this.form.submit()">
+                <select name="month_preset" id="month-preset-select" class="input !py-1 text-sm flex-1" onchange="if(window.__beginNavSkeleton)window.__beginNavSkeleton(location.href);this.form.submit()">
                     <option value="">— Select Month —</option>
                     {% for m in months %}
                         <option value="{{ forloop.counter }}"{% if request.GET.month_preset == forloop.counter|stringformat:'s' %} selected{% endif %}>{{ m }}</option>

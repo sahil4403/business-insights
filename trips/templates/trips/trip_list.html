@@ -771,7 +771,7 @@
                 const form = document.getElementById('tripFiltersForm');
                 const hidden = form.querySelector('input[name="transaction_type"]');
                 if (hidden) hidden.value = chip.dataset.value;
-                form.submit();
+                submitTripFilters(form);
             });
         });
 
@@ -815,7 +815,7 @@
             });
 
             // Auto-submit
-            document.getElementById('tripFiltersForm').submit();
+            submitTripFilters(document.getElementById('tripFiltersForm'));
         }
 
 function clearTripSearch() {
@@ -823,7 +823,7 @@ function clearTripSearch() {
     if (!form) return;
     const el = form.elements['search'];
     if (el) el.value = '';
-    form.submit();
+    submitTripFilters(form);
 }
 
         // EXPORT + PREVIEW: current filters (month/year, date range, search,
@@ -874,13 +874,19 @@ function downloadExportCsv() {
     window.location.href = "{% url 'trips:export' %}?format=csv" + (query ? '&' + query : '');
 }
 
+        function submitTripFilters(form) {
+            if (!form) return;
+            if (window.__beginNavSkeleton) window.__beginNavSkeleton(location.href);
+            HTMLFormElement.prototype.submit.call(form);
+        }
+
         // QUICK DATE-SORT: chip tap -> select flip -> filters apply
 function toggleDateSort() {
     const sel = document.getElementById('sort');
     if (!sel) return;
     sel.value = (sel.value === 'oldest') ? 'newest' : 'oldest';
     const form = document.getElementById('tripFiltersForm');
-    if (form) form.submit();
+    if (form) submitTripFilters(form);
 }
 
         // ============ EXPORT SUMMARY DROPDOWN — Floating UI powered ============

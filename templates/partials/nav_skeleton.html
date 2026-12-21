@@ -1,0 +1,342 @@
+<style>
+    /* NAV SKELETON HANDOFF — internal click/tap par turant shell content ki
+       jagah route-aware skeleton; header/tabbar shell ke bahar chalte rehte hain. */
+    #app-shell {
+        --sk-surface: rgba(255, 255, 255, .86);
+        --sk-border: rgba(226, 232, 240, .88);
+        --sk-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+        --sk-block: #e9eef5;
+        --sk-strong: #dde5ee;
+        --sk-primary: rgba(22, 102, 90, .18);
+    }
+    [data-theme="dark"] #app-shell {
+        --sk-surface: rgba(17, 28, 44, .72);
+        --sk-border: rgba(255, 255, 255, .09);
+        --sk-shadow: 0 8px 32px rgba(0, 0, 0, .35);
+        --sk-block: rgba(255, 255, 255, .08);
+        --sk-strong: rgba(255, 255, 255, .13);
+        --sk-primary: rgba(94, 234, 212, .16);
+    }
+    #app-shell.is-nav-skeleton > :not(.sk-shell) { display: none !important; }
+    .sk-shell {
+        position: relative;
+        display: grid; gap: 14px; align-content: start;
+        min-height: 62vh; width: 100%; box-sizing: border-box;
+    }
+    .sk-shell *, .sk-shell *::before, .sk-shell *::after { box-sizing: border-box; }
+    .sk-sr {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .sk-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .sk-head-lines { display: grid; gap: 8px; flex: 1; min-width: 0; }
+    .sk-card {
+        display: grid; gap: 12px; padding: 16px;
+        background: var(--sk-surface);
+        border: 1px solid var(--sk-border);
+        border-radius: 1.25rem;
+        box-shadow: var(--sk-shadow);
+    }
+    .sk-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .sk-stat {
+        display: grid; gap: 8px; align-content: center; min-height: 88px; padding: 14px;
+        background: var(--sk-surface);
+        border: 1px solid var(--sk-border);
+        border-radius: 1rem;
+        box-shadow: var(--sk-shadow);
+    }
+    .sk-row {
+        display: flex; align-items: center; gap: 12px;
+        padding: 6px 0; border-bottom: 1px solid var(--sk-border);
+    }
+    .sk-row:last-child { border-bottom: 0; }
+    .sk-row-lines { display: grid; gap: 7px; flex: 1; min-width: 0; }
+    .sk-avatar { display: block; width: 40px; height: 40px; border-radius: 14px; flex-shrink: 0; }
+    .sk-line { display: block; height: 12px; max-width: 100%; border-radius: 999px; background: var(--sk-block); }
+    .sk-line.sk-sm { height: 9px; }
+    .sk-line.sk-title { height: 24px; border-radius: 8px; background: var(--sk-strong); }
+    .sk-line.sk-amount { width: 56px; height: 12px; flex-shrink: 0; background: var(--sk-strong); }
+    .sk-pill { display: block; width: 88px; height: 36px; border-radius: 999px; flex-shrink: 0; background: var(--sk-strong); }
+    .sk-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .sk-input { display: block; width: 100%; height: 44px; border-radius: 12px; background: var(--sk-strong); }
+    .sk-search { flex: 1 1 180px; height: 42px; border-radius: 999px; }
+    .sk-area { height: 88px; border-radius: 14px; }
+    .sk-form-grid { display: grid; gap: 12px; }
+    .sk-field { display: grid; gap: 7px; }
+    .sk-actions { display: flex; justify-content: flex-end; gap: 10px; }
+    .sk-btn { display: block; width: 112px; height: 42px; border-radius: 12px; background: var(--sk-strong); }
+    .sk-btn-primary { background: var(--sk-primary); }
+    @media (min-width: 640px) {
+        .sk-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (min-width: 768px) {
+        .sk-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .sk-shell { animation: skBreath 1.4s ease-in-out infinite; }
+        @keyframes skBreath {
+            0%, 100% { opacity: .74; }
+            50% { opacity: 1; }
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .sk-shell { animation: none !important; }
+    }
+</style>
+<script>
+(function () {
+    'use strict';
+    if (window.__beginNavSkeleton) return;
+
+    var resetTimer = 0;
+
+    function skRows(count) {
+        var out = '';
+        for (var i = 0; i < count; i++) {
+            out += '<div class="sk-row">' +
+                '<span class="sk-avatar"></span>' +
+                '<span class="sk-row-lines">' +
+                    '<span class="sk-line" style="width:' + (44 + (i % 3) * 9) + '%"></span>' +
+                    '<span class="sk-line sk-sm" style="width:' + (26 + (i % 2) * 13) + '%"></span>' +
+                '</span>' +
+                '<span class="sk-line sk-amount"></span>' +
+            '</div>';
+        }
+        return out;
+    }
+
+    function skeletonHTML(type) {
+        var head = '<div class="sk-head">' +
+            '<div class="sk-head-lines">' +
+                '<span class="sk-line sk-title" style="width:42%"></span>' +
+                '<span class="sk-line sk-sm" style="width:64%"></span>' +
+            '</div>' +
+            '<span class="sk-pill"></span>' +
+        '</div>';
+
+        if (type === 'dashboard') {
+            var stats = '';
+            for (var i = 0; i < 4; i++) {
+                stats += '<div class="sk-stat">' +
+                    '<span class="sk-line sk-sm" style="width:52%"></span>' +
+                    '<span class="sk-line sk-title" style="width:72%;height:20px"></span>' +
+                    '<span class="sk-line sk-sm" style="width:36%"></span>' +
+                '</div>';
+            }
+            return head +
+                '<div class="sk-card"><div class="sk-row" style="border-bottom:0;padding:2px 0">' +
+                    '<span class="sk-avatar" style="width:52px;height:52px;border-radius:18px"></span>' +
+                    '<span class="sk-row-lines">' +
+                        '<span class="sk-line sk-title" style="width:48%"></span>' +
+                        '<span class="sk-line sk-sm" style="width:66%"></span>' +
+                    '</span>' +
+                    '<span class="sk-pill"></span>' +
+                '</div></div>' +
+                '<div class="sk-stats">' + stats + '</div>' +
+                '<div class="sk-card"><span class="sk-line sk-title" style="width:32%;height:18px"></span>' + skRows(4) + '</div>' +
+                '<div class="sk-card"><span class="sk-line sk-title" style="width:26%;height:18px"></span>' + skRows(4) + '</div>';
+        }
+
+        if (type === 'form') {
+            var fields = '';
+            for (var f = 0; f < 6; f++) {
+                fields += '<div class="sk-field">' +
+                    '<span class="sk-line sk-sm" style="width:' + (26 + (f % 3) * 8) + '%"></span>' +
+                    '<span class="sk-input"></span>' +
+                '</div>';
+            }
+            return '<div class="sk-head">' +
+                    '<div class="sk-head-lines">' +
+                        '<span class="sk-line sk-title" style="width:38%"></span>' +
+                        '<span class="sk-line sk-sm" style="width:56%"></span>' +
+                    '</div>' +
+                    '<span class="sk-pill" style="width:68px"></span>' +
+                '</div>' +
+                '<div class="sk-card">' +
+                    '<div class="sk-form-grid">' + fields + '</div>' +
+                    '<div class="sk-field">' +
+                        '<span class="sk-line sk-sm" style="width:24%"></span>' +
+                        '<span class="sk-input sk-area"></span>' +
+                    '</div>' +
+                    '<div class="sk-actions"><span class="sk-btn"></span><span class="sk-btn sk-btn-primary"></span></div>' +
+                '</div>' +
+                '<div class="sk-card">' + skRows(3) + '</div>';
+        }
+
+        if (type === 'detail') {
+            return head +
+                '<div class="sk-card"><div class="sk-row" style="border-bottom:0;padding:2px 0">' +
+                    '<span class="sk-avatar" style="width:52px;height:52px;border-radius:18px"></span>' +
+                    '<span class="sk-row-lines">' +
+                        '<span class="sk-line sk-title" style="width:50%"></span>' +
+                        '<span class="sk-line sk-sm" style="width:68%"></span>' +
+                    '</span>' +
+                    '<span class="sk-pill"></span>' +
+                '</div></div>' +
+                '<div class="sk-card"><span class="sk-line sk-title" style="width:30%;height:18px"></span>' + skRows(5) + '</div>';
+        }
+
+        return head +
+            '<div class="sk-card sk-filter">' +
+                '<span class="sk-input sk-search"></span>' +
+                '<span class="sk-pill" style="width:78px"></span>' +
+                '<span class="sk-pill" style="width:78px"></span>' +
+            '</div>' +
+            '<div class="sk-card">' + skRows(6) + '</div>' +
+            '<div class="sk-card">' + skRows(3) + '</div>';
+    }
+
+    function typeFor(u) {
+        var p = (u && u.pathname) || '/';
+        if (p === '/' || p === '/index.html') return 'dashboard';
+        if (/\/(?:create|edit|add|new|update|bulk|quick|link|unlink|record-payment|settle)(?:\/|$)/i.test(p)) return 'form';
+        if (/\/\d+\/?$/.test(p)) return 'detail';
+        if (/^\/(?:trips|labour|expenses|vehicles|customers|reports|ledger|staff|offline)(?:\/|$)/i.test(p)) return 'list';
+        return 'detail';
+    }
+
+    function skipNavigation(u) {
+        if (!u || u.origin !== location.origin) return true;
+        if (u.protocol !== 'http:' && u.protocol !== 'https:') return true;
+        var p = u.pathname || '/';
+        var s = u.search || '';
+        if (/^\/(?:static|media)\//i.test(p)) return true;
+        if (/\/(?:export|download|pdf)(?:\/|$)/i.test(p)) return true;
+        if (/\.(?:pdf|csv|xlsx?|docx?|zip|jpe?g|png|gif|webp|svg|txt|json|xml|js|css|ico|woff2?|ttf)$/i.test(p)) return true;
+        if (/\/logout\/?$/i.test(p)) return true;
+        if (/[?&](?:export|download|format)=/i.test(s)) return true;
+        return false;
+    }
+
+    function syncActive(u) {
+        var path = (u && u.pathname) || '/';
+        var links = document.querySelectorAll('.nav-link[data-navlink]');
+        for (var i = 0; i < links.length; i++) {
+            try {
+                var l = new URL(links[i].href, location.href);
+                links[i].classList.toggle('active', l.pathname === path);
+            } catch (e) {}
+        }
+    }
+
+    function clear() {
+        clearTimeout(resetTimer);
+        resetTimer = 0;
+        var shell = document.getElementById('app-shell');
+        if (!shell) return;
+        shell.classList.remove('is-nav-skeleton');
+        shell.removeAttribute('aria-busy');
+        var kids = Array.prototype.slice.call(shell.children || []);
+        for (var i = 0; i < kids.length; i++) {
+            if (kids[i].classList && kids[i].classList.contains('sk-shell') && kids[i].parentNode) {
+                kids[i].parentNode.removeChild(kids[i]);
+            }
+        }
+    }
+
+    function reset() {
+        clear();
+        try { syncActive(new URL(location.href)); } catch (e) {}
+    }
+
+    function begin(href) {
+        try {
+            var u = href instanceof URL ? href : new URL(String(href || ''), location.href);
+            if (skipNavigation(u)) return false;
+            var shell = document.getElementById('app-shell');
+            if (!shell) return false;
+
+            syncActive(u);
+            var type = typeFor(u);
+            var host = null;
+            var kids = shell.children || [];
+            for (var i = 0; i < kids.length; i++) {
+                if (kids[i].classList && kids[i].classList.contains('sk-shell')) {
+                    host = kids[i];
+                    break;
+                }
+            }
+            if (!host) {
+                host = document.createElement('div');
+                host.className = 'sk-shell';
+                host.setAttribute('role', 'status');
+                host.setAttribute('aria-live', 'polite');
+                host.setAttribute('aria-label', 'Loading page');
+                shell.appendChild(host);
+            }
+            host.setAttribute('data-sk-type', type);
+            host.innerHTML = '<span class="sk-sr">Loading...</span>' + skeletonHTML(type);
+
+            shell.classList.add('is-nav-skeleton');
+            shell.setAttribute('aria-busy', 'true');
+            clearTimeout(resetTimer);
+            resetTimer = setTimeout(reset, 15000);
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    window.__beginNavSkeleton = begin;
+
+    document.addEventListener('click', function (e) {
+        if (e.isTrusted === false || e.defaultPrevented || e.button !== 0 ||
+            e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+        var target = e.target;
+        var a = target && target.closest ? target.closest('a[href]') : null;
+        if (!a || a.hasAttribute('data-no-skeleton') || a.hasAttribute('download')) return;
+
+        var linkTarget = a.getAttribute('target');
+        if (linkTarget && linkTarget.toLowerCase() !== '_self') return;
+
+        var raw = (a.getAttribute('href') || '').trim();
+        if (!raw || raw.charAt(0) === '#' || /^(?:javascript|mailto|tel|blob|data):/i.test(raw)) return;
+
+        var u;
+        try { u = new URL(a.href, location.href); } catch (err) { return; }
+        if (skipNavigation(u)) return;
+
+        // Same path+search with a hash = in-page scroll, not a reload.
+        // Hash-less same URL click (active tab / nav link) reload karta hai.
+        var samePage = u.pathname === location.pathname && u.search === location.search;
+        if (samePage && (u.hash || location.hash)) return;
+
+        begin(u);
+    });
+
+    document.addEventListener('submit', function (e) {
+        if (e.isTrusted === false || e.defaultPrevented) return;
+        var form = e.target;
+        if (!form || form.tagName !== 'FORM' || form.hasAttribute('data-no-skeleton')) return;
+
+        var submitter = e.submitter || null;
+        if (submitter && submitter.hasAttribute && submitter.hasAttribute('data-no-skeleton')) return;
+
+        var formTarget = (submitter && submitter.getAttribute('formtarget')) ||
+            form.getAttribute('target') || '';
+        if (formTarget && formTarget.toLowerCase() !== '_self') return;
+
+        var method = ((submitter && submitter.getAttribute('formmethod')) ||
+            form.getAttribute('method') || 'get').toLowerCase();
+        if (method === 'dialog') return;
+
+        var action = (submitter && submitter.getAttribute('formaction')) ||
+            form.getAttribute('action') || '';
+        var u;
+        try { u = new URL(action, location.href); } catch (err) { return; }
+        if (skipNavigation(u)) return;
+
+        begin(u);
+    });
+
+    window.addEventListener('pageshow', reset);
+    window.addEventListener('pagehide', function () {
+        clearTimeout(resetTimer);
+        resetTimer = 0;
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' || e.keyCode === 27) reset();
+    });
+})();
+</script>

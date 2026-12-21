@@ -387,7 +387,7 @@
             </div>
             <div class="flex md:hidden items-center gap-2 flex-1">
                 <label for="mobile-sort" class="text-[12px] font-bold text-slate-500 shrink-0">Sort by</label>
-                <select id="mobile-sort" onchange="if(this.value)window.location.href=this.value;"
+                <select id="mobile-sort" onchange="if(this.value){if(window.__beginNavSkeleton)window.__beginNavSkeleton(this.value);window.location.href=this.value;}"
                         class="flex-1 h-10 pl-3 pr-8 rounded-full border border-[#eef1f6] bg-slate-50 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 focus:bg-white transition">
                     <option value="{{ clear_sort_url }}" {% if not selected_sort %}selected{% endif %}>Default (Outstanding)</option>
                     <option value="{{ sort_asc_url }}" {% if selected_sort == 'asc' %}selected{% endif %}>Name A → Z</option>
@@ -824,7 +824,7 @@
             document.addEventListener('focusin', fromEvent, true);
         })();
     </script>
-    <script defer src="{% static 'js/liquid-tabbar.js' %}?v=20261222fast3"></script>
+    <script defer src="{% static 'js/liquid-tabbar.js' %}?v=20261222skeleton1"></script>
     <script>
     /* Standalone page: base.html wala theme helper yahan nahi hai. */
     if (typeof window.__toggleTheme !== 'function') {
@@ -840,5 +840,6 @@
         };
     }
     </script>
+    {% include 'partials/nav_skeleton.html' %}
 </body>
 </html>

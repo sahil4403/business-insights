@@ -187,7 +187,8 @@
         function goToTab(i) {
             var href = links[i].getAttribute('href');
             if (!href) return;
-            // Navigate turant — koi artificial delay nahi.
+            // Navigate turant — pehle skeleton handoff, phir native nav (no delay).
+            if (window.__beginNavSkeleton) window.__beginNavSkeleton(href);
             window.location.href = href;
         }
 

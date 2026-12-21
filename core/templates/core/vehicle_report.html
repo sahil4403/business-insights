@@ -231,6 +231,7 @@
             const form = document.getElementById('vehicleFiltersForm');
             const sel = form.querySelector('select[name="vehicle_type"]');
             if (sel) sel.value = chip.dataset.value;
+            if (window.__beginNavSkeleton) window.__beginNavSkeleton(location.href);
             form.submit();
         });
     });

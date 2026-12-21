@@ -73,7 +73,7 @@
             </div>
             <div class="flex flex-wrap gap-1.5" id="month-presets">
                 <label class="label mt-2 w-full">Quick Select Month</label>
-                <select name="month_preset" id="month-preset-select" class="input" onchange="this.form.submit()">
+                <select name="month_preset" id="month-preset-select" class="input" onchange="if(window.__beginNavSkeleton)window.__beginNavSkeleton(location.href);this.form.submit()">
                     <option value="">— Select Month —</option>
                     {% for m in months %}
                         <option value="{{ forloop.counter }}"{% if request.GET.month_preset == forloop.counter|stringformat:'s' %} selected{% endif %}>{{ m }}</option>

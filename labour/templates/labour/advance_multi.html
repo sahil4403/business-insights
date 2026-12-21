@@ -37,7 +37,7 @@
         <div>
             <label class="label">Date</label>
             <input type="date" name="date" value="{{ selected_date|date:'Y-m-d' }}" class="input"
-                   onchange="window.location.href = '?date=' + encodeURIComponent(this.value);">
+                   onchange="var u='?date='+encodeURIComponent(this.value);if(window.__beginNavSkeleton)window.__beginNavSkeleton(u);window.location.href=u;">
         </div>
 
         <div class="text-[12px] text-slate-500 font-semibold uppercase tracking-wider">

@@ -629,7 +629,10 @@
             if (filterFrom) filterFrom.value = from;
             if (filterTo) filterTo.value = '';
             const form = document.getElementById('statement-filter-form');
-            if (form) form.submit();
+            if (form) {
+                if (window.__beginNavSkeleton) window.__beginNavSkeleton(location.href);
+                form.submit();
+            }
         });
     });
 

@@ -417,6 +417,7 @@ class MotionShellTest(TestCase):
     def test_top_progress_loader_removed_everywhere(self):
         files = [
             Path(settings.BASE_DIR) / 'templates' / 'base.html',
+            Path(settings.BASE_DIR) / 'templates' / 'partials' / 'nav_skeleton.html',
             Path(settings.BASE_DIR) / 'core' / 'templates' / 'core' / 'customer_report.html',
             Path(settings.BASE_DIR) / 'static' / 'js' / 'liquid-tabbar.js',
         ]
@@ -431,3 +432,84 @@ class LiquidTabbarPerformanceTest(TestCase):
         js = (Path(settings.BASE_DIR) / 'static' / 'js' / 'liquid-tabbar.js').read_text()
         self.assertNotIn('setTimeout(function () { window.location.href = href;', js)
         self.assertEqual(js.count('requestAnimationFrame(tick)'), 1)
+
+
+class NavSkeletonHandoffTest(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username='nav-skeleton-tester',
+            password='test-password-123',
+        )
+        self.client.force_login(self.user)
+
+    def test_base_pages_embed_skeleton_handoff_once(self):
+        html = self.client.get(reverse('core:dashboard')).content.decode()
+        self.assertEqual(html.count('window.__beginNavSkeleton = begin'), 1)
+        self.assertIn('is-nav-skeleton', html)
+        self.assertIn('sk-shell', html)
+        self.assertIn('prefers-reduced-motion: reduce', html)
+        self.assertIn('data-no-skeleton', html)
+        self.assertIn('liquid-tabbar.js?v=20261222skeleton1', html)
+
+    def test_customer_report_embeds_skeleton_handoff_once(self):
+        html = self.client.get(reverse('core:customer_report')).content.decode()
+        self.assertEqual(html.count('window.__beginNavSkeleton = begin'), 1)
+        self.assertIn('is-nav-skeleton', html)
+        self.assertIn('liquid-tabbar.js?v=20261222skeleton1', html)
+
+    def test_login_page_stays_without_shell_skeleton(self):
+        self.client.logout()
+        html = self.client.get(reverse('authentication:login')).content.decode()
+        self.assertNotIn('__beginNavSkeleton', html)
+
+    def test_tabbar_hands_off_to_skeleton_before_navigation(self):
+        js = (Path(settings.BASE_DIR) / 'static' / 'js' / 'liquid-tabbar.js').read_text()
+        call_at = js.find('window.__beginNavSkeleton(href)')
+        nav_at = js.find('window.location.href = href;')
+        self.assertGreaterEqual(call_at, 0)
+        self.assertGreater(nav_at, call_at)
+        self.assertEqual(js.count('window.__beginNavSkeleton(href)'), 1)
+
+    def test_skeleton_skips_downloads_external_and_synthetic_navigation(self):
+        src = (Path(settings.BASE_DIR) / 'templates' / 'partials' / 'nav_skeleton.html').read_text()
+        for needle in (
+            "hasAttribute('download')",
+            'data-no-skeleton',
+            'export|download|format',
+            'u.origin !== location.origin',
+            "linkTarget.toLowerCase() !== '_self'",
+            "formTarget.toLowerCase() !== '_self'",
+            'e.isTrusted === false',
+        ):
+            self.assertIn(needle, src)
+
+    def test_programmatic_internal_navigation_requests_skeleton_before_nav(self):
+        hooks = {
+            'trips/templates/trips/trip_list.html': (
+                'window.__beginNavSkeleton(location.href);',
+                'HTMLFormElement.prototype.submit.call(form);',
+            ),
+            'labour/templates/labour/settlement_form.html': (
+                'if (window.__beginNavSkeleton) window.__beginNavSkeleton(url);',
+                'window.location.href = url;',
+            ),
+            'core/templates/core/dashboard.html': (
+                'if (window.__beginNavSkeleton) window.__beginNavSkeleton(url);',
+                'window.location.href = url;',
+            ),
+            'ledger/templates/ledger/customer_statement.html': (
+                'if (window.__beginNavSkeleton) window.__beginNavSkeleton(location.href);',
+                'form.submit();',
+            ),
+        }
+        for rel, (hook, nav) in hooks.items():
+            src = (Path(settings.BASE_DIR) / rel).read_text()
+            hook_at = src.find(hook)
+            nav_at = src.find(nav, hook_at)
+            self.assertGreaterEqual(hook_at, 0, f'missing skeleton hook in {rel}')
+            self.assertGreater(nav_at, hook_at, f'{rel} hook must precede navigation')
+
+    def test_service_worker_precaches_current_tabbar_script(self):
+        js = self.client.get('/serviceworker.js').content.decode()
+        self.assertIn('liquid-tabbar.js?v=20261222skeleton1', js)
+        self.assertIn('bizinsights-v20261222.3', js)

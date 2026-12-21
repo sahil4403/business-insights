@@ -372,7 +372,9 @@ function clearDashboardFilter() {
     const toInput = document.getElementById('to_date');
     if (fromInput) fromInput.value = '';
     if (toInput) toInput.value = '';
-    window.location.href = "{% url 'core:dashboard' %}";
+    const url = "{% url 'core:dashboard' %}";
+    if (window.__beginNavSkeleton) window.__beginNavSkeleton(url);
+    window.location.href = url;
 }
 
     // FREEZE STATE SYNC (sirf frozen hone par effects — normal kabhi nahi):

@@ -80,9 +80,11 @@
                     if (!ps || !pe) return;
                     if (!/^\d{4}-\d{2}-\d{2}$/.test(ps.value)) return;
                     if (!/^\d{4}-\d{2}-\d{2}$/.test(pe.value)) return;
-                    window.location.href = window.location.pathname
+                    var url = window.location.pathname
                         + '?period_start=' + encodeURIComponent(ps.value)
                         + '&period_end=' + encodeURIComponent(pe.value);
+                    if (window.__beginNavSkeleton) window.__beginNavSkeleton(url);
+                    window.location.href = url;
                 }
                 </script>
                 <p class="text-[11px] text-slate-400 mt-1.5">Apply dabao — summary usi period ka reload hoga.</p>
@@ -197,6 +199,7 @@
             var url = window.location.pathname
                 + '?period_start=' + encodeURIComponent(ps.value)
                 + '&period_end=' + encodeURIComponent(pe.value);
+            if (window.__beginNavSkeleton) window.__beginNavSkeleton(url);
             window.location.href = url;
         }, 600);
     }
