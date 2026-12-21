@@ -12,6 +12,15 @@
     .app-chip.lilac { background: #faf5ff; color: #7e22ce; border-color: #f3e8ff; }
     .app-chip.green { background: #ecfdf5; color: #047857; border-color: #d1fae5; }
     .app-chip.danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .stmt-table th,
+    .stmt-table td {
+        border-right: 1px solid #e2e8f0;
+    }
+    .stmt-table th:last-child,
+    .stmt-table td:last-child,
+    .stmt-table tr.stmt-month td {
+        border-right: none;
+    }
 </style>
 {% endblock %}
 
@@ -285,9 +294,9 @@
                                 <span class="app-chip sm green">Payment Recvd</span>
                             {% endif %}
                         </div>
-                        <div class="text-sm font-semibold text-slate-900 mt-1 leading-snug">{{ transaction.description }}</div>
+                        <div class="text-sm font-bold text-slate-900 mt-1 leading-snug">{{ transaction.description }}</div>
                         {% if transaction.destination %}
-                            <div class="text-xs text-slate-500 mt-0.5">📍 {{ transaction.destination }}</div>
+                            <div class="text-xs font-bold text-slate-700 mt-0.5">📍 {{ transaction.destination }}</div>
                         {% endif %}
 
                         {% if transaction.type == 'SALE' or transaction.type == 'VENDOR_SUPPLY' %}
@@ -367,7 +376,7 @@
 
         <!-- DESKTOP TABLE -->
         <div class="hidden md:block overflow-x-auto">
-            <table class="w-full min-w-[860px] text-sm">
+            <table class="stmt-table w-full min-w-[860px] text-sm">
                 <thead class="sticky top-0 z-10">
                     <tr class="bg-white border-b border-slate-100 text-left">
                         <th class="px-5 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Date</th>
@@ -383,7 +392,7 @@
                 <tbody class="divide-y divide-slate-100">
                     {% for transaction in transactions %}
                         {% ifchanged transaction.date|date:"F Y" %}
-                            <tr>
+                            <tr class="stmt-month">
                                 <td colspan="8" class="px-5 py-2 bg-slate-50 text-[11px] font-bold text-slate-400 uppercase tracking-wider">{{ transaction.date|date:"F Y" }}</td>
                             </tr>
                         {% endifchanged %}
@@ -402,8 +411,8 @@
                                     <span class="app-chip sm green">Payment Recvd</span>
                                 {% endif %}
                             </td>
-                            <td class="px-5 py-3 text-slate-700">{{ transaction.description }}</td>
-                            <td class="px-5 py-3 text-slate-500 whitespace-nowrap">
+                            <td class="px-5 py-3 font-bold text-slate-800">{{ transaction.description }}</td>
+                            <td class="px-5 py-3 font-bold text-slate-700 whitespace-nowrap">
                                 {% if transaction.destination %}📍 {{ transaction.destination }}{% else %}—{% endif %}
                             </td>
                             <td class="px-5 py-3 text-right font-semibold text-red-600 whitespace-nowrap">
