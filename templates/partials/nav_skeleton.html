@@ -89,6 +89,7 @@
     if (window.__beginNavSkeleton) return;
 
     var resetTimer = 0;
+    var skeletonCache = {};
 
     function skRows(count) {
         var out = '';
@@ -246,6 +247,10 @@
             var shell = document.getElementById('app-shell');
             if (!shell) return false;
 
+            // New page ko batao ki ye skeleton handoff hai — entrance/reveal
+            // animation skip karke content turant visible kare.
+            try { sessionStorage.setItem('__sr_instant_nav', String(Date.now())); } catch (e) {}
+
             syncActive(u);
             var type = typeFor(u);
             var host = null;
@@ -265,7 +270,10 @@
                 shell.appendChild(host);
             }
             host.setAttribute('data-sk-type', type);
-            host.innerHTML = '<span class="sk-sr">Loading...</span>' + skeletonHTML(type);
+            if (!skeletonCache[type]) {
+                skeletonCache[type] = '<span class="sk-sr">Loading...</span>' + skeletonHTML(type);
+            }
+            host.innerHTML = skeletonCache[type];
 
             shell.classList.add('is-nav-skeleton');
             shell.setAttribute('aria-busy', 'true');

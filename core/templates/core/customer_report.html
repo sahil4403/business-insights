@@ -17,15 +17,8 @@
     </script>
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
     <style>
-        /* NATIVE-APP FEEL */
-        @media (prefers-reduced-motion: no-preference) {
-            @view-transition { navigation: auto; }
-            ::view-transition-old(page-content) { animation: pageOut .08s ease both; }
-            ::view-transition-new(page-content) { animation: pageIn .15s cubic-bezier(.22,1,.36,1) both; }
-        }
-        @keyframes pageOut { to { opacity: 0; transform: translateY(-4px); } }
-        @keyframes pageIn { from { opacity: 0; transform: translateY(8px); } }
-        #app-shell { view-transition-name: page-content; }
+        /* NATIVE-APP FEEL — cross-document view transition off: skeleton
+           handoff ke baad content turant visible (no old snapshot hold). */
         html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
         body { overscroll-behavior-y: contain; }
         button, a, input, select, textarea, [role="button"], summary { touch-action: manipulation; }
@@ -139,7 +132,6 @@
             html { scroll-behavior: auto; }
             .has-js[data-anim-pending] [data-animate] { animation: none !important; }
             .has-js[data-reveal-pending] [data-reveal] { opacity: 1; transform: none; transition: none !important; }
-            ::view-transition-old(page-content), ::view-transition-new(page-content) { animation: none !important; }
         }
     </style>
     <link rel="stylesheet" href="{% static 'css/liquid-glass.css' %}?v=20260826glass3">
@@ -765,6 +757,15 @@
         (function () {
             var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             if (reduced) return;
+            // Skeleton handoff ke baad content turant dikhe — internal nav par
+            // entrance/reveal animation skip.
+            try {
+                var instantAt = Number(sessionStorage.getItem('__sr_instant_nav') || 0);
+                if (instantAt) {
+                    sessionStorage.removeItem('__sr_instant_nav');
+                    if (Date.now() - instantAt < 15000) return;
+                }
+            } catch (e) {}
             var items = document.querySelectorAll('[data-animate]');
             if (items.length) {
                 items.forEach(function (el, i) {
@@ -800,26 +801,46 @@
         })();
     </script>
     <script>
-        // INSTANT-NAV PREFETCH: ek hi lightweight prefetch — hover/touch/focus par.
+        // INSTANT-NAV PREFETCH: hover/touch/focus par page HTML pehle se fetch
+        // karo; SW fresh prefetch cache navigation par turant serve karta hai.
         (function () {
-            var done = new Set();
+            var done = new Map();
             function prefetch(url) {
-                if (!url || done.has(url)) return;
+                if (!url) return;
+                if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
+                var now = Date.now();
+                if (done.has(url) && now - done.get(url) < 8000) return;
                 try {
                     var u = new URL(url, location.href);
-                    if (u.origin !== location.origin || u.pathname.indexOf('/static') === 0) return;
-                    done.add(url);
-                    var l = document.createElement('link');
-                    l.rel = 'prefetch';
-                    l.href = url;
-                    document.head.appendChild(l);
+                    if (u.origin !== location.origin) return;
+                    if (u.protocol !== 'http:' && u.protocol !== 'https:') return;
+                    var p = u.pathname || '/';
+                    var s = u.search || '';
+                    if (/^\/(?:static|media)\//i.test(p)) return;
+                    if (/\/(?:export|download|pdf)(?:\/|$)/i.test(p)) return;
+                    if (/\.(?:pdf|csv|xlsx?|docx?|zip|jpe?g|png|gif|webp|svg|txt|json|xml|js|css|ico|woff2?|ttf)$/i.test(p)) return;
+                    if (/\/logout\/?$/i.test(p)) return;
+                    if (/\/(?:delete|remove)(?:\/|$)/i.test(p)) return;
+                    if (/[?&](?:export|download|format)=/i.test(s)) return;
+                    if (p === location.pathname && s === location.search) return;
+                    done.set(url, now);
+                    fetch(u.href, {
+                        credentials: 'same-origin',
+                        headers: { 'X-SR-Prefetch': '1' }
+                    }).catch(function () { done.delete(url); });
                 } catch (err) {}
             }
             function fromEvent(e) {
                 var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-                if (a && !a.hasAttribute('data-no-prefetch')) prefetch(a.href);
+                if (!a || a.hasAttribute('data-no-prefetch') || a.hasAttribute('data-no-skeleton') || a.hasAttribute('download')) return;
+                var target = a.getAttribute('target');
+                if (target && target.toLowerCase() !== '_self') return;
+                var raw = (a.getAttribute('href') || '').trim();
+                if (!raw || raw.charAt(0) === '#' || /^(?:javascript|mailto|tel|blob|data):/i.test(raw)) return;
+                prefetch(a.href);
             }
             document.addEventListener('pointerenter', fromEvent, true);
+            document.addEventListener('pointerdown', fromEvent, true);
             document.addEventListener('touchstart', fromEvent, { passive: true, capture: true });
             document.addEventListener('focusin', fromEvent, true);
         })();

@@ -3,15 +3,19 @@
  * Caching Strategies:
  * - Cache-First: Static assets (CSS, JS, fonts, icons, manifest)
  * - Network-First: Dynamic pages (HTML, API responses)
+ * - Fresh Prefetch: hover/touch prefetch HTML cached briefly; navigation instant
  * - Stale-While-Revalidate: Media files (/media/)
- * Version: 20261222.3 - Update this when changing caching logic
+ * Version: 20261223.1 - instant skeleton handoff / fresh prefetch cache
  */
 
-const CACHE_VERSION = 'bizinsights-v20261222.3';
+const CACHE_VERSION = 'bizinsights-v20261223.1';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const DYNAMIC_CACHE = `${CACHE_VERSION}-dynamic`;
 const MEDIA_CACHE = `${CACHE_VERSION}-media`;
 const OFFLINE_CACHE = `${CACHE_VERSION}-offline`;
+const PREFETCH_CACHE = `${CACHE_VERSION}-prefetch`;
+const PREFETCH_TTL_MS = 10000; // 10s fresh window; navigation par one-time use
+const prefetchInflight = new Map();
 
 // Assets to pre-cache on install
 const PRECACHE_ASSETS = [
@@ -58,7 +62,10 @@ self.addEventListener('activate', (event) => {
       return Promise.all(
         cacheNames
           .filter((name) => {
-            return name.startsWith('bizinsights-') && name !== CACHE_VERSION;
+            // Current version ke saare caches (static/dynamic/media/offline/
+            // prefetch) rakho; purane version ke caches hi delete karo.
+            return name.startsWith('bizinsights-') &&
+              !name.startsWith(`${CACHE_VERSION}-`);
           })
           .map((name) => {
             console.log('[SW] Deleting old cache:', name);
@@ -111,18 +118,85 @@ function isDynamicRequest(request) {
   );
 }
 
+// Fresh prefetch cache: hover/touch par background fetch, navigation par
+// ek baar turant serve; POST/write par invalidate. Vary/Set-Cookie strip
+// taaki Cache API match reliable ho aur stale cookie replay na ho.
+function isHtmlResponse(response) {
+  return !!(
+    response && response.ok &&
+    /text\/html/i.test(response.headers.get('content-type') || '')
+  );
+}
+
+async function matchFreshPrefetch(url) {
+  try {
+    const cache = await caches.open(PREFETCH_CACHE);
+    const cached = await cache.match(url);
+    if (!cached) return null;
+    const fetchedAt = Number(cached.headers.get('X-SR-Prefetched-At') || 0);
+    if (!fetchedAt || (Date.now() - fetchedAt) > PREFETCH_TTL_MS) {
+      await cache.delete(url);
+      return null;
+    }
+    return { cache, response: cached };
+  } catch (error) {
+    return null;
+  }
+}
+
+function startPrefetch(event, request) {
+  const key = request.url;
+  const existing = prefetchInflight.get(key);
+  if (existing && (Date.now() - existing.startedAt) <= PREFETCH_TTL_MS) {
+    return existing;
+  }
+  const entry = { startedAt: Date.now(), shared: null };
+  entry.shared = fetch(request).then(async (response) => {
+    if (!isHtmlResponse(response) || response.redirected) return;
+    const headers = new Headers(response.headers);
+    headers.delete('Vary');
+    headers.delete('Set-Cookie');
+    headers.set('X-SR-Prefetched-At', String(Date.now()));
+    const cache = await caches.open(PREFETCH_CACHE);
+    await cache.put(key, new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    }));
+  }).finally(() => {
+    if (prefetchInflight.get(key) === entry) prefetchInflight.delete(key);
+  });
+  prefetchInflight.set(key, entry);
+  event.waitUntil(entry.shared.catch(() => {}));
+  return entry;
+}
+
+async function servePrefetched(event, request) {
+  const key = request.url;
+  const inflight = prefetchInflight.get(key);
+  if (inflight) {
+    prefetchInflight.delete(key);
+    try { await inflight.shared; } catch (error) {}
+  }
+  const fresh = await matchFreshPrefetch(key);
+  if (!fresh) return null;
+  event.waitUntil(fresh.cache.delete(key).catch(() => {}));
+  return fresh.response;
+}
+
 // Fetch event - implement caching strategies
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Skip non-GET requests
-  if (request.method !== 'GET') {
+  // Skip cross-origin requests
+  if (url.origin !== location.origin) {
     return;
   }
 
-  // Skip cross-origin requests
-  if (url.origin !== location.origin) {
+  // Skip non-GET requests; koi bhi write fresh prefetch cache invalidate kare.
+  if (request.method !== 'GET') {
+    event.waitUntil(caches.delete(PREFETCH_CACHE).catch(() => {}));
     return;
   }
 
@@ -138,7 +212,25 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Strategy 3: Network-First for dynamic pages
+  // Explicit page prefetch: turant 204 do, network fetch background me chale
+  // aur fresh prefetch cache me store ho (navigation usi ko join karegi).
+  if (request.headers.get('X-SR-Prefetch') === '1') {
+    startPrefetch(event, request);
+    event.respondWith(new Response(null, { status: 204 }));
+    return;
+  }
+
+  // Navigations: fresh prefetched HTML ho to turant serve karo.
+  if (request.mode === 'navigate') {
+    event.respondWith((async () => {
+      const prefetched = await servePrefetched(event, request);
+      if (prefetched) return prefetched;
+      return networkFirst(request, DYNAMIC_CACHE);
+    })());
+    return;
+  }
+
+  // Strategy 3: Network-First for dynamic pages / API calls
   if (isDynamicRequest(request)) {
     event.respondWith(networkFirst(request, DYNAMIC_CACHE));
     return;
@@ -174,26 +266,35 @@ async function cacheFirst(request, cacheName) {
   }
 }
 
-// Network-First Strategy: Try network first, fallback to cache
+// Network-First Strategy: Try network first, fallback to cache.
+// Cache open fetch ke baad — response ke pehle koi extra await nahi.
 async function networkFirst(request, cacheName) {
-  const cache = await caches.open(cacheName);
-
   try {
     const networkResponse = await fetch(request);
     if (networkResponse.ok) {
-      cache.put(request, networkResponse.clone());
+      const copy = networkResponse.clone();
+      caches.open(cacheName)
+        .then((cache) => cache.put(request, copy))
+        .catch(() => {});
     }
     return networkResponse;
   } catch (error) {
     console.log('[SW] Network-first failed for:', request.url, error);
-    const cachedResponse = await cache.match(request);
-    if (cachedResponse) {
-      return cachedResponse;
-    }
+    try {
+      const cache = await caches.open(cacheName);
+      const cachedResponse = await cache.match(request);
+      if (cachedResponse) {
+        return cachedResponse;
+      }
+    } catch (cacheError) {}
     // Return offline page for navigation requests
     if (request.mode === 'navigate') {
-      const offlineCache = await caches.open(OFFLINE_CACHE);
-      return offlineCache.match('/offline/') || new Response('Offline', { status: 503 });
+      try {
+        const offlineCache = await caches.open(OFFLINE_CACHE);
+        const offlinePage = await offlineCache.match('/offline/');
+        if (offlinePage) return offlinePage;
+      } catch (offlineError) {}
+      return new Response('Offline', { status: 503 });
     }
     throw error;
   }

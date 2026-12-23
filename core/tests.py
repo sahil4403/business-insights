@@ -398,7 +398,9 @@ class MotionShellTest(TestCase):
 
     def test_dashboard_uses_native_motion_and_single_loader(self):
         html = self.client.get(reverse('core:dashboard')).content.decode()
-        self.assertIn('@view-transition', html)
+        # Skeleton handoff delay fix: cross-document view transition off.
+        self.assertNotIn('@view-transition', html)
+        self.assertNotIn('view-transition-name', html)
         self.assertIn('data-reveal-pending', html)
         self.assertNotIn('vendor-motion.js', html)
         self.assertNotIn('page-loader-overlay', html)
@@ -512,4 +514,41 @@ class NavSkeletonHandoffTest(TestCase):
     def test_service_worker_precaches_current_tabbar_script(self):
         js = self.client.get('/serviceworker.js').content.decode()
         self.assertIn('liquid-tabbar.js?v=20261222skeleton1', js)
-        self.assertIn('bizinsights-v20261222.3', js)
+        self.assertIn('bizinsights-v20261223.1', js)
+
+    def test_skeleton_marks_instant_handoff_and_pages_skip_entrance_motion(self):
+        skeleton = (Path(settings.BASE_DIR) / 'templates' / 'partials' / 'nav_skeleton.html').read_text()
+        self.assertIn("sessionStorage.setItem('__sr_instant_nav'", skeleton)
+        self.assertIn('skeletonCache', skeleton)
+        dashboard = self.client.get(reverse('core:dashboard')).content.decode()
+        report = self.client.get(reverse('core:customer_report')).content.decode()
+        for html in (dashboard, report):
+            self.assertIn("sessionStorage.getItem('__sr_instant_nav'", html)
+            self.assertIn('sessionStorage.removeItem(\'__sr_instant_nav\')', html)
+            self.assertNotIn('@view-transition', html)
+
+    def test_service_worker_has_fresh_prefetch_cache_and_navigation_fast_path(self):
+        js = self.client.get('/serviceworker.js').content.decode()
+        for needle in (
+            'PREFETCH_CACHE',
+            'PREFETCH_TTL_MS',
+            'prefetchInflight',
+            "request.headers.get('X-SR-Prefetch') === '1'",
+            "request.mode === 'navigate'",
+            'servePrefetched',
+            'response.redirected',
+            "headers.delete('Vary')",
+            "headers.delete('Set-Cookie')",
+            "headers.set('X-SR-Prefetched-At'",
+            "caches.delete(PREFETCH_CACHE)",
+            '!name.startsWith(`${CACHE_VERSION}-`)',
+        ):
+            self.assertIn(needle, js)
+        # Navigation fast path must run before networkFirst + SPA prefetch
+        # script must call SW-backed fetch instead of link rel=prefetch.
+        for rel in ('templates/base.html', 'core/templates/core/customer_report.html'):
+            src = (Path(settings.BASE_DIR) / rel).read_text()
+            self.assertIn("headers: { 'X-SR-Prefetch': '1' }", src)
+            self.assertIn("addEventListener('pointerdown', fromEvent, true)", src)
+            self.assertNotIn("<link rel=\"prefetch\"", src)
+            self.assertNotIn("l.rel = 'prefetch'", src)
