@@ -8,7 +8,7 @@ All views require login. Mobile-first styling. Date filters use the same
 
 from collections import Counter, defaultdict
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 import re
 
 from django.contrib import messages
@@ -1259,6 +1259,83 @@ def hyva_trip_edit(request, group_id):
 # plus optional daily bhatta (₹200) per selected operator.
 # ----------------------------------------------------------------------------
 
+JCB_DISCOUNT_NAME_KEYWORDS = ('guddu', 'anshu')
+JCB_MAX_RATE = Decimal('99999999.99')
+
+
+def _has_jcb_white_hyva_discount(labourers):
+    """Guddu Bhaiya / Anshu Mishra jaise operators ko White Hyva ₹100."""
+    return any(
+        any(k in (l.name or '').lower() for k in JCB_DISCOUNT_NAME_KEYWORDS)
+        for l in labourers
+    )
+
+
+def _parse_jcb_rows(post, load_rates):
+    """Parse JCB load lines — optional per-line rate override ke saath."""
+    rows = []
+    row_error = ''
+    i = 0
+    while True:
+        lt_code = post.get(f'load_type_{i}')
+        trip_raw = post.get(f'trip_count_{i}')
+        if lt_code is None:
+            break
+        try:
+            trips = int(trip_raw or 0)
+        except (TypeError, ValueError):
+            trips = 0
+        if lt_code in load_rates and trips and trips > 0:
+            rate_raw = (post.get(f'rate_{i}') or '').strip()
+            rate_override = None
+            if rate_raw:
+                try:
+                    rate_override = Decimal(rate_raw)
+                except InvalidOperation:
+                    row_error = f'Line {i + 1}: rate sahi number me dalo.'
+                    break
+                if not rate_override.is_finite() or rate_override < 0:
+                    row_error = f'Line {i + 1}: rate 0 ya usse zyada hona chahiye.'
+                    break
+                if rate_override > JCB_MAX_RATE:
+                    row_error = f'Line {i + 1}: rate bahut zyada hai.'
+                    break
+            rows.append({
+                'load_type': lt_code,
+                'trip_count': trips,
+                'rate_override': rate_override,
+            })
+        i += 1
+    return rows, row_error
+
+
+def _jcb_row_rate(row, load_rates, labourers):
+    """Manual rate override ko priority; warna operator/load ka default."""
+    override = row.get('rate_override')
+    if override is not None:
+        return override
+    rate = Decimal(load_rates[row['load_type']])
+    if row['load_type'] == 'WHITE_HYVA' and _has_jcb_white_hyva_discount(labourers):
+        return Decimal('100')
+    return rate
+
+
+def _jcb_rows_for_template(rows):
+    """Posted rows ko template ke existing_rows format me badlo."""
+    return [
+        {
+            'load_type': row['load_type'],
+            'trip_count': row['trip_count'],
+            'rate_per_trip': (
+                str(row['rate_override'])
+                if row.get('rate_override') is not None
+                else ''
+            ),
+        }
+        for row in rows
+    ]
+
+
 @login_required(login_url='/login/')
 def jcb_trip_create(request):
     """JCB Operator loading entry — multiple load lines on one day.
@@ -1276,22 +1353,9 @@ def jcb_trip_create(request):
         op_lab = getattr(request, 'operator_labour', None) if getattr(request, 'is_operator', False) else None
         if op_lab is not None:
             form.fields['labourers'].queryset = Labour.objects.filter(pk=op_lab.pk)
-        rows = []
-        i = 0
-        while True:
-            lt_code = request.POST.get(f'load_type_{i}')
-            trip_raw = request.POST.get(f'trip_count_{i}')
-            if lt_code is None:
-                break
-            try:
-                trips = int(trip_raw or 0)
-            except (TypeError, ValueError):
-                trips = 0
-            if lt_code in rates and trips and trips > 0:
-                rows.append({'load_type': lt_code, 'trip_count': trips})
-            i += 1
+        rows, row_error = _parse_jcb_rows(request.POST, load_rates)
 
-        if form.is_valid() and (rows or form.cleaned_data.get('bhatta') or (form.cleaned_data.get('advance') or 0)):
+        if form.is_valid() and not row_error and (rows or form.cleaned_data.get('bhatta') or (form.cleaned_data.get('advance') or 0)):
             date = form.cleaned_data['date']
             labourers = list(form.cleaned_data['labourers'])
             bhatta = form.cleaned_data.get('bhatta')
@@ -1300,24 +1364,17 @@ def jcb_trip_create(request):
                 labourers = [op_lab]
             note = form.cleaned_data.get('note', '')
 
-            # Guddu Bhaiya ke liye White Sand Hyva rate 100 (default 200)
-            is_guddu = any(
-                'guddu' in (l.name or '').lower() for l in labourers
-            )
-
             groups = []
             total = 0
             for row in rows:
-                _rate = load_rates[row['load_type']]
-                if is_guddu and row['load_type'] == 'WHITE_HYVA':
-                    _rate = '100'
+                _rate = _jcb_row_rate(row, load_rates, labourers)
                 grp = LabourTripGroup(
                     date=date,
                     trip_count=row['trip_count'],
-                    rate_per_trip=Decimal(_rate),
+                    rate_per_trip=_rate,
                     load_type=row['load_type'],
                     fill_type='JCB',
-                    total_amount=Decimal(row['trip_count']) * Decimal(_rate),
+                    total_amount=Decimal(row['trip_count']) * _rate,
                     note=note,
                 )
                 grp._keep_manual_rate = True
@@ -1381,6 +1438,7 @@ def jcb_trip_create(request):
         context = {
             'form': form,
             'page_title': 'Add JCB Loading',
+            'existing_rows': _jcb_rows_for_template(rows),
             'load_options': [
                 {'code': code, 'label': label, 'rate': rates[code]}
                 for code, label in LabourTripGroup.HYVA_LOAD_CHOICES
@@ -1391,7 +1449,18 @@ def jcb_trip_create(request):
         pre_lab_id = request.GET.get('labour_id')
         if pre_lab_id:
             context['preselected_ids'] = {int(pre_lab_id)}
-        if not rows and not request.POST.get('bhatta') and not request.POST.get('advance'):
+        elif request.POST.getlist('labourers'):
+            posted_ids = set()
+            for raw_id in request.POST.getlist('labourers'):
+                try:
+                    posted_ids.add(int(raw_id))
+                except (TypeError, ValueError):
+                    pass
+            if posted_ids:
+                context['preselected_ids'] = posted_ids
+        if row_error:
+            context['row_error'] = row_error
+        elif not rows and not request.POST.get('bhatta') and not request.POST.get('advance'):
             context['row_error'] = 'Kam se kam ek load line mein loading count dalo (load type select karke).'
         return render(request, 'labour/jcb_trip_form.html', context)
 
@@ -1411,6 +1480,7 @@ def jcb_trip_create(request):
     return render(request, 'labour/jcb_trip_form.html', {
         'form': form,
         'page_title': 'Add JCB Loading',
+        'existing_rows': [],
         'load_options': [
             {'code': code, 'label': label, 'rate': rates[code]}
             for code, label in LabourTripGroup.HYVA_LOAD_CHOICES
@@ -1460,22 +1530,9 @@ def jcb_trip_edit(request, group_id):
         form = LabourJcbTripForm(request.POST)
         if op_lab is not None:
             form.fields['labourers'].queryset = Labour.objects.filter(pk=op_lab.pk)
-        rows = []
-        i = 0
-        while True:
-            lt_code = request.POST.get(f'load_type_{i}')
-            trip_raw = request.POST.get(f'trip_count_{i}')
-            if lt_code is None:
-                break
-            try:
-                trips = int(trip_raw or 0)
-            except (TypeError, ValueError):
-                trips = 0
-            if lt_code in rates and trips and trips > 0:
-                rows.append({'load_type': lt_code, 'trip_count': trips})
-            i += 1
+        rows, row_error = _parse_jcb_rows(request.POST, rates)
 
-        if form.is_valid() and (rows or form.cleaned_data.get('bhatta') or (form.cleaned_data.get('advance') or 0)):
+        if form.is_valid() and not row_error and (rows or form.cleaned_data.get('bhatta') or (form.cleaned_data.get('advance') or 0)):
             labourers = list(form.cleaned_data['labourers'])
             bhatta = form.cleaned_data.get('bhatta')
             advance_amount = form.cleaned_data.get('advance') or Decimal('0')
@@ -1486,23 +1543,16 @@ def jcb_trip_edit(request, group_id):
             # (pehle group ki purani date se save hota tha, date change lost).
             new_date = form.cleaned_data.get('date') or date
 
-            # Guddu Bhaiya ke liye White Sand Hyva rate 100 (default 200)
-            is_guddu = any(
-                'guddu' in (l.name or '').lower() for l in labourers
-            )
-
             for idx, row in enumerate(rows):
-                _rate = load_rates[row['load_type']]
-                if is_guddu and row['load_type'] == 'WHITE_HYVA':
-                    _rate = '100'
+                _rate = _jcb_row_rate(row, rates, labourers)
                 if idx < len(siblings):
                     g = siblings[idx]
                     g.date = new_date
                     g.trip_count = row['trip_count']
                     g.load_type = row['load_type']
                     g.fill_type = 'JCB'
-                    g.rate_per_trip = Decimal(_rate)
-                    g.total_amount = Decimal(row['trip_count']) * Decimal(_rate)
+                    g.rate_per_trip = _rate
+                    g.total_amount = Decimal(row['trip_count']) * _rate
                     g.note = note
                     g._keep_manual_rate = True
                     g.save()
@@ -1511,10 +1561,10 @@ def jcb_trip_edit(request, group_id):
                     g = LabourTripGroup(
                         date=new_date,
                         trip_count=row['trip_count'],
-                        rate_per_trip=Decimal(_rate),
+                        rate_per_trip=_rate,
                         load_type=row['load_type'],
                         fill_type='JCB',
-                        total_amount=Decimal(row['trip_count']) * Decimal(_rate),
+                        total_amount=Decimal(row['trip_count']) * _rate,
                         note=note,
                     )
                     g._keep_manual_rate = True
@@ -1578,7 +1628,7 @@ def jcb_trip_edit(request, group_id):
 
             total_trips = sum(r['trip_count'] for r in rows)
             total = sum(
-                Decimal(r['trip_count']) * Decimal(load_rates[r['load_type']])
+                Decimal(r['trip_count']) * _jcb_row_rate(r, rates, labourers)
                 for r in rows
             )
             if rows:
@@ -1614,7 +1664,7 @@ def jcb_trip_edit(request, group_id):
             'page_title': 'Edit JCB Loading',
             'editing': True,
             'editing_date': form.cleaned_data.get('date') or date,
-            'existing_rows': rows,
+            'existing_rows': _jcb_rows_for_template(rows),
             'lab_ids': lab_ids,
             'bhatta_on': bool(request.POST.get('bhatta')),
             'load_options': [
@@ -1624,7 +1674,9 @@ def jcb_trip_edit(request, group_id):
             ],
             'rate_map': rates,
         }
-        if not rows and not request.POST.get('bhatta') and not request.POST.get('advance'):
+        if row_error:
+            context['row_error'] = row_error
+        elif not rows and not request.POST.get('bhatta') and not request.POST.get('advance'):
             context['row_error'] = 'Kam se kam ek load line mein loading count dalo (load type select karke).'
         return render(request, 'labour/jcb_trip_edit.html', context)
 
@@ -1648,7 +1700,12 @@ def jcb_trip_edit(request, group_id):
         'editing': True,
         'editing_date': date,
         'existing_rows': [
-            {'load_type': g.load_type, 'trip_count': g.trip_count, 'load_label': g.load_label}
+            {
+                'load_type': g.load_type,
+                'trip_count': g.trip_count,
+                'rate_per_trip': str(g.rate_per_trip),
+                'load_label': g.load_label,
+            }
             for g in siblings
         ],
         'lab_ids': lab_ids,

@@ -3299,6 +3299,186 @@ class GudduJcbRateTest(TestCase):
         self.assertEqual(group.total_amount, Decimal('200'))
 
 
+class AnshuJcbRateTest(TestCase):
+    """Anshu Mishra ke JCB White Hyva par default ₹100; manual rate editable."""
+
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username='anshu-rate-tester',
+            password='test-password-123',
+        )
+        self.client.force_login(self.user)
+        self.anshu = Labour.objects.create(
+            name='Anshu Mishra',
+            category='JCB_OPERATOR',
+            is_active=True,
+            status='ACTIVE',
+            is_driver=True,
+        )
+
+    def _post_create(self, day, rows, labour=None):
+        data = {
+            'date': day,
+            'labourers': [str((labour or self.anshu).pk)],
+        }
+        for i, row in enumerate(rows):
+            data[f'load_type_{i}'] = row['load_type']
+            data[f'trip_count_{i}'] = str(row['trips'])
+            if row.get('rate') is not None:
+                data[f'rate_{i}'] = str(row['rate'])
+        return self.client.post(reverse('labour:jcb_trip_add'), data=data)
+
+    def test_anshu_white_hyva_defaults_to_100(self):
+        response = self._post_create(
+            '2026-10-20',
+            [
+                {'load_type': 'WHITE_HYVA', 'trips': 3},
+                {'load_type': 'FLYASH_HYVA', 'trips': 2},
+            ],
+        )
+        self.assertEqual(response.status_code, 302)
+        white = LabourTripGroup.objects.get(
+            date=date(2026, 10, 20), load_type='WHITE_HYVA'
+        )
+        fly = LabourTripGroup.objects.get(
+            date=date(2026, 10, 20), load_type='FLYASH_HYVA'
+        )
+        self.assertEqual(white.rate_per_trip, Decimal('100'))
+        self.assertEqual(white.total_amount, Decimal('300'))
+        self.assertEqual(fly.rate_per_trip, Decimal('50'))
+        self.assertEqual(fly.total_amount, Decimal('100'))
+
+    def test_anshu_edit_white_hyva_defaults_to_100(self):
+        group = LabourTripGroup.objects.create(
+            date=date(2026, 10, 21),
+            trip_count=2,
+            load_type='WHITE_HYVA',
+            fill_type='JCB',
+            rate_per_trip=Decimal('200'),
+            total_amount=Decimal('400'),
+        )
+        group._keep_manual_rate = True
+        group.save()
+        group.labourers.add(self.anshu)
+
+        response = self.client.post(
+            reverse('labour:jcb_trip_edit', args=[group.pk]),
+            data={
+                'date': '2026-10-21',
+                'labourers': [str(self.anshu.pk)],
+                'load_type_0': 'WHITE_HYVA',
+                'trip_count_0': '2',
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        group.refresh_from_db()
+        self.assertEqual(group.rate_per_trip, Decimal('100'))
+        self.assertEqual(group.total_amount, Decimal('200'))
+
+    def test_manual_rate_200_for_anshu_white_hyva_saved(self):
+        response = self._post_create(
+            '2026-10-22',
+            [{'load_type': 'WHITE_HYVA', 'trips': 4, 'rate': 200}],
+        )
+        self.assertEqual(response.status_code, 302)
+        white = LabourTripGroup.objects.get(
+            date=date(2026, 10, 22), load_type='WHITE_HYVA'
+        )
+        self.assertEqual(white.rate_per_trip, Decimal('200'))
+        self.assertEqual(white.total_amount, Decimal('800'))
+
+    def test_manual_rate_for_any_operator_saved(self):
+        other = Labour.objects.create(
+            name='Other JCB Operator',
+            category='JCB_OPERATOR',
+            is_active=True,
+            status='ACTIVE',
+            is_driver=True,
+        )
+        response = self._post_create(
+            '2026-10-23',
+            [{'load_type': 'WHITE_HYVA', 'trips': 2, 'rate': 150}],
+            labour=other,
+        )
+        self.assertEqual(response.status_code, 302)
+        white = LabourTripGroup.objects.get(
+            date=date(2026, 10, 23), load_type='WHITE_HYVA'
+        )
+        self.assertEqual(white.rate_per_trip, Decimal('150'))
+        self.assertEqual(white.total_amount, Decimal('300'))
+
+    def test_manual_rate_saved_on_edit_and_in_total(self):
+        group = LabourTripGroup.objects.create(
+            date=date(2026, 10, 24),
+            trip_count=4,
+            load_type='WHITE_HYVA',
+            fill_type='JCB',
+            rate_per_trip=Decimal('100'),
+            total_amount=Decimal('400'),
+        )
+        group._keep_manual_rate = True
+        group.save()
+        group.labourers.add(self.anshu)
+
+        response = self.client.post(
+            reverse('labour:jcb_trip_edit', args=[group.pk]),
+            data={
+                'date': '2026-10-24',
+                'labourers': [str(self.anshu.pk)],
+                'load_type_0': 'WHITE_HYVA',
+                'trip_count_0': '4',
+                'rate_0': '200',
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('total=800', response.url)
+        group.refresh_from_db()
+        self.assertEqual(group.rate_per_trip, Decimal('200'))
+        self.assertEqual(group.total_amount, Decimal('800'))
+
+    def test_edit_page_exposes_saved_rate(self):
+        group = LabourTripGroup.objects.create(
+            date=date(2026, 10, 25),
+            trip_count=3,
+            load_type='WHITE_HYVA',
+            fill_type='JCB',
+            rate_per_trip=Decimal('200'),
+            total_amount=Decimal('600'),
+        )
+        group._keep_manual_rate = True
+        group.save()
+        group.labourers.add(self.anshu)
+
+        response = self.client.get(
+            reverse('labour:jcb_trip_edit', args=[group.pk])
+        )
+        self.assertEqual(response.status_code, 200)
+        row = response.context['existing_rows'][0]
+        self.assertEqual(Decimal(str(row['rate_per_trip'])), Decimal('200'))
+
+    def test_negative_rate_is_rejected_without_saving(self):
+        response = self._post_create(
+            '2026-10-26',
+            [{'load_type': 'WHITE_HYVA', 'trips': 2, 'rate': -5}],
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(
+            LabourTripGroup.objects.filter(date=date(2026, 10, 26)).exists()
+        )
+        self.assertContains(response, 'rate 0 ya usse zyada hona chahiye')
+
+    def test_non_numeric_rate_is_rejected_without_saving(self):
+        response = self._post_create(
+            '2026-10-27',
+            [{'load_type': 'WHITE_HYVA', 'trips': 2, 'rate': 'abc'}],
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(
+            LabourTripGroup.objects.filter(date=date(2026, 10, 27)).exists()
+        )
+        self.assertContains(response, 'rate sahi number me dalo')
+
+
 class PersonLinkTest(TestCase):
     """Same person across sections — shared advance, outstanding, settlement."""
 
