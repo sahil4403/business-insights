@@ -1,7 +1,14 @@
 {% extends 'base.html' %}
+{% load static %}
 {% load vehicle_extras %}
 
 {% block title %}Business Dashboard{% endblock %}
+
+{% block body_class %} home-desktop{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'css/home-desktop.css' %}?v=20261224home1">
+{% endblock %}
 
 {% block scrolltopbar %}
 <div class="flex items-center gap-2 px-3 py-2">
@@ -24,9 +31,11 @@
 @media (min-width: 768px) { #dashTripScroll { padding-bottom: 0; } }
 </style>
 
+<div id="homeFrame" class="home-frame">
+
 <!-- VEHICLE DOCUMENT EXPIRY ALERTS -->
 {% if expiry_alerts %}
-<div id="expiryAlertsBanner" class="mb-5 rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-50 to-amber-50 p-4 overflow-hidden" data-animate>
+<div id="expiryAlertsBanner" class="home-expiry mb-5 rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-50 to-amber-50 p-4 overflow-hidden" data-animate>
     <h2 class="text-sm font-extrabold text-orange-800 uppercase tracking-wide mb-2.5 flex items-center gap-2">
         🔔 Vehicle Document Alerts
         <span class="text-[11px] font-bold bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">{{ expiry_alerts|length }}</span>
@@ -85,19 +94,19 @@
 
 <!-- HEADER -->
 <div class="mb-5 md:mb-8" data-animate>
-    <div class="flex items-start justify-between gap-3">
-        <div>
-            <h1 class="text-xl md:text-2xl font-extrabold text-slate-900 tracking-tight">Shri Raj Construction & Building Materials Supplier</h1>
+    <div class="home-hero-row flex items-start justify-between gap-3">
+        <div class="home-hero-copy" data-home-mask>
+            <h1 class="text-xl md:text-2xl font-extrabold text-slate-900 tracking-tight">Shri Raj Construction &amp; Building Materials Supplier</h1>
             <p class="text-sm text-slate-500 mt-1">
                 Welcome back! Let's manage today's transport logistics operations.
             </p>
-            <div class="mt-2 flex items-center gap-2 flex-wrap">
+            <div class="home-hero-badges mt-2 flex items-center gap-2 flex-wrap">
             {% if is_admin_user %}
                 <span class="app-chip active-soft !h-7 !px-2.5 text-[11px]"><svg class="icon-sm" aria-hidden="true"><use href="#i-shield"/></svg>Admin Mode</span>
             {% else %}
                 <span class="app-chip !h-7 !px-2.5 text-[11px] bg-sky-50 !text-sky-700"><svg class="icon-sm" aria-hidden="true"><use href="#i-users"/></svg>Staff Mode</span>
             {% endif %}
-                <a href="{% url 'labour:daily_activity' %}" class="app-chip !h-7 !px-2.5 text-[11px] no-underline">📊 Daily Activity</a>
+                <a href="{% url 'labour:daily_activity' %}" class="home-activity-link app-chip !h-7 !px-2.5 text-[11px] no-underline"><span class="home-activity-emoji" aria-hidden="true">📊</span><svg class="icon-sm home-activity-icon" aria-hidden="true"><use href="#i-trend-up"/></svg>Daily Activity</a>
             </div>
         </div>
         <div class="md:hidden flex items-center gap-2 shrink-0">
@@ -117,39 +126,65 @@
                 <svg class="icon-md" aria-hidden="true"><use href="#i-logout"/></svg>
             </button></form>
         </div>
+        {% if not request.is_viewer %}
+        <a href="{% url 'trips:create' %}" class="home-hero-new" data-home-pulse>
+            <svg class="icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>
+            <span>New Trip</span>
+        </a>
+        {% endif %}
     </div>
 </div>
 
 <!-- FILTERS -->
 <div class="mb-5 md:mb-6" data-animate>
-    <div class="app-tabs">
-        <a href="{% url 'core:dashboard' %}" class="app-chip {% if not from_date and not to_date %}active{% endif %}">All</a>
-        <button type="button" id="filter-toggle" class="app-chip {% if from_date or to_date %}active{% endif %}"><svg class="icon-sm" aria-hidden="true"><use href="#i-calendar"/></svg>Date range</button>
+    <div class="app-tabs home-scope-tabs" id="scopeSwitch" role="group" aria-label="Filter scope" data-home-mask>
+        <span class="home-seg-indicator" aria-hidden="true"></span>
+        <a href="{% url 'core:dashboard' %}" data-scope-all class="app-chip home-seg-btn {% if not from_date and not to_date %}active{% endif %}" data-home-pulse>All</a>
+        <button type="button" id="filter-toggle" class="app-chip home-seg-btn {% if from_date or to_date %}active{% endif %}" aria-pressed="{% if from_date or to_date %}true{% else %}false{% endif %}" data-home-pulse><svg class="icon-sm" aria-hidden="true"><use href="#i-calendar"/></svg>Date range</button>
     </div>
-    <div id="filter-panel" class="app-surface mt-3 p-4 {% if not from_date and not to_date %}hidden{% endif %}">
-        <form method="get" id="dashboard_filter_form" class="grid grid-cols-2 gap-3 items-end">
-            <div>
-                <label class="label" for="from_date">From Date</label>
-                <input type="date" id="from_date" name="from_date" value="{{ from_date }}" class="input">
+    <div id="filter-panel" class="app-surface home-filter-card mt-3 p-4 {% if not from_date and not to_date %}hidden{% endif %}" data-home-mask>
+        <form method="get" id="dashboard_filter_form" class="home-filter-form grid grid-cols-2 gap-3 items-end">
+            <div class="home-field">
+                <label class="label home-field-label" for="from_date">From Date</label>
+                <div class="home-date-wrap">
+                    <svg class="home-date-ico" aria-hidden="true"><use href="#i-calendar"/></svg>
+                    <input type="date" id="from_date" name="from_date" value="{{ from_date }}" class="input home-date-input" aria-describedby="homeFilterStatusText">
+                </div>
             </div>
-            <div>
-                <label class="label" for="to_date">To Date</label>
-                <input type="date" id="to_date" name="to_date" value="{{ to_date }}" class="input">
+            <div class="home-field">
+                <label class="label home-field-label" for="to_date">To Date</label>
+                <div class="home-date-wrap">
+                    <svg class="home-date-ico" aria-hidden="true"><use href="#i-calendar"/></svg>
+                    <input type="date" id="to_date" name="to_date" value="{{ to_date }}" class="input home-date-input" aria-describedby="homeFilterStatusText">
+                </div>
             </div>
-            <div class="col-span-2 flex gap-3">
-                <button type="submit" class="btn btn-primary flex-1">Apply</button>
-                <button type="button" onclick="clearDashboardFilter()" class="btn btn-secondary flex-1">Clear</button>
+            <div class="home-filter-actions col-span-2 flex gap-3">
+                <button type="submit" id="homeApplyBtn" class="btn btn-primary home-apply-btn flex-1" data-home-pulse>
+                    <span class="home-btn-label">Apply</span>
+                    <span class="home-btn-state" aria-hidden="true">
+                        <svg class="home-check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>
+                    </span>
+                </button>
+                <button type="button" onclick="clearDashboardFilter()" class="btn btn-secondary home-clear-btn flex-1" data-home-pulse>Clear</button>
             </div>
+            <p class="home-filter-status" id="homeFilterStatus" role="status" aria-live="polite" data-state="info">
+                <span class="home-status-icons" aria-hidden="true">
+                    <svg class="home-status-ico home-status-ico--info" aria-hidden="true"><use href="#i-info"/></svg>
+                    <svg class="home-status-ico home-status-ico--check" aria-hidden="true"><use href="#i-check-circle"/></svg>
+                    <svg class="home-status-ico home-status-ico--error" aria-hidden="true"><use href="#i-alert"/></svg>
+                </span>
+                <span id="homeFilterStatusText">All trips · no date filter</span>
+            </p>
         </form>
     </div>
 </div>
 
     {% if from_date or to_date %}
     <!-- TRIP RECORDS -->
-    <div class="app-surface overflow-clip mb-6 md:mb-8" data-animate>
+    <div class="home-records app-surface overflow-clip mb-6 md:mb-8" data-animate>
 
         <!-- FREEZE PANE: yahi existing bar scroll par topbar ke NEECHE chipakta hai (overlap nahi) -->
-        <div id="tripFreezeBar" class="sticky z-20 flex items-center justify-between gap-3 px-4 md:px-5 py-4 bg-white border-b border-slate-100" style="top:45px;">
+        <div id="tripFreezeBar" class="home-records-bar sticky z-20 flex items-center justify-between gap-3 px-4 md:px-5 py-4 bg-white border-b border-slate-100" style="top:45px;">
             <h3 class="font-bold text-slate-900 text-base">
                 Trip Records <span class="text-xs font-medium text-slate-400">(Filtered Results)</span>
             </h3>
@@ -158,7 +193,7 @@
             {% endif %}
         </div>
         {% if trips_truncated %}
-        <div class="px-4 md:px-5 py-2.5 bg-amber-50 border-b border-amber-100 text-[12px] font-semibold text-amber-800 flex items-center justify-between gap-2">
+        <div class="home-records-note px-4 md:px-5 py-2.5 bg-amber-50 border-b border-amber-100 text-[12px] font-semibold text-amber-800 flex items-center justify-between gap-2">
             <span>Latest 100 trips dikh rahe hain.</span>
             <a href="{% url 'trips:list' %}" class="underline font-bold whitespace-nowrap">View all trips →</a>
         </div>
@@ -305,50 +340,143 @@
 
 <!-- QUICK-ACCESS CATEGORIES -->
 <div class="mb-4 md:mb-6 {% if from_date or to_date %}hidden md:block{% endif %}" data-animate>
-    <h2 class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-3">Quick Access by Transport Type</h2>
-    <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+    <h2 class="home-deck-label text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-3" data-home-mask>Quick Access by Transport Type</h2>
+    <div class="home-deck-grid grid grid-cols-2 md:grid-cols-5 gap-3">
 
-        <a href="{% url 'trips:list' %}?category=hyva{% if from_date %}&from_date={{ from_date }}{% endif %}{% if to_date %}&to_date={{ to_date }}{% endif %}" class="app-surface lift p-4 flex flex-col items-center text-center no-underline group" >
-            <div class="h-14 w-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-2.5 transition-transform group-hover:scale-110">
+        <a href="{% url 'trips:list' %}?category=hyva{% if from_date %}&from_date={{ from_date }}{% endif %}{% if to_date %}&to_date={{ to_date }}{% endif %}" class="home-deck-card home-tint-cobalt app-surface lift p-4 flex flex-col items-center text-center no-underline group" data-home-mask>
+            <div class="home-deck-tile-mobile h-14 w-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-2.5 transition-transform group-hover:scale-110">
                 <svg class="icon-xl" aria-hidden="true"><use href="#i-hyva"/></svg>
             </div>
-            <div class="font-bold text-slate-900">Hyva</div>
-            <div class="text-[11px] text-slate-500 mt-1 leading-snug">View and manage Hyva dumper truck trips</div>
+            <span class="home-deck-art" aria-hidden="true">
+                <svg viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="32" cy="42" rx="25" ry="2.5" fill="currentColor" fill-opacity="0.22"></ellipse>
+                    <path d="M10 15C14 9 25 8 33 13L10 17Z" fill="currentColor" fill-opacity="0.45"></path>
+                    <path d="M6 15L35 11L37 29H9L6 15Z" fill="currentColor" fill-opacity="0.95"></path>
+                    <path d="M13 15V27M20 14V27M27 13V27" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round"></path>
+                    <path d="M27 29L33 20" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path>
+                    <path d="M39 16H49.5C51.2 16 52.7 17 53.4 18.5L56 24V32H39V16Z" fill="currentColor"></path>
+                    <path d="M42 18.5H49L52.2 24H42V18.5Z" fill="currentColor" fill-opacity="0.3"></path>
+                    <rect x="8" y="30" width="49" height="3.5" rx="1.5" fill="currentColor" fill-opacity="0.85"></rect>
+                    <circle cx="16" cy="36" r="5" fill="currentColor"></circle>
+                    <circle cx="16" cy="36" r="2.2" fill="currentColor" fill-opacity="0.32"></circle>
+                    <circle cx="28" cy="36" r="5" fill="currentColor"></circle>
+                    <circle cx="28" cy="36" r="2.2" fill="currentColor" fill-opacity="0.32"></circle>
+                    <circle cx="48" cy="36" r="5" fill="currentColor"></circle>
+                    <circle cx="48" cy="36" r="2.2" fill="currentColor" fill-opacity="0.32"></circle>
+                </svg>
+            </span>
+            <div class="home-deck-title-row font-bold text-slate-900">
+                <div class="home-deck-title">Hyva</div>
+            </div>
+            <div class="home-deck-desc text-[11px] text-slate-500 mt-1 leading-snug">View and manage Hyva dumper truck trips</div>
         </a>
 
-        <a href="{% url 'trips:list' %}?category=tractor{% if from_date %}&from_date={{ from_date }}{% endif %}{% if to_date %}&to_date={{ to_date }}{% endif %}" class="app-surface lift p-4 flex flex-col items-center text-center no-underline group" >
-            <div class="h-14 w-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-2.5 transition-transform group-hover:scale-110">
+        <a href="{% url 'trips:list' %}?category=tractor{% if from_date %}&from_date={{ from_date }}{% endif %}{% if to_date %}&to_date={{ to_date }}{% endif %}" class="home-deck-card home-tint-emerald app-surface lift p-4 flex flex-col items-center text-center no-underline group" data-home-mask>
+            <div class="home-deck-tile-mobile h-14 w-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-2.5 transition-transform group-hover:scale-110">
                 <svg class="icon-xl" aria-hidden="true"><use href="#i-tractor"/></svg>
             </div>
-            <div class="font-bold text-slate-900">Tractor</div>
-            <div class="text-[11px] text-slate-500 mt-1 leading-snug">View and manage Tractor-trolley trips</div>
+            <span class="home-deck-art" aria-hidden="true">
+                <svg viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="32" cy="42" rx="26" ry="2.5" fill="currentColor" fill-opacity="0.22"></ellipse>
+                    <path d="M6 19C10 14 21 14 25 19H6Z" fill="currentColor" fill-opacity="0.45"></path>
+                    <rect x="5" y="19" width="21" height="11" rx="1.5" fill="currentColor" fill-opacity="0.92"></rect>
+                    <path d="M12 19V30M19 19V30" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.5"></path>
+                    <path d="M26 28H33" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+                    <path d="M35 20H54C55.5 20 56.5 21 56.5 22.5V29H35V20Z" fill="currentColor"></path>
+                    <path d="M50 12V20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+                    <path d="M34 14H41L43 20H34V14Z" fill="currentColor" fill-opacity="0.45"></path>
+                    <path d="M42 15L45 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                    <circle cx="15.5" cy="35" r="4.8" fill="currentColor"></circle>
+                    <circle cx="15.5" cy="35" r="2" fill="currentColor" fill-opacity="0.32"></circle>
+                    <circle cx="37" cy="32.5" r="7.5" fill="currentColor"></circle>
+                    <circle cx="37" cy="32.5" r="3.4" fill="currentColor" fill-opacity="0.32"></circle>
+                    <circle cx="53.5" cy="35.2" r="4.6" fill="currentColor"></circle>
+                    <circle cx="53.5" cy="35.2" r="1.8" fill="currentColor" fill-opacity="0.32"></circle>
+                </svg>
+            </span>
+            <div class="home-deck-title-row font-bold text-slate-900">
+                <div class="home-deck-title">Tractor</div>
+            </div>
+            <div class="home-deck-desc text-[11px] text-slate-500 mt-1 leading-snug">View and manage Tractor-trolley trips</div>
         </a>
 
-        <a href="{% url 'trips:list' %}?category=halfton{% if from_date %}&from_date={{ from_date }}{% endif %}{% if to_date %}&to_date={{ to_date }}{% endif %}" class="app-surface lift p-4 flex flex-col items-center text-center no-underline group" >
-            <div class="h-14 w-14 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center mb-2.5 transition-transform group-hover:scale-110">
+        <a href="{% url 'trips:list' %}?category=halfton{% if from_date %}&from_date={{ from_date }}{% endif %}{% if to_date %}&to_date={{ to_date }}{% endif %}" class="home-deck-card home-tint-violet app-surface lift p-4 flex flex-col items-center text-center no-underline group" data-home-mask>
+            <div class="home-deck-tile-mobile h-14 w-14 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center mb-2.5 transition-transform group-hover:scale-110">
                 <svg class="icon-xl" aria-hidden="true"><use href="#i-truck"/></svg>
             </div>
-            <div class="font-bold text-slate-900">Halfton</div>
-            <div class="text-[11px] text-slate-500 mt-1 leading-snug">View and manage Half-ton light truck trips</div>
+            <span class="home-deck-art" aria-hidden="true">
+                <svg viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="32" cy="42" rx="24" ry="2.5" fill="currentColor" fill-opacity="0.22"></ellipse>
+                    <rect x="10" y="17" width="19" height="5" rx="1.5" fill="currentColor" fill-opacity="0.5"></rect>
+                    <rect x="8" y="21" width="24" height="10" rx="1.5" fill="currentColor" fill-opacity="0.92"></rect>
+                    <path d="M16 21V31M24 21V31" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.5"></path>
+                    <path d="M33 14H45.5C47 14 48.3 14.8 49.2 16L54.5 23V31H33V14Z" fill="currentColor"></path>
+                    <path d="M36 16.5H45L49.5 22.5H36V16.5Z" fill="currentColor" fill-opacity="0.3"></path>
+                    <rect x="7" y="30" width="49" height="3.2" rx="1.5" fill="currentColor" fill-opacity="0.88"></rect>
+                    <circle cx="18" cy="35.5" r="5" fill="currentColor"></circle>
+                    <circle cx="18" cy="35.5" r="2.2" fill="currentColor" fill-opacity="0.32"></circle>
+                    <circle cx="46" cy="35.5" r="5" fill="currentColor"></circle>
+                    <circle cx="46" cy="35.5" r="2.2" fill="currentColor" fill-opacity="0.32"></circle>
+                </svg>
+            </span>
+            <div class="home-deck-title-row font-bold text-slate-900">
+                <div class="home-deck-title">Halfton</div>
+            </div>
+            <div class="home-deck-desc text-[11px] text-slate-500 mt-1 leading-snug">View and manage Half-ton light truck trips</div>
         </a>
 
-        <a href="{% url 'trips:list' %}?category=jcb{% if from_date %}&from_date={{ from_date }}{% endif %}{% if to_date %}&to_date={{ to_date }}{% endif %}" class="app-surface lift p-4 flex flex-col items-center text-center no-underline group" >
-            <div class="h-14 w-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-2.5 transition-transform group-hover:scale-110">
+        <a href="{% url 'trips:list' %}?category=jcb{% if from_date %}&from_date={{ from_date }}{% endif %}{% if to_date %}&to_date={{ to_date }}{% endif %}" class="home-deck-card home-tint-amber app-surface lift p-4 flex flex-col items-center text-center no-underline group" data-home-mask>
+            <div class="home-deck-tile-mobile h-14 w-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-2.5 transition-transform group-hover:scale-110">
                 <svg class="icon-xl" aria-hidden="true"><use href="#i-jcb"/></svg>
             </div>
-            <div class="font-bold text-slate-900">JCB</div>
-            <div class="text-[11px] text-slate-500 mt-1 leading-snug">View and manage JCB excavator operations</div>
+            <span class="home-deck-art" aria-hidden="true">
+                <svg viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="32" cy="42" rx="26" ry="2.5" fill="currentColor" fill-opacity="0.22"></ellipse>
+                    <path d="M23 26L14 11L7 22L10 28" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    <path d="M5 27L12 26L11 33L6 32Z" fill="currentColor"></path>
+                    <path d="M23 13H36L38 25H21L23 13Z" fill="currentColor"></path>
+                    <path d="M25 15.5H34L35.2 22.5H23.8L25 15.5Z" fill="currentColor" fill-opacity="0.3"></path>
+                    <rect x="36" y="20" width="11" height="8" rx="1.5" fill="currentColor" fill-opacity="0.92"></rect>
+                    <path d="M36 24L49 20L52 29" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+                    <path d="M49 28H59L56 36H48L49 28Z" fill="currentColor"></path>
+                    <circle cx="26" cy="33.5" r="6.8" fill="currentColor"></circle>
+                    <circle cx="26" cy="33.5" r="3" fill="currentColor" fill-opacity="0.32"></circle>
+                    <circle cx="42" cy="35" r="5" fill="currentColor"></circle>
+                    <circle cx="42" cy="35" r="2.1" fill="currentColor" fill-opacity="0.32"></circle>
+                </svg>
+            </span>
+            <div class="home-deck-title-row font-bold text-slate-900">
+                <div class="home-deck-title">JCB</div>
+            </div>
+            <div class="home-deck-desc text-[11px] text-slate-500 mt-1 leading-snug">View and manage JCB excavator operations</div>
         </a>
 
-        <a href="{% url 'labour:list' %}" class="app-surface lift p-4 flex flex-col items-center text-center no-underline group" >
-            <div class="h-14 w-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-2.5 transition-transform group-hover:scale-110">
+        <a href="{% url 'labour:list' %}" class="home-deck-card home-tint-crimson app-surface lift p-4 flex flex-col items-center text-center no-underline group" data-home-mask>
+            <div class="home-deck-tile-mobile h-14 w-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-2.5 transition-transform group-hover:scale-110">
                 <svg class="icon-xl" aria-hidden="true"><use href="#i-hard-hat"/></svg>
             </div>
-            <div class="font-bold text-slate-900 flex items-center gap-1.5">
-                Labour
-                <span class="text-[10px] font-bold text-slate-400 num">{{ labour_count }}</span>
+            <span class="home-deck-art" aria-hidden="true">
+                <svg viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="32" cy="42" rx="22" ry="2.5" fill="currentColor" fill-opacity="0.22"></ellipse>
+                    <path d="M36 16C36 12.5 39 10 42.5 10C46 10 49 12.5 49 16H36Z" fill="currentColor" fill-opacity="0.72"></path>
+                    <rect x="34.5" y="15.5" width="16" height="2" rx="1" fill="currentColor" fill-opacity="0.85"></rect>
+                    <circle cx="42.5" cy="20.5" r="3.8" fill="currentColor" fill-opacity="0.75"></circle>
+                    <path d="M34 38C34 30.5 37.5 26 42.5 26C47.5 26 51 30.5 51 38H34Z" fill="currentColor" fill-opacity="0.75"></path>
+                    <path d="M16 15C16 10.5 19.8 7.5 24.5 7.5C29.2 7.5 33 10.5 33 15H16Z" fill="currentColor"></path>
+                    <path d="M24.5 7.5V15" stroke="currentColor" stroke-opacity="0.3" stroke-width="2"></path>
+                    <rect x="14" y="14.5" width="21" height="2.4" rx="1.2" fill="currentColor"></rect>
+                    <circle cx="24.5" cy="20.5" r="4.5" fill="currentColor"></circle>
+                    <path d="M13 39C13 30.2 18 26 24.5 26C31 26 36 30.2 36 39H13Z" fill="currentColor"></path>
+                    <path d="M19.5 27V39M29.5 27V39" stroke="currentColor" stroke-opacity="0.35" stroke-width="2.2"></path>
+                    <path d="M53 16V35" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+                    <path d="M50 34H56L54.5 40H51.5L50 34Z" fill="currentColor"></path>
+                </svg>
+            </span>
+            <div class="home-deck-title-row font-bold text-slate-900 flex items-center gap-1.5">
+                <div class="home-deck-title">Labour</div>
+                <span class="home-deck-badge text-[10px] font-bold text-slate-400 num">{{ labour_count }}</span>
             </div>
-            <div class="text-[11px] text-slate-500 mt-1 leading-snug">
+            <div class="home-deck-desc text-[11px] text-slate-500 mt-1 leading-snug">
                 Trip entries &amp; settlements
             </div>
         </a>
@@ -362,6 +490,8 @@
     <svg class="icon-md" aria-hidden="true"><use href="#i-plus"/></svg> New Trip
 </a>
 {% endif %}
+
+</div><!-- /#homeFrame -->
 
 {% endblock %}
 
@@ -453,4 +583,5 @@ function clearDashboardFilter() {
         }
     }
 </script>
+<script src="{% static 'js/home-desktop.js' %}?v=20261224home1"></script>
 {% endblock %}
