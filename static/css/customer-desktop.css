@@ -957,11 +957,6 @@
         background: rgb(var(--cr-surface-low) / .7);
     }
 
-    /* Staged focus: sibling rows recede via surface tint, staged row keeps left bar */
-    body.customer-desktop .cr-table.has-staged-row tbody tr.customer-row:not(.is-staged) {
-        background: rgb(var(--cr-surface-container) / .35);
-    }
-
     body.customer-desktop .cr-table tbody tr.customer-row.is-staged {
         background: rgb(var(--cr-surface-low) / .8);
         box-shadow: inset 4px 0 0 rgb(var(--cr-primary));
