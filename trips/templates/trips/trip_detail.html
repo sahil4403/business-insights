@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 
+{% load money_tags %}
 {% block title %}{{ trip.trip_code }} - Trip Detail{% endblock %}
 
 {% block head %}
@@ -86,14 +87,14 @@
         {% if trip.linked_inward_trip %}
         <div class="flex items-center gap-2 flex-wrap mt-3 pb-2">
             <span class="app-chip bg-slate-100 text-slate-700">
-                📥 Inward: {{ trip.linked_inward_trip.trip_code }} (₹{{ trip.linked_inward_trip.total_amount }})
+                📥 Inward: {{ trip.linked_inward_trip.trip_code }} ({% inr_icon %}{{ trip.linked_inward_trip.total_amount|inr }})
             </span>
         </div>
         {% endif %}
         {% for out in trip.linked_outward_trips.all %}
         <div class="flex items-center gap-2 flex-wrap mt-3 pb-2">
             <span class="app-chip bg-amber-50 text-amber-700 border border-amber-200">
-                📤 Outward: {{ out.trip_code }} → {{ out.customer.name }} (₹{{ out.total_amount }})
+                📤 Outward: {{ out.trip_code }} → {{ out.customer.name }} ({% inr_icon %}{{ out.total_amount|inr }})
             </span>
         </div>
         {% endfor %}
@@ -189,11 +190,11 @@
             </div>
             <div class="app-row justify-between">
                 <span class="text-[13px] text-slate-500">Rate</span>
-                <span class="font-semibold text-slate-900 text-[14px] text-right">₹{{ trip.rate|floatformat:2 }}</span>
+                <span class="font-semibold text-slate-900 text-[14px] text-right">{% inr_icon %}{{ trip.rate|inr:2 }}</span>
             </div>
             <div class="app-row justify-between">
                 <span class="text-[13px] text-slate-500">Total Amount</span>
-                <span class="font-semibold text-slate-900 text-[14px] text-right">₹{{ trip.total_amount|floatformat:2 }}</span>
+                <span class="font-semibold text-slate-900 text-[14px] text-right">{% inr_icon %}{{ trip.total_amount|inr:2 }}</span>
             </div>
         </div>
     </div>
@@ -219,7 +220,7 @@
                 </div>
                 <div class="app-row justify-between">
                     <span class="text-[13px] text-orange-700">Driver Bhatta Allowance</span>
-                    <span class="font-semibold text-orange-900 text-[14px] text-right">₹{{ trip.driver_bhatta|default:"200.00" }}</span>
+                    <span class="font-semibold text-orange-900 text-[14px] text-right">{% inr_icon %}{{ trip.driver_bhatta|default:"200.00" }}</span>
                 </div>
             </div>
         </div>
@@ -233,16 +234,16 @@
         <div class="p-2.5 md:p-5 grid grid-cols-3 gap-1.5 md:gap-4">
             <div class="app-stat min-w-0">
                 <span class="lbl">Total Revenue</span>
-                <span class="val !text-[15px] sm:!text-[1.35rem]">₹{{ trip.total_amount|floatformat:2 }}</span>
+                <span class="val !text-[15px] sm:!text-[1.35rem]">{% inr_icon %}{{ trip.total_amount|inr:2 }}</span>
             </div>
             {% if trip.transaction_type != 'INTERNAL_STOCK' %}
                 <div class="app-stat min-w-0">
                     <span class="lbl">Total Received</span>
-                    <span class="val !text-[15px] sm:!text-[1.35rem] !text-emerald-600">₹{{ trip.total_received|floatformat:2 }}</span>
+                    <span class="val !text-[15px] sm:!text-[1.35rem] !text-emerald-600">{% inr_icon %}{{ trip.total_received|inr:2 }}</span>
                 </div>
                 <div class="app-stat min-w-0">
                     <span class="lbl">Outstanding</span>
-                    <span class="val !text-[15px] sm:!text-[1.35rem] !text-brand-600">₹{{ trip.outstanding_amount|floatformat:2 }}</span>
+                    <span class="val !text-[15px] sm:!text-[1.35rem] !text-brand-600">{% inr_icon %}{{ trip.outstanding_amount|inr:2 }}</span>
                 </div>
             {% endif %}
         </div>
@@ -304,7 +305,7 @@
                         {% for payment in payments %}
                             <tr class="hover:bg-slate-50 transition">
                                 <td class="px-4 py-3 whitespace-nowrap">{{ payment.payment_date|date:"d-M-Y" }}</td>
-                                <td class="px-4 py-3 font-semibold whitespace-nowrap">₹{{ payment.amount|floatformat:2 }}</td>
+                                <td class="px-4 py-3 font-semibold whitespace-nowrap">{% inr_icon %}{{ payment.amount|inr:2 }}</td>
                                 <td class="px-4 py-3">{{ payment.payment_method.name }}</td>
                                 <td class="px-4 py-3">{{ payment.reference_number|default:"—" }}</td>
                                 <td class="px-4 py-3 whitespace-nowrap">
@@ -337,7 +338,7 @@
                             </div>
                         </div>
                         <div class="text-right flex-shrink-0">
-                            <div class="font-bold text-brand-600 text-[15px]">₹{{ payment.amount|floatformat:2 }}</div>
+                            <div class="font-bold text-brand-600 text-[15px]">{% inr_icon %}{{ payment.amount|inr:2 }}</div>
                             <div class="flex gap-1.5 mt-1.5 justify-end">
                                 {% if not request.is_viewer %}
                                 <a href="{% url 'trips:payment_edit' payment.id %}"

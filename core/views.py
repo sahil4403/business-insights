@@ -1,6 +1,7 @@
 import csv
 import os
 from decimal import Decimal
+from core.money import format_inr, EXCEL_INR_FORMAT_2, EXCEL_INR_FORMAT_0, EXCEL_NUMBER_FORMAT_2, EXCEL_NUMBER_FORMAT_0
 from django.conf import settings
 
 from openpyxl import Workbook
@@ -907,23 +908,23 @@ def customer_report(request):
 
             data.append([
                 customer_cell,
-                Paragraph(f'₹{opening_bal:,.2f}', right_body_style),
+                Paragraph(f'{format_inr(opening_bal, 2)}', right_body_style),
                 Paragraph(str(trips_cnt), center_body_style),
                 Paragraph(jcb_label, center_body_style),
-                Paragraph(f'₹{revenue:,.2f}', right_body_style),
-                Paragraph(f'₹{received:,.2f}', right_body_style),
-                Paragraph(f'₹{outstanding:,.2f}', right_body_style),
+                Paragraph(f'{format_inr(revenue, 2)}', right_body_style),
+                Paragraph(f'{format_inr(received, 2)}', right_body_style),
+                Paragraph(f'{format_inr(outstanding, 2)}', right_body_style),
             ])
 
         # Add Summary Row
         data.append([
             Paragraph('<b>TOTAL</b>', body_style),
-            Paragraph(f'<b>₹{total_open:,.2f}</b>', right_body_style),
+            Paragraph(f'<b>{format_inr(total_open, 2)}</b>', right_body_style),
             Paragraph(f'<b>{total_trips_count}</b>', center_body_style),
             Paragraph(f'<b>{total_jcb_trips_count}</b>', center_body_style),
-            Paragraph(f'<b>₹{total_rev:,.2f}</b>', right_body_style),
-            Paragraph(f'<b>₹{total_rec:,.2f}</b>', right_body_style),
-            Paragraph(f'<b>₹{total_out:,.2f}</b>', right_body_style),
+            Paragraph(f'<b>{format_inr(total_rev, 2)}</b>', right_body_style),
+            Paragraph(f'<b>{format_inr(total_rec, 2)}</b>', right_body_style),
+            Paragraph(f'<b>{format_inr(total_out, 2)}</b>', right_body_style),
         ])
 
         table = Table(
@@ -1030,7 +1031,7 @@ def customer_report(request):
 
                 if cell.column in money_columns:
                     cell.number_format = (
-                        '₹#,##0.00'
+                        EXCEL_INR_FORMAT_2
                     )
 
 
@@ -1494,18 +1495,18 @@ def vehicle_report(request):
             data.append([
                 Paragraph(str(vehicle['vehicle__registration_number'] or '—'), body_style),
                 Paragraph(str(trips_count), center_body_style),
-                Paragraph(f'₹{revenue:,.2f}', right_body_style),
-                Paragraph(f'₹{received:,.2f}', right_body_style),
-                Paragraph(f'₹{outstanding:,.2f}', right_body_style),
+                Paragraph(f'{format_inr(revenue, 2)}', right_body_style),
+                Paragraph(f'{format_inr(received, 2)}', right_body_style),
+                Paragraph(f'{format_inr(outstanding, 2)}', right_body_style),
             ])
 
         # Summary row
         data.append([
             Paragraph('<b>TOTAL</b>', body_style),
             Paragraph(f'<b>{tot_trips}</b>', center_body_style),
-            Paragraph(f'<b>₹{tot_rev:,.2f}</b>', right_body_style),
-            Paragraph(f'<b>₹{tot_rec:,.2f}</b>', right_body_style),
-            Paragraph(f'<b>₹{tot_out:,.2f}</b>', right_body_style),
+            Paragraph(f'<b>{format_inr(tot_rev, 2)}</b>', right_body_style),
+            Paragraph(f'<b>{format_inr(tot_rec, 2)}</b>', right_body_style),
+            Paragraph(f'<b>{format_inr(tot_out, 2)}</b>', right_body_style),
         ])
 
         table = Table(
@@ -1593,7 +1594,7 @@ def vehicle_report(request):
             for cell in row:
 
                 cell.number_format = (
-                    '₹#,##0.00'
+                    EXCEL_INR_FORMAT_2
                 )
 
 
@@ -2172,7 +2173,7 @@ def payment_report(request):
                 Paragraph(p_date.strftime('%d-%b-%Y') if p_date else '—', body_style),
                 Paragraph(str(cust_name), body_style),
                 Paragraph(str(trip_code), body_style),
-                Paragraph(f'₹{amt:,.2f}', right_body_style),
+                Paragraph(f'{format_inr(amt, 2)}', right_body_style),
                 Paragraph(str(payment.payment_method.name if payment.payment_method else '—'), body_style),
                 Paragraph(str(payment.reference_number or '—'), body_style),
                 Paragraph(str(payment.notes or '—'), body_style),
@@ -2183,7 +2184,7 @@ def payment_report(request):
             Paragraph('<b>TOTAL</b>', body_style),
             Paragraph('', body_style),
             Paragraph('', body_style),
-            Paragraph(f'<b>₹{total_amount:,.2f}</b>', right_body_style),
+            Paragraph(f'<b>{format_inr(total_amount, 2)}</b>', right_body_style),
             Paragraph('', body_style),
             Paragraph('', body_style),
             Paragraph('', body_style),
@@ -2257,7 +2258,7 @@ def payment_report(request):
         for cell in worksheet['D'][1:]:
 
             cell.number_format = (
-                '₹#,##0.00'
+                EXCEL_INR_FORMAT_2
             )
 
 
@@ -2542,7 +2543,7 @@ def payment_report_add(request):
 
             messages.success(
                 request,
-                f'✅ ₹{payment.amount} payment added for {customer.name}!'
+                f'✅ {format_inr(payment.amount)} payment added for {customer.name}!'
             )
 
             return redirect(next_url)
@@ -2644,7 +2645,7 @@ def overdue_reminders(request):
 
         reminder_text = (
             f"Namaste {customer.name} ji 🙏\n"
-            f"{today.strftime('%d %b %Y')} tak aapka pending: *₹{outstanding:,.0f}*\n"
+            f"{today.strftime('%d %b %Y')} tak aapka pending: *{format_inr(outstanding, 0)}*\n"
             f"Kripya jald payment kar dijiye.\n"
             f"Dhanyavaad! 🙏"
         )

@@ -9,6 +9,7 @@ All views require login. Mobile-first styling. Date filters use the same
 from collections import Counter, defaultdict
 from datetime import date
 from decimal import Decimal, InvalidOperation
+from core.money import format_inr, EXCEL_INR_FORMAT_2, EXCEL_INR_FORMAT_0, EXCEL_NUMBER_FORMAT_2, EXCEL_NUMBER_FORMAT_0
 import re
 
 from django.contrib import messages
@@ -368,7 +369,7 @@ def labour_list(request):
                 Paragraph('<b>Driver</b>', header_center),
                 Paragraph('<b>Mobile</b>', header_center),
                 Paragraph('<b>Trip Entries (Month)</b>', header_center),
-                Paragraph('<b>Outstanding (₹)</b>', header_right),
+                Paragraph('<b>Outstanding (Rs.)</b>', header_right),
             ]
         ]
 
@@ -380,7 +381,7 @@ def labour_list(request):
                 Paragraph('Yes' if l.is_driver else 'No', center_body),
                 Paragraph(str(l.mobile or '—'), center_body),
                 Paragraph(str(c.get('month_trip_groups', 0)), center_body),
-                Paragraph(f"₹{c['old_balance']:,.2f}", right_body),
+                Paragraph(f"{format_inr(c['old_balance'], 2)}", right_body),
             ])
             total_trips += c.get('month_trip_groups', 0)
 
@@ -389,7 +390,7 @@ def labour_list(request):
             Paragraph('', center_body),
             Paragraph('', center_body),
             Paragraph(f'<b>{total_trips}</b>', center_body),
-            Paragraph(f'<b>₹{total_outstanding:,.2f}</b>', right_body),
+            Paragraph(f'<b>{format_inr(total_outstanding, 2)}</b>', right_body),
         ])
 
         table = Table(data, repeatRows=1, colWidths=[180, 70, 130, 150, 150])
@@ -408,7 +409,7 @@ def labour_list(request):
         workbook = Workbook()
         worksheet = workbook.active
         worksheet.title = 'Labour Report'
-        worksheet.append(['Labour', 'Driver', 'Mobile', 'Trip Entries (Month)', 'Outstanding (₹)'])
+        worksheet.append(['Labour', 'Driver', 'Mobile', 'Trip Entries (Month)', 'Outstanding (Rs.)'])
         for cell in worksheet[1]:
             cell.font = Font(bold=True)
         for c in cards:
@@ -424,7 +425,7 @@ def labour_list(request):
         for row in worksheet.iter_rows(min_row=2, max_col=5):
             for cell in row:
                 if cell.column == 5:
-                    cell.number_format = '₹#,##0.00'
+                    cell.number_format = EXCEL_INR_FORMAT_2
         worksheet.column_dimensions['A'].width = 24
         worksheet.column_dimensions['C'].width = 16
         worksheet.column_dimensions['D'].width = 22
@@ -441,7 +442,7 @@ def labour_list(request):
         response = HttpResponse(content_type='text/csv')
         response['Content-Disposition'] = 'attachment; filename="labour_report.csv"'
         writer = _csv.writer(response)
-        writer.writerow(['Labour', 'Driver', 'Mobile', 'Trip Entries (Month)', 'Outstanding (₹)'])
+        writer.writerow(['Labour', 'Driver', 'Mobile', 'Trip Entries (Month)', 'Outstanding (Rs.)'])
         for c in cards:
             l = c['obj']
             writer.writerow([
@@ -910,7 +911,7 @@ def trip_group_create(request):
             obj.recalc_total()
             messages.success(
                 request,
-                f'Trip entry saved · {obj.trip_count} trips · ₹{obj.total_amount}.',
+                f'Trip entry saved · {obj.trip_count} trips · {format_inr(obj.total_amount)}.',
             )
             # Save & Add Another → same page, pre-filled with last date + category
             add_another = request.POST.get('add_another') == '1' or request.POST.get('add_another_flag') == '1'
@@ -937,7 +938,7 @@ def trip_group_create(request):
 
 # ----------------------------------------------------------------------------
 # Hyva Driver trip entry — load type auto-sets the per-trip rate, optional
-# daily bhatta (₹200) recorded per selected labourer as an extra payment.
+# daily bhatta (Rs.200) recorded per selected labourer as an extra payment.
 # ----------------------------------------------------------------------------
 
 @login_required(login_url='/login/')
@@ -946,7 +947,7 @@ def hyva_trip_create(request):
 
     The form lets the user add several rows; each row is a (load type, trip
     count) line. On save we create ONE LabourTripGroup per line (all sharing
-    the same date and workers). An optional bhatta (₹200/day) is recorded as
+    the same date and workers). An optional bhatta (Rs.200/day) is recorded as
     a single extra payment per selected labourer.
     """
     load_choices = [c for c, _ in LabourTripGroup.HYVA_LOAD_CHOICES if c]
@@ -1006,14 +1007,14 @@ def hyva_trip_create(request):
                 messages.success(
                     request,
                     f'Hyva trip saved · {len(groups)} load line(s) · '
-                    f'{total_trips} trips · ₹{total}'
-                    + (f' (+ bhatta ₹{LabourHyvaTripForm.BHATTA_AMOUNT}/labour)' if bhatta else '')
+                    f'{total_trips} trips · {format_inr(total)}'
+                    + (f' (+ bhatta {format_inr(LabourHyvaTripForm.BHATTA_AMOUNT)}/labour)' if bhatta else '')
                     + '.',
                 )
             else:
                 messages.success(
                     request,
-                    f'Bhatta saved · ₹{LabourHyvaTripForm.BHATTA_AMOUNT}/labour.',
+                    f'Bhatta saved · {format_inr(LabourHyvaTripForm.BHATTA_AMOUNT)}/labour.',
                 )
             redirect_labour = None
             pre_lab_id = request.GET.get('labour_id')
@@ -1071,7 +1072,7 @@ def hyva_trip_edit(request, group_id):
 
     Clicking "Edit" on one trip group opens this page which shows all the
     load lines saved for that day (same workers + date), lets the user fix
-    trips / load types / labourers, and toggle the daily bhatta (₹200/worker).
+    trips / load types / labourers, and toggle the daily bhatta (Rs.200/worker).
     Saves by updating/creating/deleting the day's LabourTripGroup rows and
     creating/removing the matching bhatta LabourExtraPayment(s).
     """
@@ -1191,14 +1192,14 @@ def hyva_trip_edit(request, group_id):
                 messages.success(
                     request,
                     f'Hyva entry updated · {len(rows)} load line(s) · '
-                    f'{total_trips} trips · ₹{total}'
-                    + (f' (+ bhatta ₹{LabourHyvaTripForm.BHATTA_AMOUNT}/labour)' if bhatta else '')
+                    f'{total_trips} trips · {format_inr(total)}'
+                    + (f' (+ bhatta {format_inr(LabourHyvaTripForm.BHATTA_AMOUNT)}/labour)' if bhatta else '')
                     + '.',
                 )
             else:
                 messages.success(
                     request,
-                    f'Bhatta updated · ₹{LabourHyvaTripForm.BHATTA_AMOUNT}/labour.',
+                    f'Bhatta updated · {format_inr(LabourHyvaTripForm.BHATTA_AMOUNT)}/labour.',
                 )
             target_labour = group.labourers.first() or (labourers[0] if labourers else None)
             qs = '?saved=1'
@@ -1256,7 +1257,7 @@ def hyva_trip_edit(request, group_id):
 # ----------------------------------------------------------------------------
 # JCB Operator loading entry — same multi-load-line flow as Hyva, but with
 # JCB loading rates (White Sand 200, Fly Ash 50, Bharran Hyva 50, Halfton 0)
-# plus optional daily bhatta (₹200) per selected operator.
+# plus optional daily bhatta (Rs.200) per selected operator.
 # ----------------------------------------------------------------------------
 
 JCB_DISCOUNT_NAME_KEYWORDS = ('guddu', 'anshu')
@@ -1264,7 +1265,7 @@ JCB_MAX_RATE = Decimal('99999999.99')
 
 
 def _has_jcb_white_hyva_discount(labourers):
-    """Guddu Bhaiya / Anshu Mishra jaise operators ko White Hyva ₹100."""
+    """Guddu Bhaiya / Anshu Mishra jaise operators ko White Hyva Rs.100."""
     return any(
         any(k in (l.name or '').lower() for k in JCB_DISCOUNT_NAME_KEYWORDS)
         for l in labourers
@@ -1341,7 +1342,7 @@ def jcb_trip_create(request):
     """JCB Operator loading entry — multiple load lines on one day.
 
     Each (load type, trip count) row becomes ONE LabourTripGroup (all sharing
-    the same date and operators). An optional bhatta (₹200/day) is recorded as
+    the same date and operators). An optional bhatta (Rs.200/day) is recorded as
     a single extra payment per selected operator.
     """
     load_choices = [c for c, _ in LabourTripGroup.HYVA_LOAD_CHOICES if c]
@@ -1407,18 +1408,18 @@ def jcb_trip_create(request):
                 messages.success(
                     request,
                     f'JCB loading saved · {len(groups)} load line(s) · '
-                    f'{total_trips} trips · ₹{total}'
-                    + (f' (+ bhatta ₹{LabourJcbTripForm.BHATTA_AMOUNT}/operator)' if bhatta else '')
-                    + (f' (+ advance ₹{advance_amount}/operator)' if adv_saved else '')
+                    f'{total_trips} trips · {format_inr(total)}'
+                    + (f' (+ bhatta {format_inr(LabourJcbTripForm.BHATTA_AMOUNT)}/operator)' if bhatta else '')
+                    + (f' (+ advance {format_inr(advance_amount)}/operator)' if adv_saved else '')
                     + adv_skip_msg
                     + '.',
                 )
             else:
                 bits = []
                 if bhatta:
-                    bits.append(f'Bhatta ₹{LabourJcbTripForm.BHATTA_AMOUNT}/operator')
+                    bits.append(f'Bhatta {format_inr(LabourJcbTripForm.BHATTA_AMOUNT)}/operator')
                 if adv_saved:
-                    bits.append(f'Advance ₹{advance_amount}/operator')
+                    bits.append(f'Advance {format_inr(advance_amount)}/operator')
                 messages.success(
                     request,
                     ' + '.join(bits) + ' saved.' + adv_skip_msg,
@@ -1635,17 +1636,17 @@ def jcb_trip_edit(request, group_id):
                 messages.success(
                     request,
                     f'JCB entry updated · {len(rows)} load line(s) · '
-                    f'{total_trips} trips · ₹{total}'
-                    + (f' (+ bhatta ₹{LabourJcbTripForm.BHATTA_AMOUNT}/operator)' if bhatta else '')
-                    + (f' (+ advance ₹{advance_amount}/operator)' if adv_set else '')
+                    f'{total_trips} trips · {format_inr(total)}'
+                    + (f' (+ bhatta {format_inr(LabourJcbTripForm.BHATTA_AMOUNT)}/operator)' if bhatta else '')
+                    + (f' (+ advance {format_inr(advance_amount)}/operator)' if adv_set else '')
                     + '.',
                 )
             else:
                 bits = []
                 if bhatta:
-                    bits.append(f'Bhatta ₹{LabourJcbTripForm.BHATTA_AMOUNT}/operator')
+                    bits.append(f'Bhatta {format_inr(LabourJcbTripForm.BHATTA_AMOUNT)}/operator')
                 if adv_set:
-                    bits.append(f'Advance ₹{advance_amount}/operator')
+                    bits.append(f'Advance {format_inr(advance_amount)}/operator')
                 messages.success(
                     request,
                     ' + '.join(bits) + ' updated.',
@@ -1745,7 +1746,7 @@ def trip_group_edit(request, group_id):
             obj.recalc_total()
             messages.success(
                 request,
-                f'Trip entry updated · {obj.trip_count} trips · ₹{obj.total_amount}.',
+                f'Trip entry updated · {obj.trip_count} trips · {format_inr(obj.total_amount)}.',
             )
             first_labour = obj.labourers.order_by('id').first()
             qs = (f'?saved=1&lines=1&trips={obj.trip_count}'
@@ -1774,7 +1775,7 @@ def trip_group_delete(request, group_id):
         messages.info(request, 'Ye entry pehle se delete ho chuki hai.')
         return redirect('labour:list')
     first_labour = group.labourers.order_by('id').first()
-    messages.warning(request, f"Trip entry deleted · {group.date:%d-%b-%Y} · ₹{group.total_amount} (entry paise ab split nahi honge).")
+    messages.warning(request, f"Trip entry deleted · {group.date:%d-%b-%Y} · {format_inr(group.total_amount)} (entry paise ab split nahi honge).")
     group.delete()
     referer = request.META.get('HTTP_REFERER')
     if referer:
@@ -2258,7 +2259,7 @@ def extra_create(request, labour_id=None):
             if labour is not None:
                 obj.labour = labour
             obj.save()
-            messages.success(request, f'Extra payment of ₹{obj.amount} saved.')
+            messages.success(request, f'Extra payment of {format_inr(obj.amount)} saved.')
             if labour is not None:
                 return redirect('labour:detail', labour_id=labour.id)
             return redirect('labour:list')
@@ -2284,7 +2285,7 @@ def extra_delete(request, extra_id):
     labour_id = extra.labour.id
     amt = extra.amount
     extra.delete()
-    messages.success(request, f'Extra payment of ₹{amt} deleted.')
+    messages.success(request, f'Extra payment of {format_inr(amt)} deleted.')
     return redirect('labour:detail', labour_id=labour_id)
 
 @login_required(login_url='/login/')
@@ -2298,7 +2299,7 @@ def extra_edit(request, extra_id):
         form = LabourExtraPaymentForm(request.POST, instance=extra, labour=extra.labour)
         if form.is_valid():
             form.save()
-            messages.success(request, f'Extra payment updated to ₹{extra.amount}.')
+            messages.success(request, f'Extra payment updated to {format_inr(extra.amount)}.')
             return redirect('labour:detail', labour_id=extra.labour.id)
     else:
         form = LabourExtraPaymentForm(instance=extra, labour=extra.labour)
@@ -2339,12 +2340,12 @@ def advance_create(request, labour_id=None):
                 obj.labour, obj.date, obj.amount, obj.note,
             )
             if created:
-                messages.success(request, f'Advance ₹{obj.amount} saved.')
+                messages.success(request, f'Advance {format_inr(obj.amount)} saved.')
             else:
                 messages.success(
                     request,
-                    f'Advance ₹{obj.amount} added — same date total ab ₹{row.amount} '
-                    f'(pehle ₹{previous}).',
+                    f'Advance {format_inr(obj.amount)} added — same date total ab {format_inr(row.amount)} '
+                    f'(pehle {format_inr(previous)}).',
                 )
             if labour is not None:
                 return redirect('labour:detail', labour_id=labour.id)
@@ -2377,7 +2378,7 @@ def advance_delete(request, advance_id):
     labour_id = advance.labour.id
     amt = advance.amount
     advance.delete()
-    messages.success(request, f'Advance of ₹{amt} deleted.')
+    messages.success(request, f'Advance of {format_inr(amt)} deleted.')
     return redirect('labour:detail', labour_id=labour_id)
 
 @login_required(login_url='/login/')
@@ -2391,7 +2392,7 @@ def advance_edit(request, advance_id):
         form = LabourAdvanceForm(request.POST, instance=adv, labour=adv.labour)
         if form.is_valid():
             form.save()
-            messages.success(request, f'Advance updated to ₹{adv.amount}.')
+            messages.success(request, f'Advance updated to {format_inr(adv.amount)}.')
             return redirect('labour:detail', labour_id=adv.labour.id)
     else:
         form = LabourAdvanceForm(instance=adv, labour=adv.labour)
@@ -2467,7 +2468,7 @@ def rozi_create(request, labour_id=None):
             obj.save()
             messages.success(
                 request,
-                f"Rozi ₹{obj.amount} saved for {obj.labour.name} "
+                f"Rozi {format_inr(obj.amount)} saved for {obj.labour.name} "
                 f"({obj.get_day_type_display()}).",
             )
             if labour is not None:
@@ -2489,7 +2490,7 @@ def rozi_delete(request, rozi_id):
     labour_id = rozi.labour.id
     amt = rozi.amount
     rozi.delete()
-    messages.success(request, f'Rozi entry of ₹{amt} deleted.')
+    messages.success(request, f'Rozi entry of {format_inr(amt)} deleted.')
     return redirect('labour:detail', labour_id=labour_id)
 
 @login_required(login_url='/login/')
@@ -2499,7 +2500,7 @@ def rozi_edit(request, rozi_id):
         form = LabourRoziForm(request.POST, instance=rozi, labour=rozi.labour)
         if form.is_valid():
             form.save()
-            messages.success(request, f'Rozi entry updated to ₹{rozi.amount}.')
+            messages.success(request, f'Rozi entry updated to {format_inr(rozi.amount)}.')
             return redirect('labour:detail', labour_id=rozi.labour.id)
     else:
         form = LabourRoziForm(instance=rozi, labour=rozi.labour)
@@ -2789,7 +2790,7 @@ def driver_payment_create(request, labour_id=None):
         form = LabourDriverPaymentForm(request.POST, labour=labour)
         if form.is_valid():
             obj = form.save()
-            messages.success(request, f'Driver payment ₹{obj.amount} saved for {obj.labour.name}.')
+            messages.success(request, f'Driver payment {format_inr(obj.amount)} saved for {obj.labour.name}.')
             if labour is not None:
                 return redirect('labour:detail', labour_id=labour.id)
             return redirect('labour:list')
@@ -2814,7 +2815,7 @@ def driver_payment_edit(request, payment_id):
         form = LabourDriverPaymentForm(request.POST, instance=pay, labour=pay.labour)
         if form.is_valid():
             form.save()
-            messages.success(request, f'Driver payment updated to ₹{pay.amount}.')
+            messages.success(request, f'Driver payment updated to {format_inr(pay.amount)}.')
             return redirect('labour:detail', labour_id=pay.labour.id)
     else:
         form = LabourDriverPaymentForm(instance=pay, labour=pay.labour)
@@ -2837,7 +2838,7 @@ def driver_payment_delete(request, payment_id):
     labour_id = pay.labour.id
     amt = pay.amount
     pay.delete()
-    messages.success(request, f'Driver payment of ₹{amt} deleted.')
+    messages.success(request, f'Driver payment of {format_inr(amt)} deleted.')
     return redirect('labour:detail', labour_id=labour_id)
 
 
@@ -2868,11 +2869,11 @@ def labour_set_outstanding(request, labour_id):
     if request.POST.get('mode') == 'add':
         ob.amount += new_amount
         ob.save()
-        messages.success(request, f'₹{new_amount:.2f} added. Outstanding for {labour.name} is now ₹{ob.amount:.2f}.')
+        messages.success(request, f'{format_inr(new_amount, 2)} added. Outstanding for {labour.name} is now {format_inr(ob.amount, 2)}.')
     else:
         ob.amount = new_amount
         ob.save()
-        messages.success(request, f'Outstanding for {labour.name} set to ₹{new_amount:.2f}.')
+        messages.success(request, f'Outstanding for {labour.name} set to {format_inr(new_amount, 2)}.')
     return redirect('labour:detail', labour_id=labour.id)
 
 
@@ -2912,7 +2913,7 @@ def person_unlink(request, labour_id):
             request,
             f'{labour.name} ({person_service.role_label(labour)}) alag ho gaya. '
             f'Shared outstanding baaki linked record ke paas rehta hai; '
-            f'is record ka outstanding ₹0 se shuru hoga.',
+            f'is record ka outstanding Rs.0 se shuru hoga.',
         )
     else:
         messages.info(request, 'Ye record kisi person se linked nahi hai.')
@@ -2969,7 +2970,7 @@ def settlement_create(request, labour_id):
                 ob.save()
                 messages.success(
                     request,
-                    f'Settlement saved for {labour.name}. New old balance: ₹{ob.amount}.',
+                    f'Settlement saved for {labour.name}. New old balance: {format_inr(ob.amount)}.',
                 )
                 return redirect('labour:detail', labour_id=labour.id)
     else:
@@ -3048,7 +3049,7 @@ def settlement_edit(request, settlement_id):
             ob.save()
             messages.success(
                 request,
-                f'Settlement updated for {settlement.labour.name}. New old balance: ₹{ob.amount}.',
+                f'Settlement updated for {settlement.labour.name}. New old balance: {format_inr(ob.amount)}.',
             )
             return redirect('labour:detail', labour_id=settlement.labour_id)
     else:
@@ -3082,7 +3083,7 @@ def settlement_revert(request, settlement_id):
     messages.warning(
         request,
         f'Settlement {settlement.settlement_date:%d-%b-%Y} revert kar diya. '
-        f'Old balance restore: ₹{ob.amount}.',
+        f'Old balance restore: {format_inr(ob.amount)}.',
     )
     settlement.delete()
     return redirect('labour:detail', labour_id=settlement.labour_id)
@@ -3356,7 +3357,7 @@ def _labour_summary_excel(data):
     ws.cell(row=3, column=1, value='Generated via Business Insights System').font = _F(size=9, color='94A3B8')
 
     # ---- Category summary table ----
-    headers = ['Category', 'Workers', 'Trip ₹', 'Not Counted ₹', 'Extra ₹', 'Driver ₹', 'Advance ₹', 'Payable ₹', 'Final ₹']
+    headers = ['Category', 'Workers', 'Trip Rs.', 'Not Counted Rs.', 'Extra Rs.', 'Driver Rs.', 'Advance Rs.', 'Payable Rs.', 'Final Rs.']
     hr = 5
     for col, h in enumerate(headers, start=1):
         cell = ws.cell(row=hr, column=col, value=h)
@@ -3396,7 +3397,7 @@ def _labour_summary_excel(data):
             continue
         ws.cell(row=r, column=1, value=f"{cat['label']} — Labour Detail").font = _F(bold=True, size=12)
         r += 1
-        for col, h in enumerate(['Labour', 'Trip ₹', 'Not Counted ₹', 'Extra ₹', 'Driver ₹', 'Advance ₹', 'Payable ₹', 'Final ₹'], start=1):
+        for col, h in enumerate(['Labour', 'Trip Rs.', 'Not Counted Rs.', 'Extra Rs.', 'Driver Rs.', 'Advance Rs.', 'Payable Rs.', 'Final Rs.'], start=1):
             cell = ws.cell(row=r, column=col, value=h)
             cell.fill = header_fill
             cell.font = header_font
@@ -3475,9 +3476,9 @@ def _labour_summary_pdf(data):
     # ---- KPI cards ----
     cards = [
         {'label': 'Workers', 'value': data['grand']['workers']},
-        {'label': 'Payable Amount', 'value': f"₹{data['grand']['total_salary']:,.0f}"},
-        {'label': 'Advance', 'value': f"₹{data['grand']['advance_total']:,.0f}"},
-        {'label': 'Final', 'value': f"₹{data['grand']['final_amount']:,.0f}"},
+        {'label': 'Payable Amount', 'value': f"{format_inr(data['grand']['total_salary'], 0)}"},
+        {'label': 'Advance', 'value': f"{format_inr(data['grand']['advance_total'], 0)}"},
+        {'label': 'Final', 'value': f"{format_inr(data['grand']['final_amount'], 0)}"},
     ]
     elements.append(build_summary_cards(cards, font_name=font_name))
     elements.append(Spacer(1, 6 * mm))
@@ -3487,7 +3488,7 @@ def _labour_summary_pdf(data):
     cell_r = _wrapped_style('CellR', fontSize=8, leading=10, textColor=colors.HexColor('#0f172a'), alignment=2)
     head_cell = _wrapped_style('HeadCell', fontSize=8, leading=10, textColor=colors.white)
 
-    cat_headers = ['Category', 'Workers', 'Trip ₹', 'Not Counted ₹', 'Extra ₹', 'Driver ₹', 'Advance ₹', 'Payable ₹', 'Final ₹']
+    cat_headers = ['Category', 'Workers', 'Trip Rs.', 'Not Counted Rs.', 'Extra Rs.', 'Driver Rs.', 'Advance Rs.', 'Payable Rs.', 'Final Rs.']
     tdata = [[Paragraph(h, head_cell) for h in cat_headers]]
     for cat in data['cat_rows']:
         tdata.append([
@@ -3526,7 +3527,7 @@ def _labour_summary_pdf(data):
         sec_title = _wrapped_style('SecTitle', fontSize=10.5, leading=14, textColor=BRAND_DARK)
         elements.append(Paragraph(f"{cat['label']} — Labour Detail", sec_title))
         elements.append(Spacer(1, 2 * mm))
-        p_headers = ['Labour', 'Trip ₹', 'Not Counted ₹', 'Extra ₹', 'Driver ₹', 'Advance ₹', 'Payable ₹', 'Final ₹']
+        p_headers = ['Labour', 'Trip Rs.', 'Not Counted Rs.', 'Extra Rs.', 'Driver Rs.', 'Advance Rs.', 'Payable Rs.', 'Final Rs.']
         pdata = [[Paragraph(h, head_cell) for h in p_headers]]
         for p in cat_people:
             pdata.append([
@@ -4425,7 +4426,7 @@ def _daily_activity_excel(data, filename='daily_activity.xlsx'):
     for i, (label, value) in enumerate(summary):
         r = 5 + i
         ws.cell(row=r, column=1, value=label).font = bold
-        val = value if isinstance(value, int) else f"₹{value:,.2f}"
+        val = value if isinstance(value, int) else f"{format_inr(value, 2)}"
         ws.cell(row=r, column=2, value=val)
 
     # --- Trips by load type ---
@@ -4819,8 +4820,8 @@ def _write_minimum_breakdown_excel(
     ws.cell(row=rr, column=1, value=title).font = font_cls(bold=True, size=11)
     rr += 1
     headers = [
-        'Date', 'Trip / Material', 'Trips', 'Amount ₹',
-        'Day Total ₹', 'Min ₹', 'Bhatta ₹', 'Not Counted ₹',
+        'Date', 'Trip / Material', 'Trips', 'Amount Rs.',
+        'Day Total Rs.', 'Min Rs.', 'Bhatta Rs.', 'Not Counted Rs.',
     ]
     for col, header in enumerate(headers, start=1):
         cell = ws.cell(row=rr, column=col, value=header)
@@ -4831,7 +4832,7 @@ def _write_minimum_breakdown_excel(
 
     for day in breakdown:
         thresholds = ' / '.join(
-            f"₹{amount:,.0f}" for amount in day['thresholds']
+            f"{format_inr(amount, 0)}" for amount in day['thresholds']
         ) or '—'
         for index, item in enumerate(day['items']):
             ws.cell(row=rr, column=1, value=day['date'].strftime('%d-%b-%Y'))
@@ -4979,10 +4980,10 @@ def _labour_book_excel(statements, period_start, period_end, filename='labour_bo
             rozi_by_date = st.get('rozi_by_date', {})
             if is_tractor_sheet:
                 ws.cell(row=head_row, column=1, value=_tractor_rate_info(st)).font = _F(bold=True)
-                headers = ['Date', 'Rozi ₹', 'Extra ₹', 'Advance ₹', 'Total ₹']
+                headers = ['Date', 'Rozi Rs.', 'Extra Rs.', 'Advance Rs.', 'Total Rs.']
             else:
                 ws.cell(row=head_row, column=1, value=_mistri_rate_info(labour)).font = _F(bold=True)
-                headers = ['Date', 'Day Type', 'Rozi ₹', 'Extra ₹', 'Advance ₹', 'Total ₹']
+                headers = ['Date', 'Day Type', 'Rozi Rs.', 'Extra Rs.', 'Advance Rs.', 'Total Rs.']
             for col, h in enumerate(headers, start=1):
                 cell = ws.cell(row=head_row + 1, column=col, value=h)
                 cell.fill = header_fill
@@ -5030,9 +5031,9 @@ def _labour_book_excel(statements, period_start, period_end, filename='labour_bo
                 if hyva_rates:
                     ws.cell(row=head_row, column=1, value=hyva_rates).font = _F(bold=True)
                     head_row += 1
-            headers = ['Date', 'Description', 'Trips', 'Rate', 'Trip ₹', 'Extra ₹', 'Advance ₹', 'Total ₹']
+            headers = ['Date', 'Description', 'Trips', 'Rate', 'Trip Rs.', 'Extra Rs.', 'Advance Rs.', 'Total Rs.']
             if labour.category in ('HYVA_DRIVER', 'JCB_OPERATOR'):
-                headers[5] = 'Bhatta ₹'
+                headers[5] = 'Bhatta Rs.'
             for col, h in enumerate(headers, start=1):
                 cell = ws.cell(row=head_row, column=col, value=h)
                 cell.fill = header_fill
@@ -5175,7 +5176,7 @@ def _labour_book_excel(statements, period_start, period_end, filename='labour_bo
 
 def _mistri_rate_info(labour):
     return 'Rate — ' + ' · '.join(
-        f"{label}: ₹{rate:,.0f}" for label, rate in _mistri_rate_pairs(labour)
+        f"{label}: {format_inr(rate, 0)}" for label, rate in _mistri_rate_pairs(labour)
     )
 
 
@@ -5205,7 +5206,7 @@ def _hyva_rate_pairs(st):
 
 
 def _hyva_rate_info(st):
-    parts = [f"{label}: ₹{rate:,.0f}" for label, rate in _hyva_rate_pairs(st)]
+    parts = [f"{label}: {format_inr(rate, 0)}" for label, rate in _hyva_rate_pairs(st)]
     return 'Rate — ' + ' · '.join(parts) if parts else ''
 
 
@@ -5222,7 +5223,7 @@ def _tractor_rate_info(st):
         and labour is not None
         and getattr(labour, 'trip_rate', None) is not None
     ):
-        parts.append(f"Trip Rate: ₹{labour.trip_rate:,.0f}")
+        parts.append(f"Trip Rate: {format_inr(labour.trip_rate, 0)}")
     fill_labels = {'HAND': 'Hand Trip', 'JCB': 'JCB Loading'}
     seen = []
     for g in groups:
@@ -5234,7 +5235,7 @@ def _tractor_rate_info(st):
         )
         if key not in seen:
             seen.append(key)
-    parts.extend(f"{label}: ₹{rate:,.0f}" for label, rate in seen)
+    parts.extend(f"{label}: {format_inr(rate, 0)}" for label, rate in seen)
     if not parts:
         return ''
     return 'Rate — ' + ' · '.join(parts)
@@ -5268,7 +5269,7 @@ def _rate_info_box(pairs, font_name):
             row.append([
                 Paragraph(label.upper(), lbl),
                 Spacer(1, 1),
-                Paragraph(f"<b>₹{rate:,.0f}</b>", val),
+                Paragraph(f"<b>{format_inr(rate, 0)}</b>", val),
             ])
         while len(row) < 2:
             row.append('')
@@ -5389,26 +5390,26 @@ def _minimum_breakdown_pdf_table(breakdown, styles, font_name):
     data = [[
         Paragraph('<b>Date</b>', styles['header']),
         Paragraph('<b>Trip / Material</b>', styles['header']),
-        Paragraph('<b>Day Total ₹</b>', styles['header_r']),
-        Paragraph('<b>Min ₹</b>', styles['header_r']),
-        Paragraph('<b>Bhatta ₹</b>', styles['header_r']),
-        Paragraph('<b>Not Counted ₹</b>', styles['header_r']),
+        Paragraph('<b>Day Total Rs.</b>', styles['header_r']),
+        Paragraph('<b>Min Rs.</b>', styles['header_r']),
+        Paragraph('<b>Bhatta Rs.</b>', styles['header_r']),
+        Paragraph('<b>Not Counted Rs.</b>', styles['header_r']),
     ]]
     for day in breakdown:
         thresholds = ' / '.join(
-            f"₹{amount:,.0f}" for amount in day['thresholds']
+            f"{format_inr(amount, 0)}" for amount in day['thresholds']
         ) or '—'
         for index, item in enumerate(day['items']):
             label = (
                 f"{item['label']} x{item['trip_count']} = "
-                f"₹{item['amount']:,.2f}"
+                f"{format_inr(item['amount'], 2)}"
             )
             if item['below_minimum']:
                 label += ' (not counted)'
             if index == 0:
-                day_total = f"₹{day['trip_total']:,.2f}"
-                bhatta = f"₹{day['bhatta_total']:,.2f}"
-                not_counted = f"₹{day['not_counted']:,.2f}"
+                day_total = f"{format_inr(day['trip_total'], 2)}"
+                bhatta = f"{format_inr(day['bhatta_total'], 2)}"
+                not_counted = f"{format_inr(day['not_counted'], 2)}"
             else:
                 day_total = bhatta = not_counted = ''
             data.append([
@@ -5426,7 +5427,7 @@ def _minimum_breakdown_pdf_table(breakdown, styles, font_name):
         Paragraph('', styles['body_r']),
         Paragraph('', styles['body_r']),
         Paragraph('', styles['body_r']),
-        Paragraph(f"<b>₹{total:,.2f}</b>", styles['body_r']),
+        Paragraph(f"<b>{format_inr(total, 2)}</b>", styles['body_r']),
     ])
     table = Table(data, repeatRows=1, colWidths=widths)
     apply_data_table_style(table, total_row=True)
@@ -5499,11 +5500,11 @@ def _summary_flowables(st, labour, styles, font_name):
         for label, trips, amount in cat_rows:
             w_data.append([
                 Paragraph(f"{label} · {trips} trips", styles['body']),
-                Paragraph(f"₹{amount:,.2f}", styles['body_r']),
+                Paragraph(f"{format_inr(amount, 2)}", styles['body_r']),
             ])
         w_data.append([
             Paragraph(f"<b>Grand Total · {grand_trips} trips</b>", styles['body']),
-            Paragraph(f"<b>₹{grand_amount:,.2f}</b>", styles['body_r']),
+            Paragraph(f"<b>{format_inr(grand_amount, 2)}</b>", styles['body_r']),
         ])
         w_table = Table(w_data, repeatRows=1, colWidths=[80 * mm, 50 * mm], hAlign='CENTER')
         apply_data_table_style(w_table, total_row=True)
@@ -5530,27 +5531,27 @@ def _summary_flowables(st, labour, styles, font_name):
         elif label == 'Final Payment':
             p_data.append([
                 Paragraph(f"<b>{label}</b>", styles['body']),
-                Paragraph(f"<b>₹{value:,.2f}</b>", styles['body_r']),
+                Paragraph(f"<b>{format_inr(value, 2)}</b>", styles['body_r']),
             ])
         elif label == 'Total Advanced':
             p_data.append([
                 Paragraph(label, styles['body']),
-                Paragraph(f'<font color="#dc2626">₹{value:,.2f}</font>', styles['body_r']),
+                Paragraph(f'<font color="#dc2626">{format_inr(value, 2)}</font>', styles['body_r']),
             ])
         elif label == 'Less: Not Counted (below minimum)':
             p_data.append([
                 Paragraph(label, styles['body']),
-                Paragraph(f'<font color="#b45309">₹{value:,.2f}</font>', styles['body_r']),
+                Paragraph(f'<font color="#b45309">{format_inr(value, 2)}</font>', styles['body_r']),
             ])
         elif label == 'Payable Amount':
             p_data.append([
                 Paragraph(f"<b>{label}</b>", styles['body']),
-                Paragraph(f"<b>₹{value:,.2f}</b>", styles['body_r']),
+                Paragraph(f"<b>{format_inr(value, 2)}</b>", styles['body_r']),
             ])
         else:
             p_data.append([
                 Paragraph(label, styles['body']),
-                Paragraph(f"₹{value:,.2f}", styles['body_r']),
+                Paragraph(f"{format_inr(value, 2)}", styles['body_r']),
             ])
     p_table = Table(p_data, repeatRows=1, colWidths=[80 * mm, 50 * mm], hAlign='CENTER')
     apply_data_table_style(p_table, total_row=False)
@@ -5591,20 +5592,20 @@ def _rozi_entries_data(st, styles, show_day_type=True):
             [
                 Paragraph('<b>Date</b>', styles['header']),
                 Paragraph('<b>Day Type</b>', styles['header']),
-                Paragraph('<b>Rozi (₹)</b>', styles['header_r']),
-                Paragraph('<b>Extra (₹)</b>', styles['header_r']),
-                Paragraph('<b>Advance ₹</b>', styles['header_r']),
-                Paragraph('<b>Total ₹</b>', styles['header_r']),
+                Paragraph('<b>Rozi (Rs.)</b>', styles['header_r']),
+                Paragraph('<b>Extra (Rs.)</b>', styles['header_r']),
+                Paragraph('<b>Advance Rs.</b>', styles['header_r']),
+                Paragraph('<b>Total Rs.</b>', styles['header_r']),
             ]
         ]
     else:
         data = [
             [
                 Paragraph('<b>Date</b>', styles['header']),
-                Paragraph('<b>Rozi (₹)</b>', styles['header_r']),
-                Paragraph('<b>Extra (₹)</b>', styles['header_r']),
-                Paragraph('<b>Advance ₹</b>', styles['header_r']),
-                Paragraph('<b>Total ₹</b>', styles['header_r']),
+                Paragraph('<b>Rozi (Rs.)</b>', styles['header_r']),
+                Paragraph('<b>Extra (Rs.)</b>', styles['header_r']),
+                Paragraph('<b>Advance Rs.</b>', styles['header_r']),
+                Paragraph('<b>Total Rs.</b>', styles['header_r']),
             ]
         ]
 
@@ -5627,10 +5628,10 @@ def _rozi_entries_data(st, styles, show_day_type=True):
                 data.append([
                     Paragraph(d.strftime('%d-%b-%Y'), styles['body']),
                     Paragraph(g.load_label or 'Tractor Trip', styles['body']),
-                    Paragraph(f"₹{rozi_amt:,.2f}", styles['body_r']),
-                    Paragraph(f"₹{genuine_extra:,.2f}", styles['body_r']),
-                    Paragraph(f"₹{advance:,.2f}", styles['body_r']),
-                    Paragraph(f"<b>₹{share + rozi_amt + genuine_extra - advance:,.2f}</b>", styles['body_r']),
+                    Paragraph(f"{format_inr(rozi_amt, 2)}", styles['body_r']),
+                    Paragraph(f"{format_inr(genuine_extra, 2)}", styles['body_r']),
+                    Paragraph(f"{format_inr(advance, 2)}", styles['body_r']),
+                    Paragraph(f"<b>{format_inr(share + rozi_amt + genuine_extra - advance, 2)}</b>", styles['body_r']),
                 ])
 
     # Rozi / extra / advance days — date-ascending (purani date pehle).
@@ -5652,10 +5653,10 @@ def _rozi_entries_data(st, styles, show_day_type=True):
         if show_day_type:
             cells.append(day_cell)
         cells.extend([
-            Paragraph(f"₹{earning:,.2f}", styles['body_r']),
-            Paragraph(f"₹{genuine_extra:,.2f}", styles['body_r']),
-            Paragraph(f"₹{advance:,.2f}", styles['body_r']),
-            Paragraph(f"<b>₹{earning + genuine_extra - advance:,.2f}</b>", styles['body_r']),
+            Paragraph(f"{format_inr(earning, 2)}", styles['body_r']),
+            Paragraph(f"{format_inr(genuine_extra, 2)}", styles['body_r']),
+            Paragraph(f"{format_inr(advance, 2)}", styles['body_r']),
+            Paragraph(f"<b>{format_inr(earning + genuine_extra - advance, 2)}</b>", styles['body_r']),
         ])
         data.append(cells)
 
@@ -5668,10 +5669,10 @@ def _rozi_entries_data(st, styles, show_day_type=True):
     if show_day_type:
         total_row.append(Paragraph('', styles['body']))
     total_row.extend([
-        Paragraph(f"<b>₹{earning_total:,.2f}</b>", styles['body_r']),
-        Paragraph(f"<b>₹{genuine_extra_total:,.2f}</b>", styles['body_r']),
-        Paragraph(f"<b>₹{st['advance_total']:,.2f}</b>", styles['body_r']),
-        Paragraph(f"<b>₹{net_total:,.2f}</b>", styles['body_r']),
+        Paragraph(f"<b>{format_inr(earning_total, 2)}</b>", styles['body_r']),
+        Paragraph(f"<b>{format_inr(genuine_extra_total, 2)}</b>", styles['body_r']),
+        Paragraph(f"<b>{format_inr(st['advance_total'], 2)}</b>", styles['body_r']),
+        Paragraph(f"<b>{format_inr(net_total, 2)}</b>", styles['body_r']),
     ])
     data.append(total_row)
     return data
@@ -5814,7 +5815,7 @@ def _labour_book_pdf(statements, period_start, period_end, filename='labour_book
         else:
             # Single table: trips + extra/bhatta + advance — date-ascending,
             # trip aur extra rows apni date-position par (interleaved).
-            extra_col_label = 'Bhatta (₹)' if labour.category in ('HYVA_DRIVER', 'JCB_OPERATOR') else 'Extra (₹)'
+            extra_col_label = 'Bhatta (Rs.)' if labour.category in ('HYVA_DRIVER', 'JCB_OPERATOR') else 'Extra (Rs.)'
             extra_by_date = {row['date']: row['extra_amount'] for row in st['rows']}
             advance_by_date = {row['date']: row['advance_amount'] for row in st['rows']}
 
@@ -5823,11 +5824,11 @@ def _labour_book_pdf(statements, period_start, period_end, filename='labour_book
                     Paragraph('<b>Date</b>', styles['header']),
                     Paragraph('<b>Work Done</b>', styles['header']),
                     Paragraph('<b>Trips</b>', styles['header_r']),
-                    Paragraph('<b>Rate (₹)</b>', styles['header_r']),
-                    Paragraph('<b>Trip ₹</b>', styles['header_r']),
+                    Paragraph('<b>Rate (Rs.)</b>', styles['header_r']),
+                    Paragraph('<b>Trip Rs.</b>', styles['header_r']),
                     Paragraph(f'<b>{extra_col_label}</b>', styles['header_r']),
-                    Paragraph('<b>Advance ₹</b>', styles['header_r']),
-                    Paragraph('<b>Total ₹</b>', styles['header_r']),
+                    Paragraph('<b>Advance Rs.</b>', styles['header_r']),
+                    Paragraph('<b>Total Rs.</b>', styles['header_r']),
                 ]
             ]
 
@@ -5851,11 +5852,11 @@ def _labour_book_pdf(statements, period_start, period_end, filename='labour_book
                         Paragraph(d.strftime('%d-%b-%Y'), styles['body']),
                         Paragraph(desc, styles['body']),
                         Paragraph(str(g.trip_count), styles['body_r']),
-                        Paragraph(f"₹{rate_shown:,.2f}", styles['body_r']),
-                        Paragraph(f"₹{share:,.2f}", styles['body_r']),
-                        Paragraph(f"₹{extra:,.2f}", styles['body_r']),
-                        Paragraph(f"₹{advance:,.2f}", styles['body_r']),
-                        Paragraph(f"<b>₹{grand:,.2f}</b>", styles['body_r']),
+                        Paragraph(f"{format_inr(rate_shown, 2)}", styles['body_r']),
+                        Paragraph(f"{format_inr(share, 2)}", styles['body_r']),
+                        Paragraph(f"{format_inr(extra, 2)}", styles['body_r']),
+                        Paragraph(f"{format_inr(advance, 2)}", styles['body_r']),
+                        Paragraph(f"<b>{format_inr(grand, 2)}</b>", styles['body_r']),
                     ])
                 elif kind == 'extra':
                     row = item
@@ -5868,9 +5869,9 @@ def _labour_book_pdf(statements, period_start, period_end, filename='labour_book
                         Paragraph('', styles['body_r']),
                         Paragraph('', styles['body_r']),
                         Paragraph('', styles['body_r']),
-                        Paragraph(f"₹{row['extra_amount']:,.2f}", styles['body_r']),
-                        Paragraph(f"₹{row['advance_amount']:,.2f}", styles['body_r']),
-                        Paragraph(f"<b>₹{grand:,.2f}</b>", styles['body_r']),
+                        Paragraph(f"{format_inr(row['extra_amount'], 2)}", styles['body_r']),
+                        Paragraph(f"{format_inr(row['advance_amount'], 2)}", styles['body_r']),
+                        Paragraph(f"<b>{format_inr(grand, 2)}</b>", styles['body_r']),
                     ])
                 elif kind == 'holiday':
                     hd = item
@@ -5883,7 +5884,7 @@ def _labour_book_pdf(statements, period_start, period_end, filename='labour_book
                         Paragraph('', styles['body_r']),
                         Paragraph('', styles['body_r']),
                         Paragraph('', styles['body_r']),
-                        Paragraph('<b>₹0.00</b>', styles['body_r']),
+                        Paragraph('<b>Rs.0.00</b>', styles['body_r']),
                     ])
             entries_widths = [24 * mm, 28 * mm, 12 * mm, 22 * mm, 24 * mm, 24 * mm, 24 * mm, 24 * mm]
 
@@ -5945,16 +5946,16 @@ def _labour_book_pdf(statements, period_start, period_end, filename='labour_book
                 [
                     Paragraph('<b>Date</b>', styles['header']),
                     Paragraph('<b>Period</b>', styles['header']),
-                    Paragraph('<b>Cash Paid (₹)</b>', styles['header_r']),
-                    Paragraph('<b>New Old Balance (₹)</b>', styles['header_r']),
+                    Paragraph('<b>Cash Paid (Rs.)</b>', styles['header_r']),
+                    Paragraph('<b>New Old Balance (Rs.)</b>', styles['header_r']),
                 ]
             ]
             for s in st['settlements']:
                 s_data.append([
                     Paragraph(s.settlement_date.strftime('%d-%b-%Y'), styles['body']),
                     Paragraph(f"{s.period_start:%d-%b} to {s.period_end:%d-%b}", styles['body']),
-                    Paragraph(f"₹{s.cash_paid:,.2f}", styles['body_r']),
-                    Paragraph(f"₹{s.final_old_balance:,.2f}", styles['body_r']),
+                    Paragraph(f"{format_inr(s.cash_paid, 2)}", styles['body_r']),
+                    Paragraph(f"{format_inr(s.final_old_balance, 2)}", styles['body_r']),
                 ])
             s_table = Table(s_data, repeatRows=1, colWidths=[34 * mm, 44 * mm, 56 * mm, 58 * mm])
             apply_data_table_style(s_table, total_row=False)
@@ -5972,14 +5973,14 @@ def _labour_book_pdf(statements, period_start, period_end, filename='labour_book
     if include_grand_summary:
         grand_cards = build_summary_cards(
             [
-                {'label': 'Total Salary', 'value': f"₹{total_salary:,.2f}", 'color': '#0f766e'},
-                {'label': 'Total Advance', 'value': f"₹{total_advance:,.2f}", 'color': '#dc2626'},
-                {'label': 'Total Old Balance', 'value': f"₹{total_opening:,.2f}", 'color': '#b45309'},
+                {'label': 'Total Salary', 'value': f"{format_inr(total_salary, 2)}", 'color': '#0f766e'},
+                {'label': 'Total Advance', 'value': f"{format_inr(total_advance, 2)}", 'color': '#dc2626'},
+                {'label': 'Total Old Balance', 'value': f"{format_inr(total_opening, 2)}", 'color': '#b45309'},
                 {
                     'label': 'Total Final Amount',
                     'value': (
-                        f"₹{total_final:,.2f}"
-                        if total_final >= 0 else f"Outstanding ₹{abs(total_final):,.2f}"
+                        f"{format_inr(total_final, 2)}"
+                        if total_final >= 0 else f"Outstanding {format_inr(abs(total_final), 2)}"
                     ),
                     'color': '#dc2626' if total_final < 0 else '#059669',
                 },

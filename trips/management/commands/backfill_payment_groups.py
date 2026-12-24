@@ -36,6 +36,7 @@ Usage on PythonAnywhere (bash console, inside the project venv):
 """
 
 import uuid
+from core.money import format_inr, EXCEL_INR_FORMAT_2, EXCEL_INR_FORMAT_0, EXCEL_NUMBER_FORMAT_2, EXCEL_NUMBER_FORMAT_0
 from collections import defaultdict
 
 from django.core.management.base import BaseCommand
@@ -210,7 +211,7 @@ class Command(BaseCommand):
             self.stdout.write(
                 f"  • customer#{cid}  {pdate}  method#{method_id or '-'}  "
                 f"ref={reference or '(none)'}  note={note_label!r}  "
-                f"-> {len(rows)} rows  ₹{total}"
+                f"-> {len(rows)} rows  {format_inr(total)}"
             )
         self.stdout.write("")
 

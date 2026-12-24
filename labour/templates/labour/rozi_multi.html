@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 
+{% load money_tags %}
 {% block title %}{{ page_title }}{% endblock %}
 
 {% block head %}
@@ -34,7 +35,7 @@
 
     <div class="app-surface p-3 mb-4 text-xs text-slate-600 bg-amber-50 border border-amber-200 rounded-xl" data-animate>
         Full Day = 1 × rate · One &amp; Half = 1.5 × rate · Half Day = 0.5 × rate
-        {% if category_filter == 'MISTRI' %} &nbsp;·&nbsp; <span class="font-bold">Mistri = ₹800 fixed</span>{% endif %}
+        {% if category_filter == 'MISTRI' %} &nbsp;·&nbsp; <span class="font-bold">Mistri = {% inr_icon %}800 fixed</span>{% endif %}
     </div>
 
     <form method="post" class="app-surface p-4 md:p-5 space-y-4" data-animate>
@@ -63,8 +64,8 @@
                             {% endif %}
                         </div>
                         <span class="base-rate">
-                            {% if l.category == 'MISTRI' and l.sub_category == 'MISTRI' %}₹{{ MISTRI_RATES.FULL|floatformat:0 }}/d
-                            {% else %}₹{{ l.base_daily_rate|floatformat:0 }}/d{% endif %}
+                            {% if l.category == 'MISTRI' and l.sub_category == 'MISTRI' %}{% inr_icon %}{{ MISTRI_RATES.FULL|inr:0 }}/d
+                            {% else %}{% inr_icon %}{{ l.base_daily_rate|inr:0 }}/d{% endif %}
                         </span>
                         <select name="day_type_{{ l.id }}" class="input">
                             <option value="">—</option>

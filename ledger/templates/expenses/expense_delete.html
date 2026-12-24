@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 
+{% load money_tags %}
 {% block title %}Delete Expense{% endblock %}
 
 {% block content %}
@@ -41,7 +42,7 @@
             </div>
             <div class="app-row justify-between">
                 <span class="text-sm text-slate-500">Amount</span>
-                <span class="text-sm font-bold text-red-600 text-right">₹{{ expense.amount|floatformat:2 }}</span>
+                <span class="text-sm font-bold text-red-600 text-right">{% inr_icon %}{{ expense.amount|inr:2 }}</span>
             </div>
         </div>
 

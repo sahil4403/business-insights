@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 
+{% load money_tags %}
 {% block title %}Add Trip{% endblock %}
 
 {% block head %}
@@ -230,9 +231,9 @@
             </div>
 
             <div class="min-w-0">
-                <label class="label" for="{{ form.driver_bhatta.id_for_label }}" style="color: #9a3412;">Driver Bhatta (₹ Fixed)</label>
+                <label class="label" for="{{ form.driver_bhatta.id_for_label }}" style="color: #9a3412;">Driver Bhatta ({% inr_icon %} Fixed)</label>
                 {{ form.driver_bhatta }}
-                <div class="help-text">Fixed daily bhatta (Default ₹200.00)</div>
+                <div class="help-text">Fixed daily bhatta (Default {% inr_icon %}200.00)</div>
             </div>
 
         </div>
@@ -315,7 +316,7 @@
             <div class="min-w-0">
                 <label class="label" for="{{ form.rate.id_for_label }}">Rate</label>
                 {{ form.rate }}
-                <div class="help-text">Can be ₹0 if rate not known yet — add it later via Edit Trip.</div>
+                <div class="help-text">Can be {% inr_icon %}0 if rate not known yet — add it later via Edit Trip.</div>
                 {% for error in form.rate.errors %}
                     <div class="error">{{ error }}</div>
                 {% endfor %}

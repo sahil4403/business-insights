@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 
+{% load money_tags %}
 {% block title %}{{ page_title }}{% endblock %}
 
 {% block head %}
@@ -67,7 +68,7 @@
 
             <p class="text-[12px] text-slate-500 bg-slate-50 border border-slate-100 rounded-xl px-3 py-2">
                 Har labourer ka rate <b>÷ group ke labourers</b> hota hai
-                (10 trips, 10 labour → 500-rate wale ko ₹500, 450-rate wale ko ₹450).
+                (10 trips, 10 labour → 500-rate wale ko {% inr_icon %}500, 450-rate wale ko {% inr_icon %}450).
                 Total = sabki kamai ka sum.
             </p>
         </div>
@@ -86,7 +87,7 @@
                         <input type="checkbox" name="labourers" value="{{ l.id }}"{% if l.id in selected_labourer_ids %} checked{% endif %}>
                         <span class="pname flex-1 min-w-0">
                             <span class="block truncate">{{ l.name }}{% if l.is_driver %} <span class="text-[10px] text-blue-600 font-bold">🚗</span>{% endif %}</span>
-                            <span class="block text-[10px] text-slate-400 font-semibold js-rate-label" data-default-rate="{{ l.trip_rate|default:500 }}">₹{{ l.trip_rate|default:500 }}/trip</span>
+                            <span class="block text-[10px] text-slate-400 font-semibold js-rate-label" data-default-rate="{{ l.trip_rate|default:500 }}">{% inr_icon %}{{ l.trip_rate|default:500 }}/trip</span>
                         </span>
                     </label>
                 {% empty %}
@@ -109,7 +110,7 @@
                 <div class="lbl">Estimated Total</div>
                 <div class="text-[12px] opacity-85" id="per-labour-hint">Add labourers to see per-person amount</div>
             </div>
-            <div class="val num">₹<span id="total-val">0</span></div>
+            <div class="val num">{% inr_icon %}<span id="total-val">0</span></div>
         </div>
 
         <div class="flex gap-2 pt-4 pb-24">
@@ -144,7 +145,7 @@
             var label = pill.querySelector('.js-rate-label');
             if (!label) return;
             var rate = isJcb ? 150 : (parseFloat(label.dataset.defaultRate) || 0);
-            label.textContent = '₹' + rate + '/trip';
+            label.textContent = 'Rs. ' + inrFormatAuto(rate) + '/trip';
         });
     }
 
@@ -167,7 +168,7 @@
             else rate = parseFloat(pill.dataset.rate) || 0;
             var amt = (rate * count) / crew;
             total += amt;
-            parts.push((pill.dataset.label || '') + ' ₹' + amt.toFixed(0));
+            parts.push((pill.dataset.label || '') + ' Rs. ' + inrFormat(amt, 0));
         });
         document.getElementById('total-val').textContent = total.toFixed(0);
         var hint = document.getElementById('per-labour-hint');

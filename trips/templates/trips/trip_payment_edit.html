@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 
+{% load money_tags %}
 {% block title %}Edit Payment - {{ trip.trip_code }}{% endblock %}
 
 {% block head %}
@@ -56,15 +57,15 @@
     <div class="grid grid-cols-3 gap-2.5 mb-4">
         <div class="app-stat">
             <span class="lbl">Trip Revenue</span>
-            <span class="val">₹{{ trip.total_amount|floatformat:2 }}</span>
+            <span class="val">{% inr_icon %}{{ trip.total_amount|inr:2 }}</span>
         </div>
         <div class="app-stat">
             <span class="lbl">Current Received</span>
-            <span class="val" style="color: #059669;">₹{{ trip.total_received|floatformat:2 }}</span>
+            <span class="val" style="color: #059669;">{% inr_icon %}{{ trip.total_received|inr:2 }}</span>
         </div>
         <div class="app-stat">
             <span class="lbl">Current Outstanding</span>
-            <span class="val" style="color: #115248;">₹{{ trip.outstanding_amount|floatformat:2 }}</span>
+            <span class="val" style="color: #115248;">{% inr_icon %}{{ trip.outstanding_amount|inr:2 }}</span>
         </div>
     </div>
 
@@ -73,7 +74,7 @@
         <div class="mb-5 flex items-center justify-between gap-3 rounded-xl bg-slate-50 border border-slate-200 px-4 py-3">
             <span class="text-[13px] text-slate-500">Editing payment</span>
             <span class="text-[13px] font-semibold text-slate-900">
-                ₹{{ payment.amount|floatformat:2 }} · {{ payment.payment_date|date:"d-M-Y" }}
+                {% inr_icon %}{{ payment.amount|inr:2 }} · {{ payment.payment_date|date:"d-M-Y" }}
             </span>
         </div>
 

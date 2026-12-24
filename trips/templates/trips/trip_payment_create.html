@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 
+{% load money_tags %}
 {% block title %}Receive Payment - {{ trip.trip_code }}{% endblock %}
 
 {% block head %}
@@ -56,15 +57,15 @@
     <div class="grid grid-cols-3 gap-2.5 mb-4">
         <div class="app-stat">
             <span class="lbl">Trip Revenue</span>
-            <span class="val">₹{{ trip.total_amount|floatformat:2 }}</span>
+            <span class="val">{% inr_icon %}{{ trip.total_amount|inr:2 }}</span>
         </div>
         <div class="app-stat">
             <span class="lbl">Received</span>
-            <span class="val" style="color: #059669;">₹{{ trip.total_received|floatformat:2 }}</span>
+            <span class="val" style="color: #059669;">{% inr_icon %}{{ trip.total_received|inr:2 }}</span>
         </div>
         <div class="app-stat">
             <span class="lbl">Outstanding</span>
-            <span class="val" style="color: #115248;">₹{{ trip.outstanding_amount|floatformat:2 }}</span>
+            <span class="val" style="color: #115248;">{% inr_icon %}{{ trip.outstanding_amount|inr:2 }}</span>
         </div>
     </div>
 
@@ -90,7 +91,7 @@
                     <label class="label" for="{{ form.amount.id_for_label }}">Amount</label>
                     {{ form.amount }}
                     <div class="text-xs text-slate-500 mt-1">
-                        Maximum allowed: ₹{{ trip.outstanding_amount|floatformat:2 }}
+                        Maximum allowed: {% inr_icon %}{{ trip.outstanding_amount|inr:2 }}
                     </div>
                     {% for error in form.amount.errors %}
                         <div class="text-xs text-red-600 mt-1">{{ error }}</div>

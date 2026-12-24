@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 
+{% load money_tags %}
 {% block title %}Delete Payment - {{ customer.name }}{% endblock %}
 
 {% block content %}
@@ -31,7 +32,7 @@
             </div>
             <div class="app-row justify-between">
                 <span class="text-sm text-slate-500">Amount</span>
-                <span class="text-sm font-semibold text-slate-900 text-right">₹{{ total|floatformat:2 }}</span>
+                <span class="text-sm font-semibold text-slate-900 text-right">{% inr_icon %}{{ total|inr:2 }}</span>
             </div>
             <div class="app-row justify-between">
                 <span class="text-sm text-slate-500">Payment Method</span>

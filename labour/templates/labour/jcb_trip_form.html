@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 
+{% load money_tags %}
 {% block title %}{{ page_title }}{% endblock %}
 
 {% block head %}
@@ -91,7 +92,7 @@
             <div>
                 <label class="label">Load Lines <span class="text-slate-400 font-medium">(type + loading + rate)</span></label>
                 <div class="trip-row-head" aria-hidden="true">
-                    <span>Load type</span><span class="c">Trips</span><span class="r">Rate ₹</span><span></span>
+                    <span>Load type</span><span class="c">Trips</span><span class="r">Rate {% inr_icon %}</span><span></span>
                 </div>
                 <div class="space-y-2" id="rows"></div>
                 <button type="button" class="add-line" id="add-line">＋ Add load line</button>
@@ -99,11 +100,11 @@
 
             <label class="bhatta-chip w-full cursor-pointer py-2.5 px-3 rounded-xl bg-slate-50 border border-slate-200">
                 {{ form.bhatta }}
-                <span class="text-sm font-semibold text-slate-700">Bhatta ₹{{ form.BHATTA_AMOUNT }}/day per operator</span>
+                <span class="text-sm font-semibold text-slate-700">Bhatta {% inr_icon %}{{ form.BHATTA_AMOUNT|inr }}/day per operator</span>
             </label>
 
             <div>
-                <label class="label">Advance <span class="text-slate-400 font-medium">(₹ per operator, optional)</span></label>
+                <label class="label">Advance <span class="text-slate-400 font-medium">({% inr_icon %} per operator, optional)</span></label>
                 {{ form.advance }}
                 {% if form.advance.errors %}<p class="text-xs text-red-600 mt-2">{{ form.advance.errors|join:", " }}</p>{% endif %}
             </div>
@@ -142,7 +143,7 @@
                 <div class="lbl">Estimated Total</div>
                 <div class="text-[12px] opacity-85" id="per-labour-hint">Load lines & workers chuno</div>
             </div>
-            <div class="val num">₹<span id="total-val">0</span></div>
+            <div class="val num">{% inr_icon %}<span id="total-val">0</span></div>
         </div>
 
         <div class="flex gap-2 sticky bottom-[calc(env(safe-area-inset-bottom,0px)+84px)] md:bottom-2">
@@ -184,7 +185,7 @@
             var cur = sel.value;
             Array.prototype.forEach.call(sel.options, function (opt) {
                 if (!opt.value) return;
-                opt.textContent = (labelMap[opt.value] || opt.value) + ' · ₹' + rateFor(opt.value) + '/trip';
+                opt.textContent = (labelMap[opt.value] || opt.value) + ' · Rs. ' + inrFormatAuto(rateFor(opt.value)) + '/trip';
             });
             sel.value = cur;
         });
@@ -206,7 +207,7 @@
         div.className = 'trip-row';
         var optHtml = '<option value="">— Load type —</option>';
         Object.keys(rateMap).forEach(function (c) {
-            var lbl = (labelMap[c] || c) + ' · ₹' + rateFor(c) + '/trip';
+            var lbl = (labelMap[c] || c) + ' · Rs. ' + inrFormatAuto(rateFor(c)) + '/trip';
             var selected = (c === sel) ? ' selected' : '';
             optHtml += '<option value="' + c + '"' + selected + '>' + lbl + '</option>';
         });
@@ -217,7 +218,7 @@
         div.innerHTML =
             '<select name="load_type_' + lineIdx + '" class="input load-sel">' + optHtml + '</select>' +
             '<input type="number" name="trip_count_' + lineIdx + '" min="0" value="' + countVal + '" class="input trip-count" placeholder="Loading" aria-label="Trips">' +
-            '<input type="number" name="rate_' + lineIdx + '" min="0" step="0.01" value="' + rateVal + '" class="input trip-rate" data-manual="' + manualAttr + '" placeholder="₹" aria-label="Rate per trip">' +
+            '<input type="number" name="rate_' + lineIdx + '" min="0" step="0.01" value="' + rateVal + '" class="input trip-rate" data-manual="' + manualAttr + '" placeholder="Rs." aria-label="Rate per trip">' +
             '<button type="button" class="rm" tabindex="-1">✕</button>';
         lineIdx++;
         return div;
@@ -283,14 +284,14 @@
         var bhattaTotal = bhattaOn ? (200 * workers) : 0;
         var advPer = parseFloat(advInput && advInput.value) || 0;
         var advTotal = (advPer > 0 && workers > 0) ? (advPer * workers) : 0;
-        document.getElementById('total-val').textContent = (total + bhattaTotal + advTotal).toFixed(0);
+        document.getElementById('total-val').textContent = inrFormat(total + bhattaTotal + advTotal, 0);
         var hint = document.getElementById('per-labour-hint');
         if (nLines === 0) {
             hint.textContent = 'Load lines & workers chuno';
         } else {
-            var base = '₹' + total.toFixed(0) + ' / ' + (workers || '?') + ' operators';
-            if (bhattaOn) base += ' · bhatta ₹' + bhattaTotal.toFixed(0);
-            if (advTotal > 0) base += ' · advance ₹' + advTotal.toFixed(0);
+            var base = 'Rs. ' + inrFormat(total, 0) + ' / ' + (workers || '?') + ' operators';
+            if (bhattaOn) base += ' · bhatta Rs. ' + inrFormat(bhattaTotal, 0);
+            if (advTotal > 0) base += ' · advance Rs. ' + inrFormat(advTotal, 0);
             hint.textContent = base;
         }
     }

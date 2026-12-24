@@ -1,6 +1,7 @@
 import csv
 from datetime import date
 from decimal import Decimal
+from core.money import format_inr, EXCEL_INR_FORMAT_2, EXCEL_INR_FORMAT_0, EXCEL_NUMBER_FORMAT_2, EXCEL_NUMBER_FORMAT_0
 from io import BytesIO, StringIO
 
 from django.contrib.auth import get_user_model
@@ -153,8 +154,8 @@ class MistriStatementTest(TestCase):
             if 'Day Type' in row
         )
         total_row = next(row for row in rows if 'TOTAL' in row)
-        total_col = header.index('Total ₹')
-        rozi_col = header.index('Rozi ₹')
+        total_col = header.index('Total Rs.')
+        rozi_col = header.index('Rozi Rs.')
         self.assertEqual(total_row[rozi_col], 1200)
         self.assertEqual(total_row[total_col], 1100)
 
@@ -249,10 +250,10 @@ class HyvaStatementTest(TestCase):
 
         info = _hyva_rate_info(self._statement())
 
-        self.assertIn('Fly Ash Hyva: ₹100', info)
-        self.assertIn('White Sand Hyva: ₹200', info)
-        self.assertEqual(info.count('₹100'), 1)
-        self.assertEqual(info.count('₹200'), 1)
+        self.assertIn('Fly Ash Hyva: Rs. 100', info)
+        self.assertIn('White Sand Hyva: Rs. 200', info)
+        self.assertEqual(info.count('Rs. 100'), 1)
+        self.assertEqual(info.count('Rs. 200'), 1)
 
     def test_rate_pairs_split_two_columns(self):
         from .views import _hyva_rate_pairs, _rate_box_rows
@@ -290,7 +291,7 @@ class HyvaStatementTest(TestCase):
 
         table = build_summary_cards(
             [
-                {'label': f'C{i}', 'value': f'₹{i}.00'}
+                {'label': f'C{i}', 'value': f'{format_inr(i)}.00'}
                 for i in range(8)
             ],
             columns=2,
@@ -355,7 +356,7 @@ class HyvaStatementTest(TestCase):
         # Rate ek baar top par.
         self.assertTrue(
             any(
-                isinstance(cell, str) and 'Fly Ash Hyva' in cell and '₹200' in cell
+                isinstance(cell, str) and 'Fly Ash Hyva' in cell and 'Rs. 200' in cell
                 for cell in values
             ),
             'hyva rate info line missing',
@@ -594,20 +595,20 @@ class TractorStatementTest(TestCase):
         headers = [cell.text for cell in data[0]]
         self.assertEqual(
             headers,
-            ['<b>Date</b>', '<b>Rozi (₹)</b>', '<b>Extra (₹)</b>', '<b>Advance ₹</b>', '<b>Total ₹</b>'],
+            ['<b>Date</b>', '<b>Rozi (Rs.)</b>', '<b>Extra (Rs.)</b>', '<b>Advance Rs.</b>', '<b>Total Rs.</b>'],
         )
         # Day earning 2700 + extra 300 - advance 500 = net 2500.
         totals = [cell.text for cell in data[-1]]
-        self.assertTrue(any('₹2,700.00' in cell for cell in totals))
-        self.assertTrue(any('₹2,500.00' in cell for cell in totals))
+        self.assertTrue(any('Rs. 2,700.00' in cell for cell in totals))
+        self.assertTrue(any('Rs. 2,500.00' in cell for cell in totals))
 
     def test_tractor_rate_info_once_on_top(self):
         from .views import _tractor_rate_info
 
         info = _tractor_rate_info(self._statement())
 
-        self.assertIn('₹450', info)
-        self.assertEqual(info.count('₹450'), 1)
+        self.assertIn('Rs. 450', info)
+        self.assertEqual(info.count('Rs. 450'), 1)
 
     def test_tractor_rate_info_describes_hand_and_jcb(self):
         from .views import _tractor_rate_info
@@ -621,8 +622,8 @@ class TractorStatementTest(TestCase):
         jcb_group.labourers.add(self.labour)
         info = _tractor_rate_info(self._statement())
 
-        self.assertIn('Hand Trip: ₹450', info)
-        self.assertIn('JCB Loading: ₹100', info)
+        self.assertIn('Hand Trip: Rs. 450', info)
+        self.assertIn('JCB Loading: Rs. 100', info)
 
     def test_mixed_trip_rates_per_person(self):
         sammer = Labour.objects.create(
@@ -709,13 +710,13 @@ class TractorStatementTest(TestCase):
         # Trip columns nahi, Work Summary nahi.
         self.assertNotIn('Trips', values)
         self.assertNotIn('WORK SUMMARY', values)
-        header = next(row for row in rows if 'Rozi ₹' in row)
+        header = next(row for row in rows if 'Rozi Rs.' in row)
         self.assertEqual(
             [cell for cell in header if cell],
-            ['Date', 'Rozi ₹', 'Extra ₹', 'Advance ₹', 'Total ₹'],
+            ['Date', 'Rozi Rs.', 'Extra Rs.', 'Advance Rs.', 'Total Rs.'],
         )
         total_row = next(row for row in rows if 'TOTAL' in row)
-        self.assertEqual(total_row[header.index('Total ₹')], 2500)
+        self.assertEqual(total_row[header.index('Total Rs.')], 2500)
 
     def test_pdf_has_no_labour_summary_for_tractor(self):
         from io import BytesIO
@@ -1228,17 +1229,18 @@ class SameNameLabourTest(TestCase):
 
         mistri_html = html.split('Rozi — Mistri', 1)[1].split('</table>', 1)[0]
         self.assertEqual(mistri_html.count('Mamaji'), 1)
-        self.assertIn('₹500', mistri_html)
-        self.assertNotIn('₹1800', mistri_html)
+        self.assertIn('inr-ic', mistri_html)
+        self.assertIn('500', mistri_html)
+        self.assertNotIn('1,800', mistri_html)
 
         tractor_html = (
             html.split('Rozi — Tractor Labour', 1)[1]
             .split('</table>', 1)[0]
         )
         self.assertEqual(tractor_html.count('Mamaji'), 1)
-        self.assertIn('₹1800', tractor_html)
-        self.assertIn('₹1000', tractor_html)
-        self.assertNotIn('₹2300', html)
+        self.assertIn('1,800', tractor_html)
+        self.assertIn('1,000', tractor_html)
+        self.assertNotIn('2,300', html)
 
         response = self.client.get(
             reverse('labour:daily_activity'), {**params, 'export': 'excel'},
@@ -3213,7 +3215,7 @@ class TripAddAnotherTest(TestCase):
 
 
 class GudduJcbRateTest(TestCase):
-    """Guddu Bhaiya ke JCB White Sand (WHITE_HYVA) rate ₹100 — baaki ₹200."""
+    """Guddu Bhaiya ke JCB White Sand (WHITE_HYVA) rate Rs.100 — baaki Rs.200."""
 
     def setUp(self):
         self.user = get_user_model().objects.create_user(
@@ -3300,7 +3302,7 @@ class GudduJcbRateTest(TestCase):
 
 
 class AnshuJcbRateTest(TestCase):
-    """Anshu Mishra ke JCB White Hyva par default ₹100; manual rate editable."""
+    """Anshu Mishra ke JCB White Hyva par default Rs.100; manual rate editable."""
 
     def setUp(self):
         self.user = get_user_model().objects.create_user(
@@ -4009,7 +4011,7 @@ class MinimumTripEarningTest(TestCase):
         )
         for expected in (
             'Not Counted - Day-wise Breakdown',
-            '20-Oct-2026', 'Fly Ash Hyva', '₹100.00',
+            '20-Oct-2026', 'Fly Ash Hyva', 'Rs. 100.00',
         ):
             self.assertIn(expected, pdf_text)
 

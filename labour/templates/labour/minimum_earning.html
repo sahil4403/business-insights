@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 
+{% load money_tags %}
 {% block title %}{{ page_title }}{% endblock %}
 
 {% block scrolltopbar %}
@@ -31,7 +32,7 @@
             <label class="label" for="{{ form.hyva_amount.id_for_label }}">{{ form.hyva_amount.label }}</label>
             {{ form.hyva_amount }}
             {% if form.hyva_amount.errors %}<p class="text-xs text-red-600 mt-1">{{ form.hyva_amount.errors|join:", " }}</p>{% endif %}
-            <p class="text-xs text-slate-400 mt-1">Default ₹200. Sirf Bhatta wale din par lagta hai.</p>
+            <p class="text-xs text-slate-400 mt-1">Default {% inr_icon %}200. Sirf Bhatta wale din par lagta hai.</p>
         </div>
 
         <div>

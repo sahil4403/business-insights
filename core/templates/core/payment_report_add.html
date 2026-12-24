@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 
+{% load money_tags %}
 {% block title %}Add Payment | Shri Raj Construction & Building Materials Supplier{% endblock %}
 
 {% block head %}
@@ -72,7 +73,7 @@
         </div>
 
         <div>
-            <label class="label" for="id_amount">Amount (₹) *</label>
+            <label class="label" for="id_amount">Amount ({% inr_icon %}) *</label>
             <input
                 type="number"
                 name="amount"

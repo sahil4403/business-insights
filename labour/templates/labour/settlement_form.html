@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 
+{% load money_tags %}
 {% block title %}{{ page_title }} · {{ labour.name }}{% endblock %}
 
 {% block head %}
@@ -104,19 +105,19 @@
             <div class="grid grid-cols-2 md:grid-cols-3 gap-2.5">
                 <div class="calc-card">
                     <div class="lbl">Total Salary</div>
-                    <div class="val num">₹{{ preview.total_salary|floatformat:0 }}</div>
+                    <div class="val num">{% inr_icon %}{{ preview.total_salary|inr:0 }}</div>
                 </div>
                 <div class="calc-card">
                     <div class="lbl">Total Advance</div>
-                    <div class="val num text-red-600">₹{{ preview.total_advance|floatformat:0 }}</div>
+                    <div class="val num text-red-600">{% inr_icon %}{{ preview.total_advance|inr:0 }}</div>
                 </div>
                 <div class="calc-card">
                     <div class="lbl">Net Payable</div>
-                    <div class="val num">₹{{ preview.net_payable|floatformat:0 }}</div>
+                    <div class="val num">{% inr_icon %}{{ preview.net_payable|inr:0 }}</div>
                 </div>
                 <div class="calc-card">
                     <div class="lbl">Old Balance Before</div>
-                    <div class="val num">₹{{ old_balance.amount|floatformat:0 }}</div>
+                    <div class="val num">{% inr_icon %}{{ old_balance.amount|inr:0 }}</div>
                 </div>
             </div>
         </div>
@@ -125,12 +126,12 @@
         <div class="app-surface p-4 md:p-5 space-y-3">
             <div class="font-bold text-slate-900 text-base mb-1">Owner enters</div>
             <div>
-                <label class="label">Old Balance to Deduct (₹)</label>
+                <label class="label">Old Balance to Deduct ({% inr_icon %})</label>
                 {{ form.old_balance_deducted }}
                 <p class="text-[11px] text-slate-500 mt-1">How much of the existing outstanding you want to recover this time</p>
             </div>
             <div>
-                <label class="label">Cash Paid (₹)</label>
+                <label class="label">Cash Paid ({% inr_icon %})</label>
                 {{ form.cash_paid }}
                 <p class="text-[11px] text-slate-500 mt-1">Actual amount handed over to the labour</p>
             </div>
@@ -139,7 +140,7 @@
         <!-- Live preview of new old balance -->
         <div class="calc-card final" id="final-card">
             <div class="lbl">New Old Balance (live preview)</div>
-            <div class="val num" id="final-old-balance">₹0</div>
+            <div class="val num" id="final-old-balance">{% inr_icon %}0</div>
             <div class="text-[11px] mt-1" id="final-explain">—</div>
         </div>
 
@@ -161,7 +162,7 @@
     var finalCard = document.getElementById('final-card');
 
     function fmt(n) {
-        return '₹' + (Math.round(n * 100) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        return 'Rs. ' + inrFormatAuto(n);
     }
     function update() {
         var obDeduct = parseFloat(obInput.value) || 0;
@@ -173,7 +174,7 @@
             finalEl.textContent = 'Outstanding ' + fmt(newOB);
             explain.textContent = 'Labour still owes owner this much (will carry forward)';
         } else if (Math.abs(newOB) < 0.01) {
-            finalEl.textContent = '₹0 · All settled';
+            finalEl.textContent = 'Rs. 0 · All settled';
             explain.textContent = 'No balance carried forward';
         } else {
             finalEl.classList.add('pos');

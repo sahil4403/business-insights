@@ -1,3 +1,4 @@
+{% load money_tags %}
 {# Export Preview fragment — liquid-glass modal ke andar inject hota hai #}
 <div class="flex-1 overflow-auto overscroll-contain" id="exportPreviewScroll">
     <table class="w-full min-w-[1050px] text-xs">
@@ -30,10 +31,10 @@
                     <td class="px-2.5 py-2">{{ r.drivers }}</td>
                     <td class="px-2.5 py-2">{{ r.material|default:"—" }}</td>
                     <td class="px-2.5 py-2 text-right tabular-nums font-semibold">{{ r.quantity|floatformat:"-2" }}</td>
-                    <td class="px-2.5 py-2 text-right tabular-nums">{{ r.rate|floatformat:2 }}</td>
-                    <td class="px-2.5 py-2 text-right tabular-nums font-semibold whitespace-nowrap">₹{{ r.revenue|floatformat:2 }}</td>
-                    <td class="px-2.5 py-2 text-right tabular-nums whitespace-nowrap text-emerald-700">₹{{ r.received|floatformat:2 }}</td>
-                    <td class="px-2.5 py-2 text-right tabular-nums whitespace-nowrap {% if r.outstanding > 0 %}text-red-600{% endif %}">₹{{ r.outstanding|floatformat:2 }}</td>
+                    <td class="px-2.5 py-2 text-right tabular-nums">{% inr_icon %}{{ r.rate|inr:2 }}</td>
+                    <td class="px-2.5 py-2 text-right tabular-nums font-semibold whitespace-nowrap">{% inr_icon %}{{ r.revenue|inr:2 }}</td>
+                    <td class="px-2.5 py-2 text-right tabular-nums whitespace-nowrap text-emerald-700">{% inr_icon %}{{ r.received|inr:2 }}</td>
+                    <td class="px-2.5 py-2 text-right tabular-nums whitespace-nowrap {% if r.outstanding > 0 %}text-red-600{% endif %}">{% inr_icon %}{{ r.outstanding|inr:2 }}</td>
                     <td class="px-2.5 py-2 whitespace-nowrap text-slate-600">{{ r.status }}</td>
                     <td class="px-2.5 py-2 whitespace-nowrap {% if r.payment == 'Unpaid' %}text-red-700 font-bold{% elif r.payment == 'Partial' %}text-orange-700 font-bold{% elif r.payment == 'Paid' %}text-emerald-700 font-bold{% else %}text-slate-400 italic{% endif %}">{{ r.payment }}</td>
                 </tr>
@@ -56,9 +57,9 @@
                 🧾 <strong>{{ count }}</strong> Trips
             </span>
             <span>📦 Qty: <strong class="tabular-nums">{{ totals.qty|floatformat:"-2" }}</strong></span>
-            <span>💰 Revenue: <strong class="tabular-nums text-brand-600">₹{{ totals.revenue|floatformat:2 }}</strong></span>
-            <span class="text-emerald-700">✅ Received: <strong class="tabular-nums">₹{{ totals.received|floatformat:2 }}</strong></span>
-            <span class="{% if totals.outstanding > 0 %}text-red-600{% endif %}">⏳ Outstanding: <strong class="tabular-nums">₹{{ totals.outstanding|floatformat:2 }}</strong></span>
+            <span>💰 Revenue: <strong class="tabular-nums text-brand-600">{% inr_icon %}{{ totals.revenue|inr:2 }}</strong></span>
+            <span class="text-emerald-700">✅ Received: <strong class="tabular-nums">{% inr_icon %}{{ totals.received|inr:2 }}</strong></span>
+            <span class="{% if totals.outstanding > 0 %}text-red-600{% endif %}">⏳ Outstanding: <strong class="tabular-nums">{% inr_icon %}{{ totals.outstanding|inr:2 }}</strong></span>
         </div>
         <button type="button" onclick="downloadExport('{{ querystring|escapejs }}')"
                 class="lq-glass-btn lq-glass-btn-primary w-full sm:w-auto justify-center">

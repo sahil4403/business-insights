@@ -17,6 +17,7 @@ from django.db.models import (
     When,
 )
 from decimal import Decimal
+from core.money import format_inr, EXCEL_INR_FORMAT_2, EXCEL_INR_FORMAT_0, EXCEL_NUMBER_FORMAT_2, EXCEL_NUMBER_FORMAT_0
 from .models import Trip, TripPayment
 from .forms import TripForm, TripPaymentForm
 from core.audit import log_action
@@ -769,7 +770,7 @@ def trip_delete(request, trip_id):
                 'TRIP_DELETE',
                 model_name='Trip',
                 object_repr=code,
-                details=f"Deleted trip of \u20B9{deleted_amount}",
+                details=f"Deleted trip of {format_inr(deleted_amount)}",
             )
             messages.success(request, f"Trip {code} deleted successfully!")
             # Return to where the user came from (e.g. customer statement),
@@ -831,9 +832,9 @@ def trip_payment_create(request, trip_id):
                 request,
                 'PAYMENT_CREATE',
                 obj=form.instance,
-                details=f"Trip {trip.trip_code} | Amount \u20B9{form.instance.amount} | Date {form.instance.payment_date}",
+                details=f"Trip {trip.trip_code} | Amount {format_inr(form.instance.amount)} | Date {form.instance.payment_date}",
             )
-            messages.success(request, f"Payment of ₹{payment_instance.amount} added to trip {trip.trip_code}!")
+            messages.success(request, f"Payment of {format_inr(payment_instance.amount)} added to trip {trip.trip_code}!")
             if next_url:
                 return redirect(next_url)
             return redirect(
@@ -884,7 +885,7 @@ def trip_payment_edit(request, payment_id):
                 request,
                 'PAYMENT_EDIT',
                 obj=form.instance,
-                details=f"Trip {trip.trip_code if trip else '-'} | Amount \u20B9{form.instance.amount} | Date {form.instance.payment_date}",
+                details=f"Trip {trip.trip_code if trip else '-'} | Amount {format_inr(form.instance.amount)} | Date {form.instance.payment_date}",
             )
             messages.success(request, f"Payment updated successfully!")
             if next_url:
@@ -940,7 +941,7 @@ def trip_payment_delete(request, payment_id):
             'PAYMENT_DELETE',
             model_name='TripPayment',
             object_repr=f"{payment.payment_code or ''} {deleted_amount}".strip(),
-            details=f"Deleted payment of \u20B9{deleted_amount} (trip {trip.trip_code if trip else '-'})",
+            details=f"Deleted payment of {format_inr(deleted_amount)} (trip {trip.trip_code if trip else '-'})",
         )
         messages.success(request, f"Payment removed successfully!")
         if next_url:

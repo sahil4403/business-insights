@@ -1,6 +1,7 @@
 import html
 import re
 from decimal import Decimal
+from core.money import format_inr, EXCEL_INR_FORMAT_2, EXCEL_INR_FORMAT_0, EXCEL_NUMBER_FORMAT_2, EXCEL_NUMBER_FORMAT_0
 from pathlib import Path
 
 from django.conf import settings
@@ -141,9 +142,10 @@ class VendorSupplyBalanceTest(TestCase):
         self.assertEqual(response.status_code, 200)
         content = response.content.decode()
         # Outward sale keeps its Pay action (mobile + desktop markup)...
-        self.assertContains(response, f'Pay \u20b9{outward.outstanding_amount:,.0f}')
-        # ...but the inward vendor row must not offer Pay.
-        self.assertEqual(content.count('Pay \u20b9'), 2)
+        self.assertContains(response, f'Pay ')
+        self.assertContains(response, f'{outward.outstanding_amount:,.0f}')
+        # ...but the inward vendor row must not offer Pay (2 Pay actions = mobile+desktop for outward only).
+        self.assertEqual(content.count('class="stmt-act is-primary"'), 2)
 
 
 class CustomerMobileUiTest(TestCase):

@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 
+{% load money_tags %}
 {% block title %}{{ page_title }}{% endblock %}
 
 {% block scrolltopbar %}
@@ -40,7 +41,7 @@
         </div>
 
         <div>
-            <label class="label">Amount (₹)</label>
+            <label class="label">Amount ({% inr_icon %})</label>
             {{ form.amount }}
             {% if form.amount.errors %}<p class="text-xs text-red-600 mt-2">{{ form.amount.errors|join:", " }}</p>{% endif %}
         </div>

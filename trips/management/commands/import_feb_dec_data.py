@@ -1,6 +1,7 @@
 from collections import defaultdict
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
+from core.money import format_inr, EXCEL_INR_FORMAT_2, EXCEL_INR_FORMAT_0, EXCEL_NUMBER_FORMAT_2, EXCEL_NUMBER_FORMAT_0
 
 import openpyxl
 from django.core.management.base import BaseCommand
@@ -820,15 +821,15 @@ class Command(BaseCommand):
         )
 
         self.stdout.write(
-            f"Trip amount         : ₹{total_trip_amount:,.2f}"
+            f"Trip amount         : {format_inr(total_trip_amount, 2)}"
         )
 
         self.stdout.write(
-            f"Received            : ₹{total_received:,.2f}"
+            f"Received            : {format_inr(total_received, 2)}"
         )
 
         self.stdout.write(
-            f"Payment amount      : ₹{total_payment_amount:,.2f}"
+            f"Payment amount      : {format_inr(total_payment_amount, 2)}"
         )
 
         self.stdout.write(
@@ -982,11 +983,11 @@ class Command(BaseCommand):
         )
 
         self.stdout.write(
-            f"DB trip amount      : ₹{db_trip_amount:,.2f}"
+            f"DB trip amount      : {format_inr(db_trip_amount, 2)}"
         )
 
         self.stdout.write(
-            f"DB payment amount   : ₹{db_payment_amount:,.2f}"
+            f"DB payment amount   : {format_inr(db_payment_amount, 2)}"
         )
 
         self.stdout.write("")

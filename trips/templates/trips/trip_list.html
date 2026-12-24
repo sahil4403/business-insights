@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load money_tags %}
 {% load vehicle_extras %}
 
 {% block title %}Trips{% endblock %}
@@ -462,15 +463,15 @@
         {% else %}
             <div class="app-stat">
                 <span class="lbl">Total Amount</span>
-                <span class="val">₹{{ summary.total_revenue|floatformat:2 }}</span>
+                <span class="val">{% inr_icon %}{{ summary.total_revenue|inr:2 }}</span>
             </div>
             <div class="app-stat">
                 <span class="lbl">Total Received</span>
-                <span class="val text-emerald-600">₹{{ summary.total_received|floatformat:2 }}</span>
+                <span class="val text-emerald-600">{% inr_icon %}{{ summary.total_received|inr:2 }}</span>
             </div>
             <div class="app-stat">
                 <span class="lbl">Total Pending</span>
-                <span class="val {% if summary.total_pending > 0 %}text-red-600{% endif %}">₹{{ summary.total_pending|floatformat:2 }}</span>
+                <span class="val {% if summary.total_pending > 0 %}text-red-600{% endif %}">{% inr_icon %}{{ summary.total_pending|inr:2 }}</span>
             </div>
         {% endif %}
     </div>
@@ -552,9 +553,9 @@
                                         {{ trip.quantity }}
                                     {% endif %}
                                 </td>
-                                <td class="px-1.5 py-2 text-right font-semibold whitespace-nowrap border-r border-slate-300">₹{{ trip.total_amount|floatformat:2 }}</td>
-                                <td class="px-1.5 py-2 text-right font-semibold whitespace-nowrap text-emerald-700 border-r border-slate-300">₹{{ trip.total_received|floatformat:2 }}</td>
-                                <td class="px-1.5 py-2 text-right font-semibold whitespace-nowrap {% if trip.outstanding_amount > 0 %}text-red-600{% endif %} border-r border-slate-300">₹{{ trip.outstanding_amount|floatformat:2 }}</td>
+                                <td class="px-1.5 py-2 text-right font-semibold whitespace-nowrap border-r border-slate-300">{% inr_icon %}{{ trip.total_amount|inr:2 }}</td>
+                                <td class="px-1.5 py-2 text-right font-semibold whitespace-nowrap text-emerald-700 border-r border-slate-300">{% inr_icon %}{{ trip.total_received|inr:2 }}</td>
+                                <td class="px-1.5 py-2 text-right font-semibold whitespace-nowrap {% if trip.outstanding_amount > 0 %}text-red-600{% endif %} border-r border-slate-300">{% inr_icon %}{{ trip.outstanding_amount|inr:2 }}</td>
                                 <td class="px-1.5 py-2 border-r border-slate-300 whitespace-nowrap">
                                     {% if trip.trip_status == 'PLANNED' %}
                                         <span class="inline-block px-1.5 py-1 rounded-full text-[11px] font-bold bg-orange-50 text-orange-800">Planned</span>
@@ -642,9 +643,9 @@
                             <div class="text-[15px] font-extrabold text-slate-900 whitespace-nowrap">{{ trip.quantity|floatformat }}</div>
                             <div class="text-[11px] font-bold text-slate-400 whitespace-nowrap">📦 Stock Transfer</div>
                         {% else %}
-                            <div class="text-[15px] font-extrabold text-slate-900 whitespace-nowrap">₹{{ trip.total_amount|floatformat:2 }}</div>
+                            <div class="text-[15px] font-extrabold text-slate-900 whitespace-nowrap">{% inr_icon %}{{ trip.total_amount|inr:2 }}</div>
                             {% if trip.outstanding_amount > 0 %}
-                                <div class="text-[11px] font-bold text-red-600 whitespace-nowrap">₹{{ trip.outstanding_amount|floatformat:2 }} due</div>
+                                <div class="text-[11px] font-bold text-red-600 whitespace-nowrap">{% inr_icon %}{{ trip.outstanding_amount|inr:2 }} due</div>
                                 {% if not request.is_viewer %}
                                 <a href="{% url 'trips:payment_create' trip.id %}"
                                    class="mt-1.5 inline-flex h-8 px-3 rounded-full bg-sky-100 text-sky-700 font-bold text-[12px] items-center transition active:scale-[0.95]">

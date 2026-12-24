@@ -1,4 +1,5 @@
 from decimal import Decimal
+from core.money import format_inr, EXCEL_INR_FORMAT_2, EXCEL_INR_FORMAT_0, EXCEL_NUMBER_FORMAT_2, EXCEL_NUMBER_FORMAT_0
 from django.db import models
 from django.utils import timezone
 
@@ -163,7 +164,7 @@ class Trip(models.Model):
         default=Decimal('0.00'),
         null=True,
         blank=True,
-        help_text="Driver Bhatta Allowance (Applicable for JCB trips, Default ₹200.00 for JCB)"
+        help_text="Driver Bhatta Allowance (Applicable for JCB trips, Default Rs.200.00 for JCB)"
     )
 
     created_at = models.DateTimeField(
@@ -446,4 +447,4 @@ class TripPayment(models.Model):
 
     def __str__(self):
         ref = self.trip.trip_code if self.trip else (self.customer.name if self.customer else "On-Account")
-        return f"{ref} - ₹{self.amount}"
+        return f"{ref} - {format_inr(self.amount)}"

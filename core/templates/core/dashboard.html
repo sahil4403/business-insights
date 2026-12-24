@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load money_tags %}
 {% load static %}
 {% load vehicle_extras %}
 
@@ -229,7 +230,7 @@
                                 {% endif %}
                             </div>
                             <div class="shrink-0 text-right">
-                                <div class="text-[15px] font-bold num text-brand-600 whitespace-nowrap">₹{{ trip.total_amount|floatformat:2 }}</div>
+                                <div class="text-[15px] font-bold num text-brand-600 whitespace-nowrap">{% inr_icon %}{{ trip.total_amount|inr:2 }}</div>
                                 {% if trip.transaction_type == 'INTERNAL_STOCK' %}
                                     <span class="badge badge-neutral mt-1">Internal</span>
                                 {% elif trip.transaction_type == 'VENDOR_SUPPLY' %}
@@ -302,7 +303,7 @@
                                 </td>
                                 <td class="px-4 py-3 text-slate-600">{{ trip.material.name }}</td>
                                 <td class="px-4 py-3 num text-slate-600">{{ trip.quantity }}</td>
-                                <td class="px-4 py-3 text-right font-bold num text-slate-900">₹{{ trip.total_amount|floatformat:2 }}</td>
+                                <td class="px-4 py-3 text-right font-bold num text-slate-900">{% inr_icon %}{{ trip.total_amount|inr:2 }}</td>
                                 <td class="px-4 py-3">
                                     {% if trip.transaction_type == 'INTERNAL_STOCK' %}
                                         <span class="text-slate-400 italic">—</span>

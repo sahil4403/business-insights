@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 
+{% load money_tags %}
 {% block title %}Expenses{% endblock %}
 
 {% block scrolltopbar %}
@@ -90,7 +91,7 @@
                         </div>
                     </div>
                     <div class="text-right shrink-0 pl-2">
-                        <div class="text-[15px] font-extrabold text-slate-900 whitespace-nowrap">₹{{ expense.amount|floatformat:2 }}</div>
+                        <div class="text-[15px] font-extrabold text-slate-900 whitespace-nowrap">{% inr_icon %}{{ expense.amount|inr:2 }}</div>
                         <div class="flex justify-end mt-1">
                             {% if expense.include_in_profit %}
                                 <span class="app-dot bg-emerald-500"></span>
@@ -150,7 +151,7 @@
                                     —
                                 {% endif %}
                             </td>
-                            <td class="px-4 py-3 text-right font-bold text-slate-900 whitespace-nowrap">₹{{ expense.amount|floatformat:2 }}</td>
+                            <td class="px-4 py-3 text-right font-bold text-slate-900 whitespace-nowrap">{% inr_icon %}{{ expense.amount|inr:2 }}</td>
                             <td class="px-4 py-3 whitespace-nowrap">
                                 {% if expense.include_in_profit %}
                                     <span class="font-semibold text-emerald-600">Yes</span>

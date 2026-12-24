@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 
+{% load money_tags %}
 {% block title %}{{ page_title }}{% endblock %}
 
 {% block scrolltopbar %}
@@ -34,21 +35,21 @@
             <label class="label" for="{{ form.sub_category.id_for_label }}">Mistri Type</label>
             {{ form.sub_category }}
             {% if form.sub_category.errors %}<p class="text-xs text-red-600 mt-1">{{ form.sub_category.errors|join:", " }}</p>{% endif %}
-            <p class="text-xs text-slate-400 mt-1">Mistri khud = ₹800/day fixed · Mistri Helper (Labour) = base rate se variable</p>
+            <p class="text-xs text-slate-400 mt-1">Mistri khud = {% inr_icon %}800/day fixed · Mistri Helper (Labour) = base rate se variable</p>
         </div>
 
         <div id="rate-block">
-            <label class="label" for="{{ form.base_daily_rate.id_for_label }}">Full Day Rate (₹)</label>
+            <label class="label" for="{{ form.base_daily_rate.id_for_label }}">Full Day Rate ({% inr_icon %})</label>
             {{ form.base_daily_rate }}
             {% if form.base_daily_rate.errors %}<p class="text-xs text-red-600 mt-1">{{ form.base_daily_rate.errors|join:", " }}</p>{% endif %}
             <p class="text-xs text-slate-400 mt-1">Full day ki rozi ka rate. One &amp; Half = 1.5×, Half = 0.5×.</p>
         </div>
 
         <div id="trip-rate-block">
-            <label class="label" for="{{ form.trip_rate.id_for_label }}">Trip Rate (₹/trip)</label>
+            <label class="label" for="{{ form.trip_rate.id_for_label }}">Trip Rate ({% inr_icon %}/trip)</label>
             {{ form.trip_rate }}
             {% if form.trip_rate.errors %}<p class="text-xs text-red-600 mt-1">{{ form.trip_rate.errors|join:", " }}</p>{% endif %}
-            <p class="text-xs text-slate-400 mt-1">Tractor trip me har bande ka apna rate hota hai (default ₹500). Ye rate trip entry me apne aap lagta hai.</p>
+            <p class="text-xs text-slate-400 mt-1">Tractor trip me har bande ka apna rate hota hai (default {% inr_icon %}500). Ye rate trip entry me apne aap lagta hai.</p>
         </div>
 
 <div class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer" id="driver-block">

@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 
+{% load money_tags %}
 {% block title %}Expense Dashboard{% endblock %}
 
 {% block scrolltopbar %}
@@ -109,23 +110,23 @@
         <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3">
             <div class="app-stat">
                 <span class="lbl">Total Expenses</span>
-                <span class="val">₹{{ total_expense|floatformat:2 }}</span>
+                <span class="val">{% inr_icon %}{{ total_expense|inr:2 }}</span>
             </div>
             <div class="app-stat">
                 <span class="lbl">This Month</span>
-                <span class="val">₹{{ this_month|floatformat:2 }}</span>
+                <span class="val">{% inr_icon %}{{ this_month|inr:2 }}</span>
             </div>
             <div class="app-stat">
                 <span class="lbl">Diesel / Fuel</span>
-                <span class="val">₹{{ diesel_fuel|floatformat:2 }}</span>
+                <span class="val">{% inr_icon %}{{ diesel_fuel|inr:2 }}</span>
             </div>
             <div class="app-stat">
                 <span class="lbl">Labour</span>
-                <span class="val">₹{{ labour_expense|floatformat:2 }}</span>
+                <span class="val">{% inr_icon %}{{ labour_expense|inr:2 }}</span>
             </div>
             <div class="app-stat">
                 <span class="lbl">Vehicle Related</span>
-                <span class="val">₹{{ vehicle_expense|floatformat:2 }}</span>
+                <span class="val">{% inr_icon %}{{ vehicle_expense|inr:2 }}</span>
             </div>
         </div>
     </div>
@@ -136,15 +137,15 @@
         <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3">
             <div class="app-stat">
                 <span class="lbl">Total Revenue</span>
-                <span class="val">₹{{ total_revenue|floatformat:2 }}</span>
+                <span class="val">{% inr_icon %}{{ total_revenue|inr:2 }}</span>
             </div>
             <div class="app-stat">
                 <span class="lbl">Total Expenses</span>
-                <span class="val">₹{{ total_business_expense|floatformat:2 }}</span>
+                <span class="val">{% inr_icon %}{{ total_business_expense|inr:2 }}</span>
             </div>
             <div class="app-stat">
                 <span class="lbl">Net Profit</span>
-                <span class="val {% if net_profit < 0 %}text-red-600{% else %}text-emerald-600{% endif %}">₹{{ net_profit|floatformat:2 }}</span>
+                <span class="val {% if net_profit < 0 %}text-red-600{% else %}text-emerald-600{% endif %}">{% inr_icon %}{{ net_profit|inr:2 }}</span>
             </div>
             <div class="app-stat">
                 <span class="lbl">Net Profit Margin</span>
@@ -159,15 +160,15 @@
         <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3">
             <div class="app-stat">
                 <span class="lbl">Total Trip Revenue</span>
-                <span class="val">₹{{ total_trip_revenue|floatformat:2 }}</span>
+                <span class="val">{% inr_icon %}{{ total_trip_revenue|inr:2 }}</span>
             </div>
             <div class="app-stat">
                 <span class="lbl">Total Trip Expense</span>
-                <span class="val">₹{{ total_trip_expense|floatformat:2 }}</span>
+                <span class="val">{% inr_icon %}{{ total_trip_expense|inr:2 }}</span>
             </div>
             <div class="app-stat">
                 <span class="lbl">Total Trip Profit</span>
-                <span class="val {% if total_trip_profit < 0 %}text-red-600{% else %}text-emerald-600{% endif %}">₹{{ total_trip_profit|floatformat:2 }}</span>
+                <span class="val {% if total_trip_profit < 0 %}text-red-600{% else %}text-emerald-600{% endif %}">{% inr_icon %}{{ total_trip_profit|inr:2 }}</span>
             </div>
             <div class="app-stat">
                 <span class="lbl">Overall Profit Margin</span>
@@ -192,7 +193,7 @@
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center justify-between gap-3 text-sm">
                                     <span class="font-semibold text-slate-800 truncate">{{ item.category__name }}</span>
-                                    <span class="text-slate-500 whitespace-nowrap">₹{{ item.total|floatformat:2 }} · {{ item.percentage }}%</span>
+                                    <span class="text-slate-500 whitespace-nowrap">{% inr_icon %}{{ item.total|inr:2 }} · {{ item.percentage }}%</span>
                                 </div>
                                 <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2">
                                     <div class="h-full bg-brand-500 rounded-full" style="width: {{ item.percentage }}%;"></div>
@@ -216,7 +217,7 @@
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center justify-between gap-3 text-sm">
                                     <span class="font-semibold text-slate-800">{{ item.month }}</span>
-                                    <span class="text-slate-500 whitespace-nowrap">₹{{ item.total|floatformat:2 }} · {{ item.percentage }}%</span>
+                                    <span class="text-slate-500 whitespace-nowrap">{% inr_icon %}{{ item.total|inr:2 }} · {{ item.percentage }}%</span>
                                 </div>
                                 <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2">
                                     <div class="h-full bg-brand-500 rounded-full" style="width: {{ item.percentage }}%;"></div>
@@ -240,7 +241,7 @@
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center justify-between gap-3 text-sm">
                                     <span class="font-semibold text-slate-800 truncate">{{ item.vehicle__registration_number }}</span>
-                                    <span class="text-slate-500 whitespace-nowrap">₹{{ item.total|floatformat:2 }} · {{ item.percentage }}%</span>
+                                    <span class="text-slate-500 whitespace-nowrap">{% inr_icon %}{{ item.total|inr:2 }} · {{ item.percentage }}%</span>
                                 </div>
                                 <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2">
                                     <div class="h-full bg-brand-500 rounded-full" style="width: {{ item.percentage }}%;"></div>
@@ -264,7 +265,7 @@
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center justify-between gap-3 text-sm">
                                     <span class="font-semibold text-slate-800 truncate">{{ item.payment_method__name }}</span>
-                                    <span class="text-slate-500 whitespace-nowrap">₹{{ item.total|floatformat:2 }} · {{ item.percentage }}%</span>
+                                    <span class="text-slate-500 whitespace-nowrap">{% inr_icon %}{{ item.total|inr:2 }} · {{ item.percentage }}%</span>
                                 </div>
                                 <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2">
                                     <div class="h-full bg-brand-500 rounded-full" style="width: {{ item.percentage }}%;"></div>
@@ -293,9 +294,9 @@
                             <div class="flex items-center justify-between gap-3 text-sm">
                                 <span class="font-semibold text-slate-800">{{ item.month }}</span>
                                 <span class="text-slate-500 whitespace-nowrap">
-                                    Rev ₹{{ item.revenue|floatformat:0 }}
+                                    Rev {% inr_icon %}{{ item.revenue|inr:0 }}
                                     &nbsp;|&nbsp;
-                                    Exp ₹{{ item.expense|floatformat:0 }}
+                                    Exp {% inr_icon %}{{ item.expense|inr:0 }}
                                 </span>
                             </div>
                             <div class="mt-2 space-y-1">
@@ -309,7 +310,7 @@
                                 </div>
                             </div>
                             <div class="mt-1.5 text-xs text-slate-500">
-                                Profit: ₹{{ item.profit|floatformat:0 }}
+                                Profit: {% inr_icon %}{{ item.profit|inr:0 }}
                                 &nbsp;•&nbsp;
                                 Margin: {{ item.margin }}%
                             </div>
@@ -336,11 +337,11 @@
                         <div class="flex-1 min-w-0">
                             <div class="text-[15px] font-bold text-slate-900">{{ item.month }}</div>
                             <div class="mt-0.5 text-[12px] text-slate-500">
-                                Rev ₹{{ item.revenue|floatformat:2 }} · Exp ₹{{ item.expense|floatformat:2 }}
+                                Rev {% inr_icon %}{{ item.revenue|inr:2 }} · Exp {% inr_icon %}{{ item.expense|inr:2 }}
                             </div>
                         </div>
                         <div class="text-right shrink-0 pl-2">
-                            <div class="text-[15px] font-extrabold text-slate-900">₹{{ item.profit|floatformat:2 }}</div>
+                            <div class="text-[15px] font-extrabold text-slate-900">{% inr_icon %}{{ item.profit|inr:2 }}</div>
                             <div class="text-[11px] font-bold text-brand-600">{{ item.margin }}%</div>
                         </div>
                     </div>
@@ -365,9 +366,9 @@
                         {% for item in monthly_business %}
                             <tr class="hover:bg-slate-50/60 transition">
                                 <td class="px-4 py-3 font-semibold text-slate-900">{{ item.month }}</td>
-                                <td class="px-4 py-3 text-right font-semibold">₹{{ item.revenue|floatformat:2 }}</td>
-                                <td class="px-4 py-3 text-right font-semibold">₹{{ item.expense|floatformat:2 }}</td>
-                                <td class="px-4 py-3 text-right font-semibold">₹{{ item.profit|floatformat:2 }}</td>
+                                <td class="px-4 py-3 text-right font-semibold">{% inr_icon %}{{ item.revenue|inr:2 }}</td>
+                                <td class="px-4 py-3 text-right font-semibold">{% inr_icon %}{{ item.expense|inr:2 }}</td>
+                                <td class="px-4 py-3 text-right font-semibold">{% inr_icon %}{{ item.profit|inr:2 }}</td>
                                 <td class="px-4 py-3 text-right">{{ item.margin }}%</td>
                             </tr>
                         {% empty %}
@@ -399,12 +400,12 @@
                             </div>
                             <div class="mt-0.5 text-[12px] text-slate-500 truncate">
                                 🚚 {{ item.trip__vehicle__registration_number }}
-                                &nbsp;·&nbsp; Rev ₹{{ item.trip__total_amount|floatformat:2 }}
-                                &nbsp;·&nbsp; Exp ₹{{ item.expense_total|floatformat:2 }}
+                                &nbsp;·&nbsp; Rev {% inr_icon %}{{ item.trip__total_amount|inr:2 }}
+                                &nbsp;·&nbsp; Exp {% inr_icon %}{{ item.expense_total|inr:2 }}
                             </div>
                         </div>
                         <div class="text-right shrink-0 pl-2">
-                            <div class="text-[15px] font-extrabold {% if item.profit < 0 %}text-red-600{% else %}text-slate-900{% endif %}">₹{{ item.profit|floatformat:2 }}</div>
+                            <div class="text-[15px] font-extrabold {% if item.profit < 0 %}text-red-600{% else %}text-slate-900{% endif %}">{% inr_icon %}{{ item.profit|inr:2 }}</div>
                             <div class="text-[11px] font-bold text-brand-600">{{ item.profit_percentage }}%</div>
                         </div>
                     </div>
@@ -433,9 +434,9 @@
                                 <td class="px-4 py-3 font-semibold text-brand-600">{{ item.trip__trip_code }}</td>
                                 <td class="px-4 py-3">{{ item.trip__trip_date|date:"d-M-Y" }}</td>
                                 <td class="px-4 py-3">{{ item.trip__vehicle__registration_number }}</td>
-                                <td class="px-4 py-3 text-right font-semibold">₹{{ item.trip__total_amount|floatformat:2 }}</td>
-                                <td class="px-4 py-3 text-right font-semibold">₹{{ item.expense_total|floatformat:2 }}</td>
-                                <td class="px-4 py-3 text-right font-semibold">₹{{ item.profit|floatformat:2 }}</td>
+                                <td class="px-4 py-3 text-right font-semibold">{% inr_icon %}{{ item.trip__total_amount|inr:2 }}</td>
+                                <td class="px-4 py-3 text-right font-semibold">{% inr_icon %}{{ item.expense_total|inr:2 }}</td>
+                                <td class="px-4 py-3 text-right font-semibold">{% inr_icon %}{{ item.profit|inr:2 }}</td>
                                 <td class="px-4 py-3 text-right">{{ item.profit_percentage }}%</td>
                             </tr>
                         {% empty %}
@@ -473,7 +474,7 @@
                             </div>
                         </div>
                         <div class="text-right shrink-0 pl-2">
-                            <div class="text-[15px] font-extrabold text-slate-900">₹{{ expense.amount|floatformat:2 }}</div>
+                            <div class="text-[15px] font-extrabold text-slate-900">{% inr_icon %}{{ expense.amount|inr:2 }}</div>
                             <div class="flex justify-end mt-0.5">
                                 {% if expense.include_in_profit %}
                                     <span class="app-dot bg-emerald-500"></span>
@@ -509,7 +510,7 @@
                                 <td class="px-4 py-3 text-slate-700">{{ expense.description }}</td>
                                 <td class="px-4 py-3 text-slate-700">{% if expense.vehicle %}{{ expense.vehicle }}{% else %}—{% endif %}</td>
                                 <td class="px-4 py-3 text-slate-700">{{ expense.payment_method }}</td>
-                                <td class="px-4 py-3 text-right font-bold whitespace-nowrap">₹{{ expense.amount|floatformat:2 }}</td>
+                                <td class="px-4 py-3 text-right font-bold whitespace-nowrap">{% inr_icon %}{{ expense.amount|inr:2 }}</td>
                             </tr>
                         {% empty %}
                             <tr>

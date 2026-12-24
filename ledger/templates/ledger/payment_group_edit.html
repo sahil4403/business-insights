@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 
+{% load money_tags %}
 {% block title %}Edit Payment - {{ customer.name }}{% endblock %}
 
 {% block head %}
@@ -52,7 +53,7 @@
         <div class="mb-5 flex items-center justify-between gap-3 rounded-xl bg-slate-50 border border-slate-200 px-4 py-3">
             <span class="text-[13px] text-slate-500">Editing payment</span>
             <span class="text-[13px] font-semibold text-slate-900">
-                ₹{{ current_total|floatformat:2 }} · {{ rep.payment_date|date:"d-M-Y" }}
+                {% inr_icon %}{{ current_total|inr:2 }} · {{ rep.payment_date|date:"d-M-Y" }}
             </span>
         </div>
 
@@ -66,7 +67,7 @@
         <div class="space-y-4">
 
             <div>
-                <label class="label" for="amount">Payment Amount (₹) *</label>
+                <label class="label" for="amount">Payment Amount ({% inr_icon %}) *</label>
                 <input type="number" step="0.01" min="0.01" name="amount" id="amount"
                        value="{{ current_total|floatformat:2 }}" required>
             </div>

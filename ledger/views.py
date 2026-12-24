@@ -1,6 +1,7 @@
 import uuid
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
+from core.money import format_inr, EXCEL_INR_FORMAT_2, EXCEL_INR_FORMAT_0, EXCEL_NUMBER_FORMAT_2, EXCEL_NUMBER_FORMAT_0
 from io import BytesIO
 
 from django.contrib.auth.decorators import login_required
@@ -512,7 +513,7 @@ def customer_statement(request, customer_id):
                 'type': 'VENDOR_SUPPLY',
                 'description': (
                     f"📦 Inward Supply ({trip.material.name} - "
-                    f"{trip.quantity} × ₹{trip.rate})"
+                    f"{trip.quantity} × {format_inr(trip.rate)})"
                 ),
                 'debit': Decimal('0'),
                 'credit': trip.total_amount,
@@ -528,7 +529,7 @@ def customer_statement(request, customer_id):
                 'type': 'SALE',
                 'description': (
                     f"{trip.material.name} - "
-                    f"{trip.quantity} × ₹{trip.rate}"
+                    f"{trip.quantity} × {format_inr(trip.rate)}"
                 ),
                 'debit': trip.total_amount,
                 'credit': Decimal('0'),
@@ -611,15 +612,15 @@ def customer_statement(request, customer_id):
         period_label = "All time"
 
     if closing_balance > 0:
-        dues_line = f"*Pending: ₹{closing_balance:,.0f}*"
+        dues_line = f"*Pending: {format_inr(closing_balance, 0)}*"
     else:
         dues_line = "Account Cleared ✅"
 
     whatsapp_text = (
         f"Hello {customer.name} ji 👋\n"
         f"*Statement of Account* ({period_label})\n"
-        f"Total Billed: ₹{total_sales:,.0f}\n"
-        f"Total Received: ₹{total_received:,.0f}\n"
+        f"Total Billed: {format_inr(total_sales, 0)}\n"
+        f"Total Received: {format_inr(total_received, 0)}\n"
         f"{dues_line}\n"
         f"(Statement PDF attached hai 📎)\n"
         f"Thank You"
@@ -807,7 +808,7 @@ def customer_statement_pdf(request, customer_id):
                 'type': 'INWARD',
                 'description': (
                     f"Inward Supply ({material_name} - "
-                    f"{trip.quantity} × ₹{trip.rate})"
+                    f"{trip.quantity} × {format_inr(trip.rate)})"
                 ),
                 'debit': Decimal('0'),
                 'credit': trip.total_amount,
@@ -821,7 +822,7 @@ def customer_statement_pdf(request, customer_id):
                 'type': 'SALE',
                 'description': (
                     f"{material_name} - "
-                    f"{trip.quantity} × ₹{trip.rate}"
+                    f"{trip.quantity} × {format_inr(trip.rate)}"
                 ),
                 'debit': trip.total_amount,
                 'credit': Decimal('0'),
@@ -992,12 +993,12 @@ def customer_statement_pdf(request, customer_id):
 
     summary_cards = build_summary_cards(
         [
-            {'label': 'Opening Balance', 'value': f"₹{opening_balance:,.2f}", 'color': '#2563eb'},
-            {'label': 'Period Sales', 'value': f"₹{total_sales:,.2f}", 'color': '#16665a'},
-            {'label': 'Period Received', 'value': f"₹{total_received:,.2f}", 'color': '#059669'},
+            {'label': 'Opening Balance', 'value': f"{format_inr(opening_balance, 2)}", 'color': '#2563eb'},
+            {'label': 'Period Sales', 'value': f"{format_inr(total_sales, 2)}", 'color': '#16665a'},
+            {'label': 'Period Received', 'value': f"{format_inr(total_received, 2)}", 'color': '#059669'},
             {
                 'label': 'Closing Balance',
-                'value': f"₹{closing_balance:,.2f}",
+                'value': f"{format_inr(closing_balance, 2)}",
                 'color': '#dc2626' if closing_balance > 0 else '#059669',
                 'sub': 'Amount Payable' if closing_balance > 0 else 'Settled / Advance',
             },
@@ -1014,9 +1015,9 @@ def customer_statement_pdf(request, customer_id):
             Paragraph('<b>Type</b>', header_center),
             Paragraph('<b>Description</b>', header_style),
             Paragraph('<b>Destination</b>', header_style),
-            Paragraph('<b>Debit (₹)</b>', header_right),
-            Paragraph('<b>Credit (₹)</b>', header_right),
-            Paragraph('<b>Balance (₹)</b>', header_right),
+            Paragraph('<b>Debit (Rs.)</b>', header_right),
+            Paragraph('<b>Credit (Rs.)</b>', header_right),
+            Paragraph('<b>Balance (Rs.)</b>', header_right),
         ]
     ]
 
@@ -1027,9 +1028,9 @@ def customer_statement_pdf(request, customer_id):
             # Payment rows: keep Description & Destination blank (clean ledger look)
             Paragraph('' if transaction['type'] == 'PAYMENT' else str(transaction['description']), body_style),
             Paragraph('' if transaction['type'] == 'PAYMENT' else str(transaction.get('destination') or '—'), body_style),
-            Paragraph(f"₹{transaction['debit']:,.2f}" if transaction['debit'] else '-', right_body),
-            Paragraph(f"₹{transaction['credit']:,.2f}" if transaction['credit'] else '-', right_body),
-            Paragraph(f"₹{transaction['balance']:,.2f}", right_body),
+            Paragraph(f"{format_inr(transaction['debit'], 2)}" if transaction['debit'] else '-', right_body),
+            Paragraph(f"{format_inr(transaction['credit'], 2)}" if transaction['credit'] else '-', right_body),
+            Paragraph(f"{format_inr(transaction['balance'], 2)}", right_body),
         ])
 
     # TOTALS FOOTER ROW
@@ -1038,9 +1039,9 @@ def customer_statement_pdf(request, customer_id):
         Paragraph('', center_body),
         Paragraph('', body_style),
         Paragraph('', body_style),
-        Paragraph(f"<b>₹{total_sales:,.2f}</b>", right_body),
-        Paragraph(f"<b>₹{total_received:,.2f}</b>", right_body),
-        Paragraph(f"<b>₹{closing_balance:,.2f}</b>", right_body),
+        Paragraph(f"<b>{format_inr(total_sales, 2)}</b>", right_body),
+        Paragraph(f"<b>{format_inr(total_received, 2)}</b>", right_body),
+        Paragraph(f"<b>{format_inr(closing_balance, 2)}</b>", right_body),
     ])
 
     statement_table = Table(
@@ -1159,7 +1160,7 @@ def customer_record_payment(request, customer_id):
             'PAYMENT_CREATE',
             model_name='Customer',
             object_repr=str(customer),
-            details=f"Record Payment \u20B9{amount} | Date {payment_date} | "
+            details=f"Record Payment {format_inr(amount)} | Date {payment_date} | "
                     f"{'Trip ' + trip_id if trip_id and trip_id.isdigit() else 'Lumpsum auto-allocate'}",
         )
 
@@ -1243,9 +1244,9 @@ def customer_payment_group_edit(request, group_id):
             'PAYMENT_EDIT',
             model_name='Customer',
             object_repr=str(customer),
-            details=f"Edit lumpsum payment (group {group_id[:8]}) -> ₹{amount} | Date {payment_date}",
+            details=f"Edit lumpsum payment (group {group_id[:8]}) -> {format_inr(amount)} | Date {payment_date}",
         )
-        messages.success(request, f"Payment updated to ₹{amount:,.2f} successfully!")
+        messages.success(request, f"Payment updated to {format_inr(amount, 2)} successfully!")
         return redirect(next_url)
 
     payment_methods = PaymentMethod.objects.filter(is_active=True).order_by('name')
@@ -1290,9 +1291,9 @@ def customer_payment_group_delete(request, group_id):
             'PAYMENT_DELETE',
             model_name='TripPayment',
             object_repr=f"Lumpsum group {group_id[:8]}",
-            details=f"Deleted lumpsum payment ₹{total} ({len(rows)} rows) for {customer}",
+            details=f"Deleted lumpsum payment {format_inr(total)} ({len(rows)} rows) for {customer}",
         )
-        messages.success(request, f"Payment of ₹{total:,.2f} removed successfully!")
+        messages.success(request, f"Payment of {format_inr(total, 2)} removed successfully!")
         return redirect(next_url)
 
     context = {
@@ -1334,10 +1335,10 @@ def update_customer_opening_balance(request, customer_id):
                 request,
                 'OPENING_BALANCE_UPDATE',
                 obj=customer,
-                details=f"Opening balance changed \u20B9{old_balance} -> \u20B9{balance}",
+                details=f"Opening balance changed {format_inr(old_balance)} -> {format_inr(balance)}",
             )
             from django.contrib import messages
-            messages.success(request, f"Opening balance updated to ₹{balance:,.2f} successfully!")
+            messages.success(request, f"Opening balance updated to {format_inr(balance, 2)} successfully!")
         except (InvalidOperation, ValueError):
             from django.contrib import messages
             messages.error(request, "Invalid opening balance amount.")
@@ -1408,7 +1409,7 @@ def _statement_data_for_customer(customer, from_date, to_date, today_date):
                 'type': 'INWARD',
                 'description': (
                     f"Inward Supply ({material_name} - "
-                    f"{trip.quantity} × ₹{trip.rate})"
+                    f"{trip.quantity} × {format_inr(trip.rate)})"
                 ),
                 'debit': Decimal('0'),
                 'credit': trip.total_amount,
@@ -1421,7 +1422,7 @@ def _statement_data_for_customer(customer, from_date, to_date, today_date):
                 'type': 'SALE',
                 'description': (
                     f"{material_name} - "
-                    f"{trip.quantity} × ₹{trip.rate}"
+                    f"{trip.quantity} × {format_inr(trip.rate)}"
                 ),
                 'debit': trip.total_amount,
                 'credit': Decimal('0'),
@@ -1541,11 +1542,11 @@ def _statements_book_excel(statements, from_date, to_date):
             col = 1 + i * 2
             cell = ws.cell(row=summary_row, column=col, value=label)
             cell.font = F(bold=True, color='2563EB')
-            ws.cell(row=summary_row, column=col + 1, value=f"₹{value:,.2f}")
+            ws.cell(row=summary_row, column=col + 1, value=f"{format_inr(value, 2)}")
 
         # Transactions table
         head_row = 10
-        headers = ['Date', 'Type', 'Description', 'Destination', 'Debit (₹)', 'Credit (₹)', 'Balance (₹)']
+        headers = ['Date', 'Type', 'Description', 'Destination', 'Debit (Rs.)', 'Credit (Rs.)', 'Balance (Rs.)']
         for col, h in enumerate(headers, start=1):
             cell = ws.cell(row=head_row, column=col, value=h)
             cell.fill = header_fill
@@ -1675,12 +1676,12 @@ def _statements_book_pdf(statements, from_date, to_date):
 
         summary_cards = build_summary_cards(
             [
-                {'label': 'Opening Balance', 'value': f"₹{st['opening_balance']:,.2f}", 'color': '#2563eb'},
-                {'label': 'Period Sales', 'value': f"₹{st['total_sales']:,.2f}", 'color': '#16665a'},
-                {'label': 'Period Received', 'value': f"₹{st['total_received']:,.2f}", 'color': '#059669'},
+                {'label': 'Opening Balance', 'value': f"{format_inr(st['opening_balance'], 2)}", 'color': '#2563eb'},
+                {'label': 'Period Sales', 'value': f"{format_inr(st['total_sales'], 2)}", 'color': '#16665a'},
+                {'label': 'Period Received', 'value': f"{format_inr(st['total_received'], 2)}", 'color': '#059669'},
                 {
                     'label': 'Closing Balance',
-                    'value': f"₹{st['closing_balance']:,.2f}",
+                    'value': f"{format_inr(st['closing_balance'], 2)}",
                     'color': '#dc2626' if st['closing_balance'] > 0 else '#059669',
                     'sub': 'Amount Payable' if st['closing_balance'] > 0 else 'Settled / Advance',
                 },
@@ -1696,9 +1697,9 @@ def _statements_book_pdf(statements, from_date, to_date):
                 Paragraph('<b>Type</b>', header_center),
                 Paragraph('<b>Description</b>', header_style),
                 Paragraph('<b>Destination</b>', header_style),
-                Paragraph('<b>Debit (₹)</b>', header_right),
-                Paragraph('<b>Credit (₹)</b>', header_right),
-                Paragraph('<b>Balance (₹)</b>', header_right),
+                Paragraph('<b>Debit (Rs.)</b>', header_right),
+                Paragraph('<b>Credit (Rs.)</b>', header_right),
+                Paragraph('<b>Balance (Rs.)</b>', header_right),
             ]
         ]
 
@@ -1708,9 +1709,9 @@ def _statements_book_pdf(statements, from_date, to_date):
                 Paragraph(str(t['type']), center_body),
                 Paragraph('' if t['type'] == 'PAYMENT' else str(t['description']), body_style),
                 Paragraph('' if t['type'] == 'PAYMENT' else str(t.get('destination') or '—'), body_style),
-                Paragraph(f"₹{t['debit']:,.2f}" if t['debit'] else '-', right_body),
-                Paragraph(f"₹{t['credit']:,.2f}" if t['credit'] else '-', right_body),
-                Paragraph(f"₹{t['balance']:,.2f}", right_body),
+                Paragraph(f"{format_inr(t['debit'], 2)}" if t['debit'] else '-', right_body),
+                Paragraph(f"{format_inr(t['credit'], 2)}" if t['credit'] else '-', right_body),
+                Paragraph(f"{format_inr(t['balance'], 2)}", right_body),
             ])
 
         table_data.append([
@@ -1718,9 +1719,9 @@ def _statements_book_pdf(statements, from_date, to_date):
             Paragraph('', center_body),
             Paragraph('', body_style),
             Paragraph(f"{st['trip_count']} trips / {st['payment_count']} pays", body_style),
-            Paragraph(f"<b>₹{st['total_sales']:,.2f}</b>", right_body),
-            Paragraph(f"<b>₹{st['total_received']:,.2f}</b>", right_body),
-            Paragraph(f"<b>₹{st['closing_balance']:,.2f}</b>", right_body),
+            Paragraph(f"<b>{format_inr(st['total_sales'], 2)}</b>", right_body),
+            Paragraph(f"<b>{format_inr(st['total_received'], 2)}</b>", right_body),
+            Paragraph(f"<b>{format_inr(st['closing_balance'], 2)}</b>", right_body),
         ])
 
         statement_table = Table(
@@ -1745,12 +1746,12 @@ def _statements_book_pdf(statements, from_date, to_date):
     # Grand summary
     grand_cards = build_summary_cards(
         [
-            {'label': 'Total Opening', 'value': f"₹{total_opening:,.2f}", 'color': '#2563eb'},
-            {'label': 'Total Sales', 'value': f"₹{total_sales:,.2f}", 'color': '#16665a'},
-            {'label': 'Total Received', 'value': f"₹{total_received:,.2f}", 'color': '#059669'},
+            {'label': 'Total Opening', 'value': f"{format_inr(total_opening, 2)}", 'color': '#2563eb'},
+            {'label': 'Total Sales', 'value': f"{format_inr(total_sales, 2)}", 'color': '#16665a'},
+            {'label': 'Total Received', 'value': f"{format_inr(total_received, 2)}", 'color': '#059669'},
             {
                 'label': 'Total Closing (Payable)',
-                'value': f"₹{total_closing:,.2f}",
+                'value': f"{format_inr(total_closing, 2)}",
                 'color': '#dc2626' if total_closing > 0 else '#059669',
             },
         ],

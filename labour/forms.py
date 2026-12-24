@@ -1,4 +1,5 @@
 from decimal import Decimal
+from core.money import format_inr, EXCEL_INR_FORMAT_2, EXCEL_INR_FORMAT_0, EXCEL_NUMBER_FORMAT_2, EXCEL_NUMBER_FORMAT_0
 
 from django import forms
 from django.utils import timezone
@@ -44,13 +45,13 @@ class LabourForm(forms.ModelForm):
                 'class': 'input',
                 'min': 0,
                 'step': '0.01',
-                'placeholder': 'Full day rate (₹)',
+                'placeholder': 'Full day rate (Rs.)',
             }),
             'trip_rate': forms.NumberInput(attrs={
                 'class': 'input',
                 'min': 0,
                 'step': '0.01',
-                'placeholder': 'Per trip rate (₹)',
+                'placeholder': 'Per trip rate (Rs.)',
             }),
         }
 
@@ -89,7 +90,7 @@ class LabourTripGroupForm(forms.ModelForm):
     RATE_CHOICES = [100, 400, 450, 500]
 
     rate_preset = forms.ChoiceField(
-        choices=[('', 'Custom')] + [(str(r), f'₹{r}') for r in RATE_CHOICES],
+        choices=[('', 'Custom')] + [(str(r), f'{format_inr(r)}') for r in RATE_CHOICES],
         required=False,
         widget=forms.Select(attrs={
             'class': 'input',
@@ -122,8 +123,8 @@ class LabourTripGroupForm(forms.ModelForm):
         }
         labels = {
             'trip_count': 'Trip Count',
-            'rate_per_trip': 'Rate per Trip (₹)',
-            'trip_rate': 'Trip Rate (₹/trip)',
+            'rate_per_trip': 'Rate per Trip (Rs.)',
+            'trip_rate': 'Trip Rate (Rs./trip)',
         }
 
     def __init__(self, *args, category=None, keep_labourers=(), **kwargs):
@@ -162,7 +163,7 @@ class LabourHyvaTripForm(forms.Form):
     Supports MULTIPLE load types on one day — the user adds rows, each row
     being a (load type, trip count) line. Each line becomes its own
     LabourTripGroup on save (one group per load type, shared date+workers),
-    plus an optional daily bhatta (₹200) per selected labourer.
+    plus an optional daily bhatta (Rs.200) per selected labourer.
 
     The repeating rows are parsed in the view; this form validates the
     shared fields (date, labourers, bhatta, note).
@@ -180,7 +181,7 @@ class LabourHyvaTripForm(forms.Form):
     )
     bhatta = forms.BooleanField(
         required=False,
-        label=f'Bhatta (₹{BHATTA_AMOUNT}/day per labour)',
+        label=f'Bhatta ({format_inr(BHATTA_AMOUNT)}/day per labour)',
         help_text='Daily allowance — chaahithe ek behatta lagana ho toh check karo',
     )
     note = forms.CharField(
@@ -206,7 +207,7 @@ class LabourJcbTripForm(forms.Form):
 
     Same multi-load-line flow as Hyva (each line becomes its own
     LabourTripGroup sharing date+workers), but with JCB loading rates
-    and an optional daily bhatta (₹200) per selected operator.
+    and an optional daily bhatta (Rs.200) per selected operator.
     """
 
     BHATTA_AMOUNT = 200
@@ -223,7 +224,7 @@ class LabourJcbTripForm(forms.Form):
     )
     bhatta = forms.BooleanField(
         required=False,
-        label=f'Bhatta (₹{BHATTA_AMOUNT}/day per operator)',
+        label=f'Bhatta ({format_inr(BHATTA_AMOUNT)}/day per operator)',
         help_text='Daily allowance — chaahithe ek behatta lagana ho toh check karo',
     )
     advance = forms.DecimalField(
@@ -231,13 +232,13 @@ class LabourJcbTripForm(forms.Form):
         min_value=0,
         max_digits=12,
         decimal_places=2,
-        label='Advance (₹ per operator, optional)',
+        label='Advance (Rs. per operator, optional)',
         help_text='Ussi din ka advance — har selected operator ko itna advance save hoga',
         widget=forms.NumberInput(attrs={
             'class': 'input',
             'min': 0,
             'step': '0.01',
-            'placeholder': 'Advance ₹ (optional)',
+            'placeholder': 'Advance Rs. (optional)',
         }),
     )
     note = forms.CharField(
@@ -269,7 +270,7 @@ class LabourExtraPaymentForm(forms.ModelForm):
                 'class': 'input',
                 'min': 0,
                 'step': '0.01',
-                'placeholder': 'Amount in ₹',
+                'placeholder': 'Amount in Rs.',
             }),
             'note': forms.TextInput(attrs={
                 'class': 'input',
@@ -439,12 +440,12 @@ class LabourRoziForm(forms.ModelForm):
 
 class LabourMinimumEarningForm(forms.Form):
     hyva_amount = forms.DecimalField(
-        label='Hyva Driver minimum trip earning (₹)',
+        label='Hyva Driver minimum trip earning (Rs.)',
         max_digits=12, decimal_places=2, min_value=0,
         widget=forms.NumberInput(attrs={'class': 'input', 'step': '0.01'}),
     )
     jcb_amount = forms.DecimalField(
-        label='JCB Operator minimum trip earning (₹)',
+        label='JCB Operator minimum trip earning (Rs.)',
         max_digits=12, decimal_places=2, min_value=0,
         widget=forms.NumberInput(attrs={'class': 'input', 'step': '0.01'}),
     )

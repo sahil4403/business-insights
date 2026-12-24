@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 
+{% load money_tags %}
 {% block title %}Delete Payment - {{ trip.trip_code }}{% endblock %}
 
 {% block content %}
@@ -43,7 +44,7 @@
 
             <div class="app-row justify-between">
                 <span class="text-sm text-slate-500">Amount</span>
-                <span class="text-sm font-semibold text-slate-900 text-right">₹{{ payment.amount|floatformat:2 }}</span>
+                <span class="text-sm font-semibold text-slate-900 text-right">{% inr_icon %}{{ payment.amount|inr:2 }}</span>
             </div>
 
             <div class="app-row justify-between">

@@ -1,5 +1,6 @@
 {% extends "admin/change_list.html" %}
 
+{% load money_tags %}
 {% block result_list %}
 
 <div style="
@@ -10,8 +11,9 @@
     margin-bottom: 15px;
     font-size: 16px;
 ">
+    <style>.inr-ic{display:inline-block;width:1em;height:1em;vertical-align:-0.125em}</style>
     <strong>Total Expense:</strong>
-    ₹{{ total_expense|floatformat:2 }}
+    {% inr_icon %}{{ total_expense|inr:2 }}
 </div>
 
 {{ block.super }}

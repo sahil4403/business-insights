@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 
+{% load money_tags %}
 {% block title %}Payment Report{% endblock %}
 
 {% block scrolltopbar %}
@@ -142,7 +143,7 @@
                     <div class="flex-1 min-w-0">
                         <div class="flex items-baseline justify-between gap-2">
                             <span class="text-sm font-bold text-slate-900 truncate">{% if payment.customer %}{{ payment.customer.name }}{% else %}{{ payment.trip.customer.name|default:"On-Account" }}{% endif %}</span>
-                            <span class="text-sm font-bold text-brand-600 whitespace-nowrap">₹{{ payment.amount|floatformat:2 }}</span>
+                            <span class="text-sm font-bold text-brand-600 whitespace-nowrap">{% inr_icon %}{{ payment.amount|inr:2 }}</span>
                         </div>
                         <div class="flex items-center gap-1.5 mt-0.5 text-[11px] text-slate-500">
                             <span class="whitespace-nowrap">{{ payment.payment_date|date:"d M Y" }}</span>
@@ -214,7 +215,7 @@
                                     On-Account
                                 {% endif %}
                             </td>
-                            <td class="px-4 py-3 text-right font-bold text-brand-600">₹{{ payment.amount|floatformat:2 }}</td>
+                            <td class="px-4 py-3 text-right font-bold text-brand-600">{% inr_icon %}{{ payment.amount|inr:2 }}</td>
                             <td class="px-4 py-3">{{ payment.payment_method.name }}</td>
                             <td class="px-4 py-3 text-slate-500">{% if payment.reference_number %}{{ payment.reference_number }}{% else %}—{% endif %}</td>
                             <td class="px-4 py-3 text-slate-500 max-w-[220px]">{% if payment.notes %}{{ payment.notes }}{% else %}—{% endif %}</td>

@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 
+{% load money_tags %}
 {% block title %}{{ page_title }}{% endblock %}
 
 {% block head %}
@@ -99,27 +100,27 @@
         </div>
         <div class="stat-card">
             <div class="lb">Payable Amount</div>
-            <div class="vl">₹{{ data.grand.total_salary|floatformat:0 }}</div>
+            <div class="vl">{% inr_icon %}{{ data.grand.total_salary|inr:0 }}</div>
         </div>
         <div class="stat-card">
             <div class="lb">Not Counted</div>
-            <div class="vl">₹{{ data.grand.minimum_adjustment|floatformat:0 }}</div>
+            <div class="vl">{% inr_icon %}{{ data.grand.minimum_adjustment|inr:0 }}</div>
         </div>
         <div class="stat-card">
             <div class="lb">Advance</div>
-            <div class="vl">₹{{ data.grand.advance_total|floatformat:0 }}</div>
+            <div class="vl">{% inr_icon %}{{ data.grand.advance_total|inr:0 }}</div>
         </div>
         <div class="stat-card">
             <div class="lb">Trips</div>
-            <div class="vl">₹{{ data.grand.trip_total|floatformat:0 }}</div>
+            <div class="vl">{% inr_icon %}{{ data.grand.trip_total|inr:0 }}</div>
         </div>
         <div class="stat-card">
             <div class="lb">Extra / Rozi</div>
-            <div class="vl">₹{{ data.grand.extra_total|floatformat:0 }}</div>
+            <div class="vl">{% inr_icon %}{{ data.grand.extra_total|inr:0 }}</div>
         </div>
         <div class="stat-card">
             <div class="lb">Final</div>
-            <div class="vl">₹{{ data.grand.final_amount|floatformat:0 }}</div>
+            <div class="vl">{% inr_icon %}{{ data.grand.final_amount|inr:0 }}</div>
         </div>
     </div>
 
@@ -137,7 +138,7 @@
                         <th class="py-1.5 px-2 text-right">Trips</th>
                         <th class="py-1.5 px-2 text-right">Not Counted</th>
                         <th class="py-1.5 px-2 text-right">Extra/Rozi</th>
-                        <th class="py-1.5 px-2 text-right">Driver ₹</th>
+                        <th class="py-1.5 px-2 text-right">Driver {% inr_icon %}</th>
                         <th class="py-1.5 px-2 text-right">Advance</th>
                         <th class="py-1.5 px-2 text-right">Payable</th>
                         <th class="py-1.5 px-2 text-right">Final</th>
@@ -148,25 +149,25 @@
                     <tr class="cat-row hover:bg-slate-50 transition-colors">
                         <td class="py-2 px-2 font-bold text-slate-800">{{ c.label }}</td>
                         <td class="py-2 px-2 text-right text-slate-600">{{ c.workers }}</td>
-                        <td class="py-2 px-2 text-right rv pos">₹{{ c.trip_total|floatformat:0 }}</td>
-                        <td class="py-2 px-2 text-right rv neg">₹{{ c.minimum_adjustment|floatformat:0 }}</td>
-                        <td class="py-2 px-2 text-right rv pos">₹{{ c.extra_total|floatformat:0 }}</td>
-                        <td class="py-2 px-2 text-right rv pos">₹{{ c.driver_total|floatformat:0 }}</td>
-                        <td class="py-2 px-2 text-right rv neg">₹{{ c.advance_total|floatformat:0 }}</td>
-                        <td class="py-2 px-2 text-right rv pos">₹{{ c.total_salary|floatformat:0 }}</td>
-                        <td class="py-2 px-2 text-right font-bold text-slate-800">₹{{ c.final_amount|floatformat:0 }}</td>
+                        <td class="py-2 px-2 text-right rv pos">{% inr_icon %}{{ c.trip_total|inr:0 }}</td>
+                        <td class="py-2 px-2 text-right rv neg">{% inr_icon %}{{ c.minimum_adjustment|inr:0 }}</td>
+                        <td class="py-2 px-2 text-right rv pos">{% inr_icon %}{{ c.extra_total|inr:0 }}</td>
+                        <td class="py-2 px-2 text-right rv pos">{% inr_icon %}{{ c.driver_total|inr:0 }}</td>
+                        <td class="py-2 px-2 text-right rv neg">{% inr_icon %}{{ c.advance_total|inr:0 }}</td>
+                        <td class="py-2 px-2 text-right rv pos">{% inr_icon %}{{ c.total_salary|inr:0 }}</td>
+                        <td class="py-2 px-2 text-right font-bold text-slate-800">{% inr_icon %}{{ c.final_amount|inr:0 }}</td>
                     </tr>
                     {% endfor %}
                     <tr class="total-row border-t border-slate-200">
                         <td class="py-2 px-2 font-bold text-slate-800">TOTAL</td>
                         <td class="py-2 px-2 text-right font-bold text-slate-800">{{ data.grand.workers }}</td>
-                        <td class="py-2 px-2 text-right font-bold text-slate-800">₹{{ data.grand.trip_total|floatformat:0 }}</td>
-                        <td class="py-2 px-2 text-right font-bold text-slate-800">₹{{ data.grand.minimum_adjustment|floatformat:0 }}</td>
-                        <td class="py-2 px-2 text-right font-bold text-slate-800">₹{{ data.grand.extra_total|floatformat:0 }}</td>
-                        <td class="py-2 px-2 text-right font-bold text-slate-800">₹{{ data.grand.driver_total|floatformat:0 }}</td>
-                        <td class="py-2 px-2 text-right font-bold text-slate-800">₹{{ data.grand.advance_total|floatformat:0 }}</td>
-                        <td class="py-2 px-2 text-right font-bold text-slate-800">₹{{ data.grand.total_salary|floatformat:0 }}</td>
-                        <td class="py-2 px-2 text-right font-bold text-slate-800">₹{{ data.grand.final_amount|floatformat:0 }}</td>
+                        <td class="py-2 px-2 text-right font-bold text-slate-800">{% inr_icon %}{{ data.grand.trip_total|inr:0 }}</td>
+                        <td class="py-2 px-2 text-right font-bold text-slate-800">{% inr_icon %}{{ data.grand.minimum_adjustment|inr:0 }}</td>
+                        <td class="py-2 px-2 text-right font-bold text-slate-800">{% inr_icon %}{{ data.grand.extra_total|inr:0 }}</td>
+                        <td class="py-2 px-2 text-right font-bold text-slate-800">{% inr_icon %}{{ data.grand.driver_total|inr:0 }}</td>
+                        <td class="py-2 px-2 text-right font-bold text-slate-800">{% inr_icon %}{{ data.grand.advance_total|inr:0 }}</td>
+                        <td class="py-2 px-2 text-right font-bold text-slate-800">{% inr_icon %}{{ data.grand.total_salary|inr:0 }}</td>
+                        <td class="py-2 px-2 text-right font-bold text-slate-800">{% inr_icon %}{{ data.grand.final_amount|inr:0 }}</td>
                     </tr>
                 </tbody>
             </table>
@@ -186,7 +187,7 @@
                         <th class="py-1.5 px-2 text-right">Trips</th>
                         <th class="py-1.5 px-2 text-right">Not Counted</th>
                         <th class="py-1.5 px-2 text-right">Extra/Rozi</th>
-                        <th class="py-1.5 px-2 text-right">Driver ₹</th>
+                        <th class="py-1.5 px-2 text-right">Driver {% inr_icon %}</th>
                         <th class="py-1.5 px-2 text-right">Advance</th>
                         <th class="py-1.5 px-2 text-right">Payable</th>
                         <th class="py-1.5 px-2 text-right">Final</th>
@@ -196,13 +197,13 @@
                     {% for p in people %}{% if p.category == c.code %}
                     <tr class="cat-row hover:bg-slate-50 transition-colors">
                         <td class="py-2 px-2 font-semibold text-slate-700"><a href="{% url 'labour:detail' p.labour.id %}" class="text-brand-700 no-underline hover:underline">{{ p.labour.name }}</a></td>
-                        <td class="py-2 px-2 text-right rv pos">₹{{ p.trip_total|floatformat:0 }}</td>
-                        <td class="py-2 px-2 text-right rv neg">₹{{ p.minimum_adjustment|floatformat:0 }}</td>
-                        <td class="py-2 px-2 text-right rv pos">₹{{ p.extra_total|floatformat:0 }}</td>
-                        <td class="py-2 px-2 text-right rv pos">₹{{ p.driver_total|floatformat:0 }}</td>
-                        <td class="py-2 px-2 text-right rv neg">₹{{ p.advance_total|floatformat:0 }}</td>
-                        <td class="py-2 px-2 text-right rv pos">₹{{ p.total_salary|floatformat:0 }}</td>
-                        <td class="py-2 px-2 text-right font-bold text-slate-800">₹{{ p.final_amount|floatformat:0 }}</td>
+                        <td class="py-2 px-2 text-right rv pos">{% inr_icon %}{{ p.trip_total|inr:0 }}</td>
+                        <td class="py-2 px-2 text-right rv neg">{% inr_icon %}{{ p.minimum_adjustment|inr:0 }}</td>
+                        <td class="py-2 px-2 text-right rv pos">{% inr_icon %}{{ p.extra_total|inr:0 }}</td>
+                        <td class="py-2 px-2 text-right rv pos">{% inr_icon %}{{ p.driver_total|inr:0 }}</td>
+                        <td class="py-2 px-2 text-right rv neg">{% inr_icon %}{{ p.advance_total|inr:0 }}</td>
+                        <td class="py-2 px-2 text-right rv pos">{% inr_icon %}{{ p.total_salary|inr:0 }}</td>
+                        <td class="py-2 px-2 text-right font-bold text-slate-800">{% inr_icon %}{{ p.final_amount|inr:0 }}</td>
                     </tr>
                     {% endif %}{% endfor %}
                 </tbody>
@@ -228,12 +229,12 @@
                             {% for item in day.items %}
                             <tr class="border-t border-slate-100">
                                 <td class="py-1.5 px-2 text-slate-600">{{ day.date|date:"d-M-Y" }}</td>
-                                <td class="py-1.5 px-2 text-slate-700">{{ item.label }} ×{{ item.trip_count }} = ₹{{ item.amount|floatformat:2 }}{% if item.below_minimum %} <span class="text-[9px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded px-1 py-0.5">Not counted</span>{% endif %}</td>
+                                <td class="py-1.5 px-2 text-slate-700">{{ item.label }} ×{{ item.trip_count }} = {% inr_icon %}{{ item.amount|inr:2 }}{% if item.below_minimum %} <span class="text-[9px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded px-1 py-0.5">Not counted</span>{% endif %}</td>
                                 {% if forloop.first %}
-                                <td class="py-1.5 px-2 text-right rv">₹{{ day.trip_total|floatformat:2 }}</td>
-                                <td class="py-1.5 px-2 text-right rv">{% for threshold in day.thresholds %}₹{{ threshold|floatformat:0 }}{% if not forloop.last %} / {% endif %}{% endfor %}</td>
-                                <td class="py-1.5 px-2 text-right rv">₹{{ day.bhatta_total|floatformat:2 }}</td>
-                                <td class="py-1.5 px-2 text-right rv neg">₹{{ day.not_counted|floatformat:2 }}</td>
+                                <td class="py-1.5 px-2 text-right rv">{% inr_icon %}{{ day.trip_total|inr:2 }}</td>
+                                <td class="py-1.5 px-2 text-right rv">{% for threshold in day.thresholds %}{% inr_icon %}{{ threshold|inr:0 }}{% if not forloop.last %} / {% endif %}{% endfor %}</td>
+                                <td class="py-1.5 px-2 text-right rv">{% inr_icon %}{{ day.bhatta_total|inr:2 }}</td>
+                                <td class="py-1.5 px-2 text-right rv neg">{% inr_icon %}{{ day.not_counted|inr:2 }}</td>
                                 {% else %}
                                 <td class="py-1.5 px-2"></td>
                                 <td class="py-1.5 px-2"></td>
@@ -245,7 +246,7 @@
                         {% endfor %}
                         <tr class="border-t border-slate-200 total-row">
                             <td class="py-1.5 px-2 font-bold text-slate-800" colspan="5">TOTAL</td>
-                            <td class="py-1.5 px-2 text-right font-bold text-slate-800">₹{{ p.minimum_adjustment|floatformat:2 }}</td>
+                            <td class="py-1.5 px-2 text-right font-bold text-slate-800">{% inr_icon %}{{ p.minimum_adjustment|inr:2 }}</td>
                         </tr>
                     </tbody>
                 </table>

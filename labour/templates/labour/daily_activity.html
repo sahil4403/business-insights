@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 
+{% load money_tags %}
 {% block title %}{{ page_title }}{% endblock %}
 
 {% block head %}
@@ -146,28 +147,28 @@
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3">
                 <div class="stat-card">
                     <div class="lb">Trips</div>
-                    <div class="vl">₹{{ data.trip_total|floatformat:0 }}</div>
+                    <div class="vl">{% inr_icon %}{{ data.trip_total|inr:0 }}</div>
                     <div class="sub">{{ data.trip_count_total }} trips</div>
                 </div>
                 <div class="stat-card">
                     <div class="lb">Rozi/Bhatta</div>
-                    <div class="vl">₹{{ data.extra_total|floatformat:0 }}</div>
+                    <div class="vl">{% inr_icon %}{{ data.extra_total|inr:0 }}</div>
                 </div>
                 <div class="stat-card">
                     <div class="lb">Advances</div>
-                    <div class="vl">₹{{ data.advance_total|floatformat:0 }}</div>
+                    <div class="vl">{% inr_icon %}{{ data.advance_total|inr:0 }}</div>
                 </div>
                 <div class="stat-card">
                     <div class="lb">Driver Pmt</div>
-                    <div class="vl">₹{{ data.driver_total|floatformat:0 }}</div>
+                    <div class="vl">{% inr_icon %}{{ data.driver_total|inr:0 }}</div>
                 </div>
                 <div class="stat-card">
                     <div class="lb">Settle Cash</div>
-                    <div class="vl">₹{{ data.settle_cash|floatformat:0 }}</div>
+                    <div class="vl">{% inr_icon %}{{ data.settle_cash|inr:0 }}</div>
                 </div>
                 <div class="stat-card">
                     <div class="lb">Settle Deduct</div>
-                    <div class="vl">₹{{ data.settle_deduct|floatformat:0 }}</div>
+                    <div class="vl">{% inr_icon %}{{ data.settle_deduct|inr:0 }}</div>
                 </div>
             </div>
         </div>
@@ -193,7 +194,7 @@
                     <tr class="border-b border-slate-100 last:border-none">
                         <td class="py-1.5 pl-1 font-bold text-slate-700">{{ label }}</td>
                         <td class="py-1.5 text-right text-slate-500">{{ info.count }} trip{{ info.count|pluralize }}</td>
-                        <td class="py-1.5 pr-1 text-right font-bold text-brand-700">₹{{ info.amount|floatformat:0 }}</td>
+                        <td class="py-1.5 pr-1 text-right font-bold text-brand-700">{% inr_icon %}{{ info.amount|inr:0 }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -219,9 +220,9 @@
                 {% for row in data.day_list %}
                 <tr class="day-row" onclick="days_toggle(this)">
                     <td class="py-2 pl-2 font-semibold text-slate-700">{{ row.date|date:'d M Y' }}</td>
-                    <td class="py-2 text-right rv pos">₹{{ row.trips|floatformat:0 }}</td>
-                    <td class="py-2 text-right rv pos">₹{{ row.extra|floatformat:0 }}</td>
-                    <td class="py-2 text-right rv neg">₹{{ row.advance|floatformat:0 }}</td>
+                    <td class="py-2 text-right rv pos">{% inr_icon %}{{ row.trips|inr:0 }}</td>
+                    <td class="py-2 text-right rv pos">{% inr_icon %}{{ row.extra|inr:0 }}</td>
+                    <td class="py-2 text-right rv neg">{% inr_icon %}{{ row.advance|inr:0 }}</td>
                     <td class="py-2 pr-2 text-right day-chev">›</td>
                 </tr>
                 <tr class="day-detail">
@@ -302,7 +303,7 @@
                                     <tbody>
                                         {% for r in row.rozi_tables.mistri %}
                                         {% if r.gap_before %}<tr aria-hidden="true"><td colspan="4" class="p-0" style="height:0.5rem;"></td></tr>{% endif %}
-                                        <tr class="border-t border-slate-100"><td class="py-0.5">{{ r.sr }})</td><td class="py-0.5 font-semibold">{{ r.name }}</td><td class="py-0.5 text-right">₹{{ r.rozi|floatformat:0 }}</td><td class="py-0.5 text-right">₹{{ r.advance|floatformat:0 }}</td></tr>
+                                        <tr class="border-t border-slate-100"><td class="py-0.5">{{ r.sr }})</td><td class="py-0.5 font-semibold">{{ r.name }}</td><td class="py-0.5 text-right">{% inr_icon %}{{ r.rozi|inr:0 }}</td><td class="py-0.5 text-right">{% inr_icon %}{{ r.advance|inr:0 }}</td></tr>
                                         {% endfor %}
                                     </tbody>
                                 </table>
@@ -316,7 +317,7 @@
                                     <tbody>
                                         {% for r in row.rozi_tables.tractor %}
                                         {% if r.gap_before %}<tr aria-hidden="true"><td colspan="4" class="p-0" style="height:0.5rem;"></td></tr>{% endif %}
-                                        <tr class="border-t border-slate-100"><td class="py-0.5">{{ r.sr }})</td><td class="py-0.5 font-semibold">{{ r.name }}</td><td class="py-0.5 text-right">₹{{ r.rozi|floatformat:0 }}</td><td class="py-0.5 text-right">₹{{ r.advance|floatformat:0 }}</td></tr>
+                                        <tr class="border-t border-slate-100"><td class="py-0.5">{{ r.sr }})</td><td class="py-0.5 font-semibold">{{ r.name }}</td><td class="py-0.5 text-right">{% inr_icon %}{{ r.rozi|inr:0 }}</td><td class="py-0.5 text-right">{% inr_icon %}{{ r.advance|inr:0 }}</td></tr>
                                         {% endfor %}
                                     </tbody>
                                 </table>
@@ -330,7 +331,7 @@
                                     <tbody>
                                         {% for r in row.rozi_tables.hyva_jcb %}
                                         {% if r.gap_before %}<tr aria-hidden="true"><td colspan="4" class="p-0" style="height:0.5rem;"></td></tr>{% endif %}
-                                        <tr class="border-t border-slate-100"><td class="py-0.5">{{ r.sr }})</td><td class="py-0.5 font-semibold">{{ r.name }}</td><td class="py-0.5 text-right">₹{{ r.rozi|floatformat:0 }}</td><td class="py-0.5 text-right">₹{{ r.advance|floatformat:0 }}</td></tr>
+                                        <tr class="border-t border-slate-100"><td class="py-0.5">{{ r.sr }})</td><td class="py-0.5 font-semibold">{{ r.name }}</td><td class="py-0.5 text-right">{% inr_icon %}{{ r.rozi|inr:0 }}</td><td class="py-0.5 text-right">{% inr_icon %}{{ r.advance|inr:0 }}</td></tr>
                                         {% endfor %}
                                     </tbody>
                                 </table>
@@ -340,7 +341,7 @@
                             <div class="dd-block dd-sec">
                                 <div class="dd-title">Settlements ({{ row.day_settlements|length }})</div>
                                 {% for s in row.day_settlements %}
-                                <div class="dd-item"><span class="t">🤝 {{ s.labour.name }} · Cash ₹{{ s.cash_paid|floatformat:0 }}</span><span class="rv pos">₹{{ s.total_salary|floatformat:0 }}</span></div>
+                                <div class="dd-item"><span class="t">🤝 {{ s.labour.name }} · Cash {% inr_icon %}{{ s.cash_paid|inr:0 }}</span><span class="rv pos">{% inr_icon %}{{ s.total_salary|inr:0 }}</span></div>
                                 {% endfor %}
                             </div>
                             {% endif %}
@@ -352,7 +353,7 @@
                         <div class="dd-block border-t border-slate-100">
                             <div class="dd-title">Driver Payments (period range)</div>
                             {% for d in data.driver_pmts %}
-                            <div class="dd-item"><span class="t">🚗 {{ d.labour.name }} · {{ d.period_start|date:'d M' }} → {{ d.period_end|date:'d M' }}</span><span class="rv pos">₹{{ d.amount|floatformat:0 }}</span></div>
+                            <div class="dd-item"><span class="t">🚗 {{ d.labour.name }} · {{ d.period_start|date:'d M' }} → {{ d.period_end|date:'d M' }}</span><span class="rv pos">{% inr_icon %}{{ d.amount|inr:0 }}</span></div>
                             {% endfor %}
                         </div>
                         {% endif %}
@@ -363,9 +364,9 @@
             <tfoot>
                 <tr class="border-t border-slate-200">
                     <td class="py-2 pl-2 font-bold text-slate-800">TOTAL</td>
-                    <td class="py-2 text-right font-bold text-slate-800">₹{{ data.grand_trips|floatformat:0 }}</td>
-                    <td class="py-2 text-right font-bold text-slate-800">₹{{ data.grand_extra|floatformat:0 }}</td>
-                    <td class="py-2 text-right font-bold text-slate-800">₹{{ data.grand_advance|floatformat:0 }}</td>
+                    <td class="py-2 text-right font-bold text-slate-800">{% inr_icon %}{{ data.grand_trips|inr:0 }}</td>
+                    <td class="py-2 text-right font-bold text-slate-800">{% inr_icon %}{{ data.grand_extra|inr:0 }}</td>
+                    <td class="py-2 text-right font-bold text-slate-800">{% inr_icon %}{{ data.grand_advance|inr:0 }}</td>
                     <td class="py-2 pr-2"></td>
                 </tr>
             </tfoot>

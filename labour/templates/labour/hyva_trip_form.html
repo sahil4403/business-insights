@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 
+{% load money_tags %}
 {% block title %}{{ page_title }}{% endblock %}
 
 {% block head %}
@@ -88,7 +89,7 @@
 
             <label class="bhatta-chip w-full cursor-pointer py-2.5 px-3 rounded-xl bg-slate-50 border border-slate-200">
                 {{ form.bhatta }}
-                <span class="text-sm font-semibold text-slate-700">Bhatta ₹{{ form.BHATTA_AMOUNT }}/day per worker</span>
+                <span class="text-sm font-semibold text-slate-700">Bhatta {% inr_icon %}{{ form.BHATTA_AMOUNT|inr }}/day per worker</span>
             </label>
         </div>
 
@@ -125,7 +126,7 @@
                 <div class="lbl">Estimated Total</div>
                 <div class="text-[12px] opacity-85" id="per-labour-hint">Load lines & workers chuno</div>
             </div>
-            <div class="val num">₹<span id="total-val">0</span></div>
+            <div class="val num">{% inr_icon %}<span id="total-val">0</span></div>
         </div>
 
         <div class="flex gap-2 pt-4 pb-24">
@@ -150,7 +151,7 @@
         div.className = 'trip-row';
         var optHtml = '<option value="">— Load type —</option>';
         Object.keys(rateMap).forEach(function (c) {
-            var lbl = (labelMap[c] || c) + ' · ₹' + rateMap[c] + '/trip';
+            var lbl = (labelMap[c] || c) + ' · Rs. ' + inrFormatAuto(rateMap[c]) + '/trip';
             var selected = (c === sel) ? ' selected' : '';
             optHtml += '<option value="' + c + '"' + selected + '>' + lbl + '</option>';
         });
@@ -201,13 +202,13 @@
         var bhattaOn = bhattaInput && bhattaInput.checked;
         var workers = selectedCount();
         var bhattaTotal = bhattaOn ? (200 * workers) : 0;
-        document.getElementById('total-val').textContent = (total + bhattaTotal).toFixed(0);
+        document.getElementById('total-val').textContent = inrFormat(total + bhattaTotal, 0);
         var hint = document.getElementById('per-labour-hint');
         if (nLines === 0) {
             hint.textContent = 'Load lines & workers chuno';
         } else {
-            var base = '₹' + total.toFixed(0) + ' / ' + (workers || '?') + ' workers';
-            if (bhattaOn) base += ' · bhatta ₹' + bhattaTotal.toFixed(0);
+            var base = 'Rs. ' + inrFormat(total, 0) + ' / ' + (workers || '?') + ' workers';
+            if (bhattaOn) base += ' · bhatta Rs. ' + inrFormat(bhattaTotal, 0);
             hint.textContent = base;
         }
     }

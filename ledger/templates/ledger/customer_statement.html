@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load money_tags %}
 {% load static %}
 
 {% block title %}{{ customer.name }} - Customer Statement{% endblock %}
@@ -89,7 +90,7 @@
 
             <div class="stmt-balance-callout {% if closing_balance > 0 %}is-due{% else %}is-clear{% endif %}">
                 <span class="stmt-balance-label">Outstanding Balance</span>
-                <span class="stmt-balance-value">₹{{ closing_balance|floatformat:2 }}</span>
+                <span class="stmt-balance-value">{% inr_icon %}{{ closing_balance|inr:2 }}</span>
                 <span class="stmt-balance-status">
                     {% if closing_balance > 0 %}
                         Payment due
@@ -148,7 +149,7 @@
                     <span class="stmt-kpi-ic" aria-hidden="true"><svg class="si"><use href="#i-wallet"/></svg></span>
                 {% endif %}
             </div>
-            <span class="stmt-kpi-val">₹{{ opening_balance|floatformat:2 }}</span>
+            <span class="stmt-kpi-val">{% inr_icon %}{{ opening_balance|inr:2 }}</span>
             <span class="stmt-kpi-note">Starting balance</span>
         </article>
         <article class="stmt-kpi stmt-kpi-billed stmt-enter" style="--i:3">
@@ -156,7 +157,7 @@
                 <span class="stmt-kpi-label">Total Billed</span>
                 <span class="stmt-kpi-ic" aria-hidden="true"><svg class="si"><use href="#i-receipt"/></svg></span>
             </div>
-            <span class="stmt-kpi-val">₹{{ total_sales|floatformat:2 }}</span>
+            <span class="stmt-kpi-val">{% inr_icon %}{{ total_sales|inr:2 }}</span>
             <span class="stmt-kpi-note">Sales in this view</span>
         </article>
         <article class="stmt-kpi stmt-kpi-paid stmt-enter" style="--i:4">
@@ -164,7 +165,7 @@
                 <span class="stmt-kpi-label">Total Paid</span>
                 <span class="stmt-kpi-ic" aria-hidden="true"><svg class="si"><use href="#i-trend-up"/></svg></span>
             </div>
-            <span class="stmt-kpi-val">₹{{ total_received|floatformat:2 }}</span>
+            <span class="stmt-kpi-val">{% inr_icon %}{{ total_received|inr:2 }}</span>
             <span class="stmt-kpi-note">Payments received</span>
         </article>
         <article class="stmt-kpi stmt-kpi-due {% if closing_balance > 0 %}is-due{% endif %} stmt-enter" style="--i:5">
@@ -172,7 +173,7 @@
                 <span class="stmt-kpi-label">Balance Due</span>
                 <span class="stmt-kpi-ic" aria-hidden="true"><svg class="si"><use href="#i-chart"/></svg></span>
             </div>
-            <span class="stmt-kpi-val">₹{{ closing_balance|floatformat:2 }}</span>
+            <span class="stmt-kpi-val">{% inr_icon %}{{ closing_balance|inr:2 }}</span>
             <span class="stmt-kpi-note">
                 {% if closing_balance > 0 %}
                     Amount payable
@@ -219,7 +220,7 @@
                 <span class="stmt-mat-name">{{ row.material__name }}</span>
                 <span class="stmt-mat-foot">
                     <span class="stmt-mat-qty"><strong>{{ row.total_qty|floatformat:"-2" }}</strong><small>qty</small></span>
-                    <span class="stmt-mat-meta">{{ row.trip_count }} trip{{ row.trip_count|pluralize }}<span class="amt">₹{{ row.total_amount|floatformat:0 }}</span></span>
+                    <span class="stmt-mat-meta">{{ row.trip_count }} trip{{ row.trip_count|pluralize }}<span class="amt">{% inr_icon %}{{ row.total_amount|inr:0 }}</span></span>
                 </span>
             </a>
             {% endfor %}
@@ -267,7 +268,7 @@
                     {% if row.is_inward %}<span class="stmt-tag stmt-tag-amber">In</span>{% endif %}
                 </span>
                 <span class="stmt-vqty">{{ row.total_qty|floatformat:"-2" }}</span>
-                <span class="stmt-vmeta">{{ row.trip_count }} trip{{ row.trip_count|pluralize }} <span class="dot">·</span> ₹{{ row.total_amount|floatformat:0 }}</span>
+                <span class="stmt-vmeta">{{ row.trip_count }} trip{{ row.trip_count|pluralize }} <span class="dot">·</span> {% inr_icon %}{{ row.total_amount|inr:0 }}</span>
             </a>
             {% endfor %}
         </div>
@@ -398,7 +399,7 @@
                             {% else %}
                                 <span class="stmt-badge stmt-badge-received">Payment Recvd</span>
                             {% endif %}
-                            <span class="stmt-mrow-bal">Bal ₹{{ transaction.balance|floatformat:2 }}</span>
+                            <span class="stmt-mrow-bal">Bal {% inr_icon %}{{ transaction.balance|inr:2 }}</span>
                         </div>
 
                         <h3 class="stmt-mrow-desc">{{ transaction.description }}</h3>
@@ -412,10 +413,10 @@
                         <div class="stmt-mrow-foot">
                             <div class="stmt-mrow-amounts">
                                 {% if transaction.debit %}
-                                    <span class="stmt-mrow-amt is-debit">−₹{{ transaction.debit|floatformat:2 }}</span>
+                                    <span class="stmt-mrow-amt is-debit">−{% inr_icon %}{{ transaction.debit|inr:2 }}</span>
                                 {% endif %}
                                 {% if transaction.credit %}
-                                    <span class="stmt-mrow-amt is-credit">+₹{{ transaction.credit|floatformat:2 }}</span>
+                                    <span class="stmt-mrow-amt is-credit">+{% inr_icon %}{{ transaction.credit|inr:2 }}</span>
                                 {% endif %}
                                 {% if not transaction.debit and not transaction.credit %}
                                     <span class="stmt-mrow-amt is-empty">—</span>
@@ -429,7 +430,7 @@
                                         View
                                     </a>
                                     {% if not request.is_viewer and transaction.type == 'SALE' and transaction.outstanding > 0 %}
-                                        <a href="{% url 'trips:payment_create' transaction.trip_id %}?next={{ request.get_full_path|urlencode }}" class="stmt-act is-primary" title="Record Payment for this Trip">Pay ₹{{ transaction.outstanding|floatformat:0 }}</a>
+                                        <a href="{% url 'trips:payment_create' transaction.trip_id %}?next={{ request.get_full_path|urlencode }}" class="stmt-act is-primary" title="Record Payment for this Trip">Pay {% inr_icon %}{{ transaction.outstanding|inr:0 }}</a>
                                     {% endif %}
                                 </div>
                             {% elif transaction.type == 'PAYMENT' %}
@@ -449,7 +450,7 @@
                                                 <div class="stmt-merged-pop">
                                                     {% for mp in transaction.merged_payments %}
                                                         <div class="stmt-merged-item">
-                                                            <span class="stmt-merged-amt">₹{{ mp.amount|floatformat:2 }}{% if mp.trip_code %} <span class="stmt-merged-code">· {{ mp.trip_code }}</span>{% endif %}</span>
+                                                            <span class="stmt-merged-amt">{% inr_icon %}{{ mp.amount|inr:2 }}{% if mp.trip_code %} <span class="stmt-merged-code">· {{ mp.trip_code }}</span>{% endif %}</span>
                                                         </div>
                                                     {% endfor %}
                                                 </div>
@@ -474,7 +475,7 @@
                                             <div class="stmt-merged-pop">
                                                 {% for mp in transaction.merged_payments %}
                                                     <div class="stmt-merged-item">
-                                                        <span class="stmt-merged-amt">₹{{ mp.amount|floatformat:2 }}{% if mp.trip_code %} <span class="stmt-merged-code">· {{ mp.trip_code }}</span>{% endif %}</span>
+                                                        <span class="stmt-merged-amt">{% inr_icon %}{{ mp.amount|inr:2 }}{% if mp.trip_code %} <span class="stmt-merged-code">· {{ mp.trip_code }}</span>{% endif %}</span>
                                                         {% if not request.is_viewer %}
                                                         <span class="stmt-merged-links">
                                                             <a href="{% url 'trips:payment_edit' mp.id %}?next={{ request.get_full_path|urlencode }}" class="stmt-mini-link">Edit</a>
@@ -508,9 +509,9 @@
                             <th scope="col">Type</th>
                             <th scope="col">Description</th>
                             <th scope="col">Destination</th>
-                            <th scope="col" class="is-right">Debit (₹)</th>
-                            <th scope="col" class="is-right">Credit (₹)</th>
-                            <th scope="col" class="is-right">Balance (₹)</th>
+                            <th scope="col" class="is-right">Debit ({% inr_icon %})</th>
+                            <th scope="col" class="is-right">Credit ({% inr_icon %})</th>
+                            <th scope="col" class="is-right">Balance ({% inr_icon %})</th>
                             <th scope="col" class="is-right">Actions</th>
                         </tr>
                     </thead>
@@ -545,12 +546,12 @@
                                     {% endif %}
                                 </td>
                                 <td class="stmt-td-amt {% if transaction.debit %}is-debit{% else %}is-empty{% endif %}">
-                                    {% if transaction.debit %}₹{{ transaction.debit|floatformat:2 }}{% else %}—{% endif %}
+                                    {% if transaction.debit %}{% inr_icon %}{{ transaction.debit|inr:2 }}{% else %}—{% endif %}
                                 </td>
                                 <td class="stmt-td-amt {% if transaction.credit %}is-credit{% else %}is-empty{% endif %}">
-                                    {% if transaction.credit %}₹{{ transaction.credit|floatformat:2 }}{% else %}—{% endif %}
+                                    {% if transaction.credit %}{% inr_icon %}{{ transaction.credit|inr:2 }}{% else %}—{% endif %}
                                 </td>
-                                <td class="stmt-td-bal">₹{{ transaction.balance|floatformat:2 }}</td>
+                                <td class="stmt-td-bal">{% inr_icon %}{{ transaction.balance|inr:2 }}</td>
                                 <td class="stmt-td-actions">
                                     <div class="stmt-actions">
                                         {% if transaction.type == 'SALE' or transaction.type == 'VENDOR_SUPPLY' %}
@@ -559,7 +560,7 @@
                                                 View
                                             </a>
                                             {% if not request.is_viewer and transaction.type == 'SALE' and transaction.outstanding > 0 %}
-                                                <a href="{% url 'trips:payment_create' transaction.trip_id %}?next={{ request.get_full_path|urlencode }}" class="stmt-act is-primary" title="Record Payment for this Trip">Pay ₹{{ transaction.outstanding|floatformat:0 }}</a>
+                                                <a href="{% url 'trips:payment_create' transaction.trip_id %}?next={{ request.get_full_path|urlencode }}" class="stmt-act is-primary" title="Record Payment for this Trip">Pay {% inr_icon %}{{ transaction.outstanding|inr:0 }}</a>
                                             {% endif %}
                                         {% elif transaction.type == 'PAYMENT' %}
                                             {% if transaction.payment_group %}
@@ -576,7 +577,7 @@
                                                         <div class="stmt-merged-pop">
                                                             {% for mp in transaction.merged_payments %}
                                                                 <div class="stmt-merged-item">
-                                                                    <span class="stmt-merged-amt">₹{{ mp.amount|floatformat:2 }}{% if mp.trip_code %} <span class="stmt-merged-code">· {{ mp.trip_code }}</span>{% endif %}</span>
+                                                                    <span class="stmt-merged-amt">{% inr_icon %}{{ mp.amount|inr:2 }}{% if mp.trip_code %} <span class="stmt-merged-code">· {{ mp.trip_code }}</span>{% endif %}</span>
                                                                 </div>
                                                             {% endfor %}
                                                         </div>
@@ -596,7 +597,7 @@
                                                     <div class="stmt-merged-pop">
                                                         {% for mp in transaction.merged_payments %}
                                                             <div class="stmt-merged-item">
-                                                                <span class="stmt-merged-amt">₹{{ mp.amount|floatformat:2 }}{% if mp.trip_code %} <span class="stmt-merged-code">· {{ mp.trip_code }}</span>{% endif %}</span>
+                                                                <span class="stmt-merged-amt">{% inr_icon %}{{ mp.amount|inr:2 }}{% if mp.trip_code %} <span class="stmt-merged-code">· {{ mp.trip_code }}</span>{% endif %}</span>
                                                                 {% if not request.is_viewer %}
                                                                 <span class="stmt-merged-links">
                                                                     <a href="{% url 'trips:payment_edit' mp.id %}?next={{ request.get_full_path|urlencode }}" class="stmt-mini-link">Edit</a>
@@ -691,7 +692,7 @@
                     </option>
                     {% for t in unpaid_trips %}
                         <option value="{{ t.id }}" data-outstanding="{{ t.outstanding_amount }}" data-tripcode="{{ t.trip_code }}">
-                            {{ t.trip_code }} ({{ t.trip_date|date:"d-M-Y" }}) — Pending: ₹{{ t.outstanding_amount|floatformat:2 }}
+                            {{ t.trip_code }} ({{ t.trip_date|date:"d-M-Y" }}) — Pending: {% inr_icon %}{{ t.outstanding_amount|inr:2 }}
                         </option>
                     {% endfor %}
                 </select>
@@ -701,7 +702,7 @@
             </div>
 
             <div class="stmt-field">
-                <label class="stmt-label" for="modal_amount">Payment Amount (₹) <span class="req" aria-hidden="true">*</span></label>
+                <label class="stmt-label" for="modal_amount">Payment Amount ({% inr_icon %}) <span class="req" aria-hidden="true">*</span></label>
                 <input type="number" step="0.01" min="0.01" name="amount" id="modal_amount" placeholder="Enter amount manually" required class="stmt-input">
             </div>
 
@@ -761,7 +762,7 @@
             <input type="hidden" name="next" value="{{ request.get_full_path }}">
 
             <div class="stmt-field">
-                <label class="stmt-label" for="modal_opening_balance">Last Outstanding / Opening Balance (₹) <span class="req" aria-hidden="true">*</span></label>
+                <label class="stmt-label" for="modal_opening_balance">Last Outstanding / Opening Balance ({% inr_icon %}) <span class="req" aria-hidden="true">*</span></label>
                 <input type="number" step="0.01" name="opening_balance" id="modal_opening_balance" value="{{ customer.opening_balance }}" placeholder="e.g. 5000, or -2000 (advance)" required class="stmt-input">
                 <div class="stmt-hint">
                     <b>Note:</b> This is the customer's starting balance. All future trips and payments adjust from this amount. Admin only.
@@ -1024,11 +1025,11 @@
             if (helpText) {
                 helpText.classList.remove('is-mode-lump');
                 helpText.classList.add('is-mode-trip');
-                helpText.innerHTML = '<b>Specific Trip Mode:</b> ' + tripCode + ' (Outstanding: ₹' + outstandingNumber.toFixed(2) + ')';
+                helpText.innerHTML = '<b>Specific Trip Mode:</b> ' + tripCode + ' (Outstanding: ' + inrMoneyHtml(outstandingNumber, 2) + ')';
             }
             if (outstanding && amountInput) {
                 amountInput.max = outstanding;
-                amountInput.placeholder = 'Max ₹' + outstandingNumber.toFixed(2);
+                amountInput.placeholder = 'Max Rs. ' + inrFormat(outstandingNumber, 2);
             }
         }
     };

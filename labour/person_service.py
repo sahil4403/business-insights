@@ -5,6 +5,7 @@ here. Views, forms, templates and PDF/Excel exports must use these helpers so
 the same advance is never counted twice and never silently overwritten.
 """
 from decimal import Decimal
+from core.money import format_inr, EXCEL_INR_FORMAT_2, EXCEL_INR_FORMAT_0, EXCEL_NUMBER_FORMAT_2, EXCEL_NUMBER_FORMAT_0
 
 from django.db import transaction
 from django.db.models import Sum
@@ -237,7 +238,7 @@ def link_labours(labour, other):
 @transaction.atomic
 def unlink_labour(labour):
     """Detach this record. Shared outstanding remaining person ke paas rehta hai;
-    nikalne wala record ₹0 se start karta hai. Settlements record ke saath rehti hain."""
+    nikalne wala record Rs.0 se start karta hai. Settlements record ke saath rehti hain."""
     person = labour.person
     if person is None:
         return False

@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 
+{% load money_tags %}
 {% block title %}Overdue Reminders{% endblock %}
 
 {% block content %}
@@ -20,7 +21,7 @@
         </div>
         <div class="app-surface px-4 py-2.5 text-right">
             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Pending</div>
-            <div class="text-xl font-extrabold text-red-600 tabular-nums">₹{{ total_due|floatformat:2 }}</div>
+            <div class="text-xl font-extrabold text-red-600 tabular-nums">{% inr_icon %}{{ total_due|inr:2 }}</div>
             <div class="text-[10px] text-slate-400">as on {{ as_of|date:'d M Y' }}</div>
         </div>
     </div>
@@ -36,7 +37,7 @@
                     <span class="text-[11px] font-semibold text-slate-400">{{ row.customer.customer_code }}</span>
                 </div>
                 <div class="text-right shrink-0">
-                    <div class="text-lg font-extrabold text-red-600 tabular-nums leading-none">₹{{ row.outstanding|floatformat:0 }}</div>
+                    <div class="text-lg font-extrabold text-red-600 tabular-nums leading-none">{% inr_icon %}{{ row.outstanding|inr:0 }}</div>
                     <div class="text-[10px] text-slate-400 mt-1">
                         {% if row.last_payment_date %}Last pay: {{ row.last_payment_date|date:"d M" }}{% else %}No payment yet{% endif %}
                     </div>
@@ -80,7 +81,7 @@
                         <a href="{% url 'ledger:customer_statement' row.customer.id %}" class="font-semibold text-slate-900 no-underline hover:text-brand-600">{{ row.customer.name }}</a>
                         <div class="text-[11px] text-slate-400">{{ row.customer.customer_code }}</div>
                     </td>
-                    <td class="px-5 py-3 text-right font-extrabold text-red-600 tabular-nums">₹{{ row.outstanding|floatformat:2 }}</td>
+                    <td class="px-5 py-3 text-right font-extrabold text-red-600 tabular-nums">{% inr_icon %}{{ row.outstanding|inr:2 }}</td>
                     <td class="px-5 py-3 text-slate-500">
                         {% if row.last_payment_date %}
                             {{ row.last_payment_date|date:"d M Y" }}

@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Customer Report</title>
     {% load static %}
-    <script>
+    {% load money_tags %}
+<script>
     /* Theme pre-render (same as base.html): saved theme first paint se pehle. */
     try {
         var __srTheme = localStorage.getItem('sr-theme');
@@ -16,6 +17,8 @@
     }
     </script>
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <link rel="stylesheet" href="{% static 'css/currency.css' %}?v=20261225inr1">
+    <script src="{% static 'js/currency.js' %}?v=20261225inr1"></script>
     <style>
         /* NATIVE-APP FEEL — cross-document view transition off: skeleton
            handoff ke baad content turant visible (no old snapshot hold). */
@@ -166,6 +169,7 @@
     <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
     <symbol id="i-file-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+    <symbol id="i-rupee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 20-8-8h4c5.333 0 5.333-8 0-8"/><path d="M6 4h12"/><path d="M6 8h12"/></symbol>
 </svg>
 
 <!-- DESKTOP TOP NAV (prototype shell; real routes + base.html guards) -->
@@ -370,13 +374,13 @@
                         </div>
                     </div>
                     <div class="cr-field">
-                        <label class="cr-field-label block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5" for="min_amount">Min Amount (₹)</label>
-                        <input type="number" step="0.01" id="min_amount" name="min_amount" value="{{ min_amount }}" placeholder="Min ₹"
+                        <label class="cr-field-label block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5" for="min_amount">Min Amount ({% inr_icon %})</label>
+                        <input type="number" step="0.01" id="min_amount" name="min_amount" value="{{ min_amount }}" placeholder="Min Rs."
                                class="cr-input w-full h-11 px-3 rounded-xl border border-[#eef1f6] bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 focus:bg-white transition">
                     </div>
                     <div class="cr-field">
-                        <label class="cr-field-label block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5" for="max_amount">Max Amount (₹)</label>
-                        <input type="number" step="0.01" id="max_amount" name="max_amount" value="{{ max_amount }}" placeholder="Max ₹"
+                        <label class="cr-field-label block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5" for="max_amount">Max Amount ({% inr_icon %})</label>
+                        <input type="number" step="0.01" id="max_amount" name="max_amount" value="{{ max_amount }}" placeholder="Max Rs."
                                class="cr-input w-full h-11 px-3 rounded-xl border border-[#eef1f6] bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 focus:bg-white transition">
                     </div>
 
@@ -565,7 +569,7 @@
                             </div>
                             <div class="text-right shrink-0">
                                 <div class="text-[10px] font-bold uppercase tracking-[0.06em] text-slate-400">Outstanding</div>
-                                <div class="text-[16px] font-extrabold text-brand-600 leading-tight tabular-nums">₹{{ customer.total_outstanding|floatformat:2 }}</div>
+                                <div class="text-[16px] font-extrabold text-brand-600 leading-tight tabular-nums">{% inr_icon %}{{ customer.total_outstanding|inr:2 }}</div>
                             </div>
                         </div>
                     </div>
@@ -595,7 +599,7 @@
                         {% for customer in customer_rows %}
                             <tr class="cr-row customer-row hover:bg-slate-50 transition" data-name="{{ customer.customer_name }}" data-customer-search="{{ customer.customer_name }} {{ customer.customer_code }}">
                                 <td class="px-5 py-3.5 font-semibold text-slate-900">{{ customer.customer_name }}</td>
-                                <td class="px-5 py-3.5 text-right text-slate-600 tabular-nums">₹{{ customer.opening_balance|floatformat:2 }}</td>
+                                <td class="px-5 py-3.5 text-right text-slate-600 tabular-nums">{% inr_icon %}{{ customer.opening_balance|inr:2 }}</td>
                                 <td class="px-5 py-3.5 text-right text-slate-600 tabular-nums">{{ customer.total_trips }}</td>
                                 <td class="px-5 py-3.5 text-right tabular-nums">
                                     {% if customer.jcb_trips %}
@@ -605,9 +609,9 @@
                                         <span class="text-slate-300">—</span>
                                     {% endif %}
                                 </td>
-                                <td class="px-5 py-3.5 text-right text-slate-600 tabular-nums">₹{{ customer.total_revenue|floatformat:2 }}</td>
-                                <td class="px-5 py-3.5 text-right text-slate-600 tabular-nums">₹{{ customer.total_received|floatformat:2 }}</td>
-                                <td class="px-5 py-3.5 text-right font-bold text-brand-600 tabular-nums">₹{{ customer.total_outstanding|floatformat:2 }}</td>
+                                <td class="px-5 py-3.5 text-right text-slate-600 tabular-nums">{% inr_icon %}{{ customer.total_revenue|inr:2 }}</td>
+                                <td class="px-5 py-3.5 text-right text-slate-600 tabular-nums">{% inr_icon %}{{ customer.total_received|inr:2 }}</td>
+                                <td class="px-5 py-3.5 text-right font-bold text-brand-600 tabular-nums">{% inr_icon %}{{ customer.total_outstanding|inr:2 }}</td>
                                 <td class="px-5 py-3.5 whitespace-nowrap">
                                     {% if customer.customer_id %}
                                         <a href="{% url 'ledger:customer_statement' customer.customer_id %}?next={{ request.get_full_path|urlencode }}"

@@ -1,5 +1,6 @@
 from datetime import date, timedelta
 from decimal import Decimal
+from core.money import format_inr, EXCEL_INR_FORMAT_2, EXCEL_INR_FORMAT_0, EXCEL_NUMBER_FORMAT_2, EXCEL_NUMBER_FORMAT_0
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -57,8 +58,8 @@ class StatementPaginationTest(TestCase):
 
     def test_balances_stay_correct(self):
         p1 = self.client.get(self.url).content.decode()
-        # 25 trips x Rs 100, no payments: newest row balance 2500.
-        self.assertIn('₹2500.00', p1)
+        # 25 trips x Rs. 100, no payments: newest row balance 2,500.00.
+        self.assertIn('2,500.00', p1)
 
     def test_oldest_first_order(self):
         r = self.client.get(self.url, {'order': 'old'})

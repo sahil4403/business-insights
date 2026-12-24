@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 
+{% load money_tags %}
 {% block title %}{{ page_title }}{% endblock %}
 
 {% block head %}
@@ -65,13 +66,13 @@
                                 <span class="text-[9.5px] px-1.5 py-0.5 rounded bg-indigo-50 border border-indigo-100 text-indigo-700 font-bold ml-1">👥 combined</span>
                             {% endif %}
                             {% if has_existing %}
-                                <span class="text-[10px] text-emerald-600 font-bold ml-1">✓ ₹{{ has_existing|floatformat:0 }} already</span>
+                                <span class="text-[10px] text-emerald-600 font-bold ml-1">✓ {% inr_icon %}{{ has_existing|inr:0 }} already</span>
                             {% endif %}
                             {% if l.last_advance %}
                                 <span class="text-[10px] text-slate-400 font-semibold ml-1">· last {{ l.last_advance|date:"d-M" }}</span>
                             {% endif %}
                         </div>
-                        <input type="number" name="amount_{{ l.id }}" min="0" step="0.01" placeholder="₹0"
+                        <input type="number" name="amount_{{ l.id }}" min="0" step="0.01" placeholder="Rs. 0"
                                value="{{ amount|default_if_none:'' }}"
                                class="input h-10">
                     </div>

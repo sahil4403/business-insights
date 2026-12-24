@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load money_tags %}
 {% load static %}
 
 {% block title %}Link Customer - {{ inward.trip_code }}{% endblock %}
@@ -20,10 +21,10 @@
                 <span class="font-medium text-slate-900 ml-2">{{ inward.quantity|floatformat:2 }} {{ inward.material.unit|default:"—" }}</span>
             </div>
             <div><span class="text-slate-500">Rate:</span>
-                <span class="font-medium text-slate-900 ml-2">₹{{ inward.rate|floatformat:2 }} / {{ inward.material.unit|default:"—" }}</span>
+                <span class="font-medium text-slate-900 ml-2">{% inr_icon %}{{ inward.rate|inr:2 }} / {{ inward.material.unit|default:"—" }}</span>
             </div>
             <div><span class="text-slate-500">Total:</span>
-                <span class="font-bold text-slate-900 ml-2 text-brand-600">₹{{ inward.total_amount|floatformat:2 }}</span>
+                <span class="font-bold text-slate-900 ml-2 text-brand-600">{% inr_icon %}{{ inward.total_amount|inr:2 }}</span>
             </div>
             <div><span class="text-slate-500">Date:</span>
                 <span class="font-medium text-slate-900 ml-2">{{ inward.trip_date|date:"d-M-Y" }}</span>
@@ -54,12 +55,12 @@
             </div>
 
             <div>
-                <label class="label" for="id_rate">Rate per unit (₹)</label>
+                <label class="label" for="id_rate">Rate per unit ({% inr_icon %})</label>
                 <div class="relative">
-                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">₹</span>
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 inline-flex">{% inr_icon %}</span>
                     <input type="number" step="0.01" min="0.01" name="rate" id="id_rate"
                            value="{{ default_rate|floatformat:2 }}" class="input pl-8 pr-20" required>
-                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm" id="totalDisplay">= ₹0.00</span>
+                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm inline-flex items-center gap-1" id="totalDisplay">= {% inr_icon %}<span>0.00</span></span>
                 </div>
                 <p class="text-xs text-slate-500 mt-1">Total = Qty ({{ inward.quantity|floatformat:2 }}) × Rate</p>
             </div>
@@ -87,7 +88,7 @@
     const rateInput = document.getElementById('id_rate');
     const totalDisplay = document.getElementById('totalDisplay');
     const qty = parseFloat('{{ inward.quantity|floatformat:2 }}') || 1;
-    function updateTotal() { const rate = parseFloat(rateInput.value)||0; totalDisplay.textContent = '= ₹' + (rate*qty).toFixed(2); }
+    function updateTotal() { const rate = parseFloat(rateInput.value)||0; totalDisplay.innerHTML = '= ' + inrMoneyHtml(rate * qty, 2); }
     rateInput.addEventListener('input', updateTotal); rateInput.addEventListener('change', updateTotal);
     updateTotal();
 </script>
