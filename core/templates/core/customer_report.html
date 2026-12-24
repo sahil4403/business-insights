@@ -136,9 +136,78 @@
     </style>
     <link rel="stylesheet" href="{% static 'css/liquid-glass.css' %}?v=20260826glass3">
     <link rel="stylesheet" href="{% static 'css/dark-glass.css' %}?v=20261008dark1">
+    <link rel="stylesheet" href="{% static 'css/customer-desktop.css' %}?v=20261224cr1">
 </head>
 
-<body class="bg-[#f5f7fa] text-slate-800 font-sans min-h-screen antialiased">
+<body class="bg-[#f5f7fa] text-slate-800 font-sans min-h-screen antialiased customer-desktop">
+<!-- SVG ICON SPRITE (standalone page: base.html sprite yahan nahi hota) -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M8 10h.01"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 14h.01"/><path d="M16 14h.01"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+    <symbol id="i-hard-hat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18a10 10 0 0 1 20 0"/><path d="M2 18h20"/><path d="M10 8V5a2 2 0 0 1 4 0v3"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+    <symbol id="i-file-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+</svg>
+
+<!-- DESKTOP TOP NAV (prototype shell; real routes + base.html guards) -->
+<header class="cr-topnav">
+    <div class="cr-topnav-inner">
+        <a href="{% url 'core:dashboard' %}" class="cr-brand">
+            <span class="cr-brand-mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>
+            <span class="cr-brand-text">
+                <span class="cr-brand-name">Shri Raj Construction</span>
+                <span class="cr-brand-sub">&amp; Building Materials Supplier</span>
+            </span>
+        </a>
+        <nav aria-label="Primary navigation" class="cr-nav-links">
+            {% if not request.is_operator %}
+            <a href="{% url 'core:dashboard' %}" data-navlink class="cr-nav-link"><svg aria-hidden="true"><use href="#i-home"/></svg>Home</a>
+            <a href="{% url 'core:customer_report' %}" data-navlink class="cr-nav-link is-active" aria-current="page"><svg aria-hidden="true"><use href="#i-users"/></svg>Customers</a>
+            <a href="{% url 'trips:list' %}" data-navlink class="cr-nav-link"><svg aria-hidden="true"><use href="#i-truck"/></svg>Trips</a>
+            <a href="{% url 'labour:list' %}" data-navlink class="cr-nav-link"><svg aria-hidden="true"><use href="#i-hard-hat"/></svg>Labour</a>
+            <a href="{% url 'core:payment_report' %}" data-navlink class="cr-nav-link"><svg aria-hidden="true"><use href="#i-wallet"/></svg>Payments</a>
+            <a href="{% url 'core:vehicle_report' %}" data-navlink class="cr-nav-link"><svg aria-hidden="true"><use href="#i-truck"/></svg>Vehicles</a>
+            <a href="{% url 'expenses:list' %}" data-navlink class="cr-nav-link"><svg aria-hidden="true"><use href="#i-receipt"/></svg>Expenses</a>
+            {% if not request.is_viewer %}
+            <a href="{% url 'core:admin_reauth' %}" target="_blank" class="cr-nav-link"><svg aria-hidden="true"><use href="#i-settings"/></svg>Admin</a>
+            {% endif %}
+            {% else %}
+            <a href="{% url 'labour:detail' request.operator_labour.id %}" data-navlink class="cr-nav-link"><svg aria-hidden="true"><use href="#i-hard-hat"/></svg>My Page</a>
+            {% endif %}
+        </nav>
+        <div class="cr-nav-actions">
+            {% if not request.is_operator %}
+            <button type="button" onclick="__toggleTheme()" title="Dark mode on/off" aria-label="Toggle dark mode" class="cr-theme-btn" data-cr-pulse>
+                <svg class="theme-icon-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                <svg class="theme-icon-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            </button>
+            {% if user.is_superuser %}
+            <a href="/staff/" data-navlink class="cr-nav-link"><svg aria-hidden="true"><use href="#i-users"/></svg>Staff</a>
+            {% endif %}
+            {% endif %}
+            <form method="post" action="{% url 'authentication:logout' %}" class="cr-logout-form">{% csrf_token %}<button type="submit" class="cr-logout-btn" data-cr-pulse><svg aria-hidden="true"><use href="#i-logout"/></svg>Logout</button></form>
+        </div>
+    </div>
+</header>
+
 <div id="app-shell">
 
 <!-- STICKY TOP BAR (attaches on scroll - mobile + laptop) -->
@@ -164,10 +233,10 @@
     </div>
 </div>
 
-<div class="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-2.5 md:py-8 pb-6">
+<div id="crFrame" class="cr-frame cr-content max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-2.5 md:py-8 pb-6">
 
     <!-- BACK (desktop only; mobile back icon top row me hai) -->
-    <div class="hidden md:flex items-center gap-2 mb-2 md:mb-4">
+    <div class="cr-back-icon-row hidden md:flex items-center gap-2 mb-2 md:mb-4">
         <a href="{% url 'core:dashboard' %}"
            aria-label="Back to Dashboard"
            class="shrink-0 w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-600 font-bold flex items-center justify-center hover:text-brand-700 hover:border-brand-300 active:bg-slate-50 transition"
@@ -183,16 +252,24 @@
     </div>
 
     <!-- HEADER (mobile: back + pills ek row me; title desktop only) -->
-    <div class="flex items-center justify-between gap-2 mb-2.5 md:mb-7" data-animate>
+    <div class="cr-page-head flex items-center justify-between gap-2 mb-2.5 md:mb-7" data-animate>
         <a href="{% url 'core:dashboard' %}"
            aria-label="Back to Dashboard"
            class="md:hidden shrink-0 w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-600 font-bold flex items-center justify-center hover:text-brand-700 hover:border-brand-300 active:bg-slate-50 transition"
            >
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         </a>
-        <div class="hidden md:block">
-            <h1 class="text-xl md:text-2xl font-extrabold tracking-tight text-slate-900">Customer Report</h1>
-            <p class="hidden md:block text-[13px] text-slate-500 mt-1">Customer-wise revenue, payments and outstanding overview</p>
+        <div class="hidden md:block cr-page-title-block" data-cr-mask>
+            <a href="{% url 'core:dashboard' %}" class="cr-back-pill" data-cr-pulse>
+                <svg aria-hidden="true"><use href="#i-arrow-left"/></svg>
+                <span>Back to Business Dashboard</span>
+            </a>
+            <h1 class="cr-page-title text-xl md:text-2xl font-extrabold tracking-tight text-slate-900">Customer Report</h1>
+            <p class="cr-page-sub hidden md:block text-[13px] text-slate-500 mt-1">Customer-wise revenue, payments and outstanding overview</p>
+        </div>
+        <div id="crSavePill" class="cr-save-pill" role="status" aria-live="polite">
+            <svg aria-hidden="true"><use href="#i-check-circle"/></svg>
+            <span id="crSaveText">Filters applied</span>
         </div>
         <div class="flex md:hidden items-center gap-2">
         <a href="{% url 'core:overdue_reminders' %}"
@@ -260,7 +337,7 @@
     {% endif %}
 
     <!-- FILTER CARD -->
-    <div class="app-surface overflow-hidden mb-4 md:mb-6" data-animate>
+    <div class="app-surface cr-filter-card overflow-hidden mb-4 md:mb-6" data-animate data-cr-mask>
         <details id="filter-details" class="filter-card">
             <summary class="hidden items-center justify-between px-4 py-2.5 cursor-pointer">
                 <span class="inline-flex items-center gap-2.5 text-sm font-bold text-slate-800">
@@ -272,59 +349,80 @@
                 <span class="text-xs font-bold text-brand-600" id="filter-toggle">Show</span>
             </summary>
             <div class="px-4 pb-4 md:p-5">
-                <form method="get" class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                <form method="get" id="customer-filter-form" class="cr-filter-form grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
                     <input type="hidden" name="sort" value="{{ selected_sort }}">
                     {% if search %}<input type="hidden" name="search" value="{{ search }}">{% endif %}
-                    <div class="col-span-2 sm:col-span-1 md:col-span-1">
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5" for="from_date">From Date</label>
-                        <input type="date" id="from_date" name="from_date" value="{{ from_date }}"
-                               class="w-full h-11 px-3 rounded-xl border border-[#eef1f6] bg-slate-50 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 focus:bg-white transition">
+                    <div class="cr-field col-span-2 sm:col-span-1 md:col-span-1">
+                        <label class="cr-field-label block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5" for="from_date">From Date</label>
+                        <div class="cr-date-wrap">
+                            <svg class="cr-date-ico" aria-hidden="true"><use href="#i-calendar"/></svg>
+                            <input type="date" id="from_date" name="from_date" value="{{ from_date }}"
+                                   class="cr-input w-full h-11 px-3 rounded-xl border border-[#eef1f6] bg-slate-50 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 focus:bg-white transition">
+                        </div>
                     </div>
-                    <div>
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5" for="to_date">To Date</label>
-                        <input type="date" id="to_date" name="to_date" value="{{ to_date }}"
-                               class="w-full h-11 px-3 rounded-xl border border-[#eef1f6] bg-slate-50 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 focus:bg-white transition">
+                    <div class="cr-field">
+                        <label class="cr-field-label block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5" for="to_date">To Date</label>
+                        <div class="cr-date-wrap">
+                            <svg class="cr-date-ico" aria-hidden="true"><use href="#i-calendar"/></svg>
+                            <input type="date" id="to_date" name="to_date" value="{{ to_date }}"
+                                   class="cr-input w-full h-11 px-3 rounded-xl border border-[#eef1f6] bg-slate-50 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 focus:bg-white transition">
+                        </div>
                     </div>
-                    <div>
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5" for="min_amount">Min Amount (₹)</label>
+                    <div class="cr-field">
+                        <label class="cr-field-label block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5" for="min_amount">Min Amount (₹)</label>
                         <input type="number" step="0.01" id="min_amount" name="min_amount" value="{{ min_amount }}" placeholder="Min ₹"
-                               class="w-full h-11 px-3 rounded-xl border border-[#eef1f6] bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 focus:bg-white transition">
+                               class="cr-input w-full h-11 px-3 rounded-xl border border-[#eef1f6] bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 focus:bg-white transition">
                     </div>
-                    <div>
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5" for="max_amount">Max Amount (₹)</label>
+                    <div class="cr-field">
+                        <label class="cr-field-label block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5" for="max_amount">Max Amount (₹)</label>
                         <input type="number" step="0.01" id="max_amount" name="max_amount" value="{{ max_amount }}" placeholder="Max ₹"
-                               class="w-full h-11 px-3 rounded-xl border border-[#eef1f6] bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 focus:bg-white transition">
+                               class="cr-input w-full h-11 px-3 rounded-xl border border-[#eef1f6] bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 focus:bg-white transition">
                     </div>
 
-                    <div class="col-span-2 md:col-span-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-4 pt-1 md:pt-4 md:mt-1 border-t border-[#f1f5f9]">
+                    <div class="cr-filter-actions col-span-2 md:col-span-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-4 pt-1 md:pt-4 md:mt-1 border-t border-[#f1f5f9]">
                         <div class="grid grid-cols-2 gap-3 md:flex md:gap-2.5 w-full md:w-auto">
-                            <button type="submit"
-                                    class="app-chip active h-12 md:h-10 w-full">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg>
-                                Apply Filter
+                            <button type="submit" id="crApplyBtn"
+                                    class="cr-apply-btn app-chip active h-12 md:h-10 w-full" data-cr-pulse>
+                                <span class="cr-btn-label">
+                                    <svg aria-hidden="true"><use href="#i-search"/></svg>
+                                    <span>Apply Filter</span>
+                                </span>
+                                <span class="cr-btn-state" aria-hidden="true">
+                                    <svg aria-hidden="true"><use href="#i-check-circle"/></svg>
+                                    <span>Applied</span>
+                                </span>
                             </button>
                             <a href="{% url 'core:customer_report' %}"
-                               class="app-chip h-12 md:h-10 w-full">
+                               class="cr-reset-btn app-chip h-12 md:h-10 w-full" data-cr-pulse"><span class="cr-btn-ico" aria-hidden="true"><svg class="cr-ico-default"><use href="#i-refresh"/></svg><svg class="cr-ico-done"><use href="#i-check-circle"/></svg></span>
                                 Reset
                             </a>
                         </div>
 
                         <!-- Desktop export buttons -->
-                        <div class="hidden md:flex gap-2.5 flex-wrap">
+                        <div class="cr-export-row hidden md:flex gap-2.5 flex-wrap">
                             <a href="?export=csv{% if from_date %}&from_date={{ from_date }}{% endif %}{% if to_date %}&to_date={{ to_date }}{% endif %}{% if search %}&search={{ search }}{% endif %}{% if min_amount %}&min_amount={{ min_amount }}{% endif %}{% if max_amount %}&max_amount={{ max_amount }}{% endif %}"
-                               class="app-chip">CSV</a>
+                               class="cr-export-btn app-chip" data-cr-pulse><svg class="cr-exp-icon" aria-hidden="true"><use href="#i-table"/></svg>CSV</a>
                             <a href="?export=excel{% if from_date %}&from_date={{ from_date }}{% endif %}{% if to_date %}&to_date={{ to_date }}{% endif %}{% if search %}&search={{ search }}{% endif %}{% if min_amount %}&min_amount={{ min_amount }}{% endif %}{% if max_amount %}&max_amount={{ max_amount }}{% endif %}"
-                               class="app-chip">Excel</a>
+                               class="cr-export-btn app-chip" data-cr-pulse><svg class="cr-exp-icon" aria-hidden="true"><use href="#i-grid"/></svg>Excel</a>
                             <a href="?export=pdf&preview=true{% if from_date %}&from_date={{ from_date }}{% endif %}{% if to_date %}&to_date={{ to_date }}{% endif %}{% if search %}&search={{ search }}{% endif %}{% if min_amount %}&min_amount={{ min_amount }}{% endif %}{% if max_amount %}&max_amount={{ max_amount }}{% endif %}" target="_blank"
-                               class="app-chip">Preview PDF</a>
+                               class="cr-export-btn app-chip" data-cr-pulse><svg class="cr-exp-icon" aria-hidden="true"><use href="#i-eye"/></svg>Preview PDF</a>
                             <a href="?export=pdf{% if from_date %}&from_date={{ from_date }}{% endif %}{% if to_date %}&to_date={{ to_date }}{% endif %}{% if search %}&search={{ search }}{% endif %}{% if min_amount %}&min_amount={{ min_amount }}{% endif %}{% if max_amount %}&max_amount={{ max_amount }}{% endif %}"
-                               download="Customer_Report.pdf" class="app-chip">Download PDF</a>
+                               download="Customer_Report.pdf" class="cr-export-btn app-chip" data-cr-pulse><svg class="cr-exp-icon" aria-hidden="true"><use href="#i-download"/></svg>Download PDF</a>
                             <a href="{% url 'ledger:customer_statements_book' %}?export=pdf{% if from_date %}&from_date={{ from_date }}{% endif %}{% if to_date %}&to_date={{ to_date }}{% endif %}"
-                               class="app-chip active-soft">📒 All Statements PDF</a>
+                               class="cr-export-btn cr-export-book-pdf app-chip active-soft" data-cr-pulse><svg class="cr-exp-icon" aria-hidden="true"><use href="#i-book"/></svg><span class="cr-exp-emoji">📒</span>All Statements PDF</a>
                             <a href="{% url 'ledger:customer_statements_book' %}?export=excel{% if from_date %}&from_date={{ from_date }}{% endif %}{% if to_date %}&to_date={{ to_date }}{% endif %}"
-                               class="app-chip active-soft">📒 All Statements Excel</a>
+                               class="cr-export-btn cr-export-book-excel app-chip active-soft" data-cr-pulse><svg class="cr-exp-icon" aria-hidden="true"><use href="#i-file-text"/></svg><span class="cr-exp-emoji">📒</span>All Statements Excel</a>
                         </div>
                     </div>
+
+                    <p class="cr-filter-status" id="crFilterStatus" role="status" aria-live="polite" data-state="info">
+                        <span class="cr-status-icons" aria-hidden="true">
+                            <svg class="cr-status-ico cr-status-ico--info"><use href="#i-info"/></svg>
+                            <svg class="cr-status-ico cr-status-ico--check"><use href="#i-check-circle"/></svg>
+                            <svg class="cr-status-ico cr-status-ico--error"><use href="#i-alert"/></svg>
+                        </span>
+                        <span id="crFilterStatusText">All customers · no filter</span>
+                    </p>
                 </form>
             </div>
         </details>
@@ -363,19 +461,23 @@
     </div>
 
     <!-- REPORT CARD -->
-    <div class="app-surface overflow-hidden" data-reveal>
+    <div class="app-surface cr-report-card overflow-hidden" data-reveal data-cr-mask>
 
         <!-- NAME SORT -->
-        <div id="customerSortBar" class="flex items-center gap-2 px-4 py-2 border-b border-[#f1f5f9] overflow-x-auto">
-            <span class="hidden md:inline text-[10px] font-bold text-slate-400 uppercase tracking-wider shrink-0">Name Sort</span>
-            <div class="hidden md:flex items-center gap-2">
-                <a href="{{ sort_asc_url }}"
-                   class="app-chip sm shrink-0 {% if selected_sort == 'asc' %}active{% endif %}">A → Z</a>
-                <a href="{{ sort_desc_url }}"
-                   class="app-chip sm shrink-0 {% if selected_sort == 'desc' %}active{% endif %}">Z → A</a>
+        <div id="customerSortBar" class="cr-sortbar flex items-center gap-2 px-4 py-2 border-b border-[#f1f5f9] overflow-x-auto">
+            <span class="cr-sort-label hidden md:inline text-[10px] font-bold text-slate-400 uppercase tracking-wider shrink-0">Name Sort</span>
+            <div class="cr-sort-seg hidden md:flex items-center gap-2">
+                <a href="{{ sort_asc_url }}" id="sort-az"
+                   class="cr-sort-btn app-chip sm shrink-0 {% if selected_sort == 'asc' %}active{% endif %}" data-cr-pulse>A → Z</a>
+                <a href="{{ sort_desc_url }}" id="sort-za"
+                   class="cr-sort-btn app-chip sm shrink-0 {% if selected_sort == 'desc' %}active{% endif %}" data-cr-pulse>Z → A</a>
                 {% if selected_sort %}
-                    <a href="{{ clear_sort_url }}" class="ml-auto text-[11px] font-bold text-red-600 shrink-0">✕ Clear</a>
+                    <a href="{{ clear_sort_url }}" class="cr-sort-clear ml-auto text-[11px] font-bold text-red-600 shrink-0">✕ Clear</a>
                 {% endif %}
+            </div>
+            <div class="cr-sort-meta">
+                <span class="cr-sort-meta-label">Customers</span>
+                <span id="customer-count-badge" class="cr-count-badge" role="status">{{ showing_count }}</span>
             </div>
             <div class="flex md:hidden items-center gap-2 flex-1">
                 <label for="mobile-sort" class="text-[12px] font-bold text-slate-500 shrink-0">Sort by</label>
@@ -389,24 +491,26 @@
         </div>
 
         <!-- SEARCH (desktop only; mobile uses scroll top bar) -->
-        <div class="hidden md:block p-4 md:p-5 border-b border-[#f1f5f9]">
-            <form method="get" class="relative">
+        <div class="cr-search-block hidden md:block p-4 md:p-5 border-b border-[#f1f5f9]">
+            <form method="get" id="crSearchForm" class="cr-search-form relative">
                 <input type="hidden" name="from_date" value="{{ from_date }}">
                 <input type="hidden" name="to_date" value="{{ to_date }}">
                 <input type="hidden" name="min_amount" value="{{ min_amount }}">
                 <input type="hidden" name="max_amount" value="{{ max_amount }}">
                 <input type="hidden" name="sort" value="{{ selected_sort }}">
-                <input type="text" name="search" value="{{ search }}" placeholder="Search customer name or code..."
-                       class="w-full h-11 pl-4 pr-12 rounded-xl border border-[#eef1f6] bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 focus:bg-white transition">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg>
+                <input type="text" id="customer-search-input" name="search" value="{{ search }}" placeholder="Search customer name or code..."
+                       class="cr-search-input w-full h-11 pl-4 pr-12 rounded-xl border border-[#eef1f6] bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 focus:bg-white transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="cr-search-icon w-4 h-4 text-slate-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg>
             </form>
 
+            <p class="cr-search-hint"><strong>Is page mein search</strong> — Enter dabane par server par khojega.<span id="crSearchCount" class="cr-search-count"></span></p>
+
             {% if is_limited %}
-                <p class="text-[13px] text-slate-500 mt-2.5 ml-1">
+                <p class="cr-search-note text-[13px] text-slate-500 mt-2.5 ml-1">
                     Showing top {{ showing_count }} active customers. Use the search bar above to search across all customers.
                 </p>
             {% elif search %}
-                <p class="text-[13px] text-brand-600 mt-2.5 ml-1">
+                <p class="cr-search-note text-[13px] text-brand-600 mt-2.5 ml-1">
                     Showing {{ showing_count }} result(s) for "<strong>{{ search }}</strong>".
                     <a href="{% url 'core:customer_report' %}" class="text-red-600 font-semibold underline ml-1">Clear search</a>
                 </p>
@@ -417,7 +521,7 @@
         <div>
 
             <!-- FREEZE PANEL (desktop only) -->
-            <div class="hidden md:flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-[#f8fafc] border-b border-[#f1f5f9]">
+            <div class="cr-freeze-panel hidden md:flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-[#f8fafc] border-b border-[#f1f5f9]">
                 <div class="font-bold text-sm text-slate-800">
                     Customers <span class="text-brand-600">{{ showing_count }}</span>
                 </div>
@@ -469,9 +573,9 @@
             </div>
 
             <!-- DESKTOP TABLE -->
-            <div class="hidden md:block overflow-x-auto cr-scroll-space">
-                <table class="w-full min-w-[820px] text-sm">
-                    <thead class="sticky top-0 z-10">
+            <div class="cr-table-wrap hidden md:block overflow-x-auto cr-scroll-space">
+                <table id="customer-table" class="cr-table w-full min-w-[820px] text-sm">
+                    <thead class="cr-thead sticky top-0 z-10">
                         <tr class="bg-white border-b border-slate-200 text-left">
                             <th class="px-5 py-3.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Customer</th>
                             <th class="px-5 py-3.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-right">Opening</th>
@@ -485,13 +589,13 @@
                     </thead>
                     <tbody class="divide-y divide-[#f1f5f9]">
                         {% for customer in customer_rows %}
-                            <tr class="hover:bg-slate-50 transition">
+                            <tr class="cr-row customer-row hover:bg-slate-50 transition" data-name="{{ customer.customer_name }}" data-customer-search="{{ customer.customer_name }} {{ customer.customer_code }}">
                                 <td class="px-5 py-3.5 font-semibold text-slate-900">{{ customer.customer_name }}</td>
                                 <td class="px-5 py-3.5 text-right text-slate-600 tabular-nums">₹{{ customer.opening_balance|floatformat:2 }}</td>
                                 <td class="px-5 py-3.5 text-right text-slate-600 tabular-nums">{{ customer.total_trips }}</td>
                                 <td class="px-5 py-3.5 text-right tabular-nums">
                                     {% if customer.jcb_trips %}
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[12px] font-bold"
+                                        <span class="cr-jcb-badge inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[12px] font-bold"
                                               title="{{ customer.jcb_trips }} JCB work entries">{{ customer.jcb_hours|floatformat:"-1" }}h</span>
                                     {% else %}
                                         <span class="text-slate-300">—</span>
@@ -504,8 +608,9 @@
                                     {% if customer.customer_id %}
                                         <a href="{% url 'ledger:customer_statement' customer.customer_id %}?next={{ request.get_full_path|urlencode }}"
 
-                                           class="app-chip active-soft h-9 px-3.5 text-[13px]">
+                                           class="cr-view-btn app-chip active-soft h-9 px-3.5 text-[13px]" data-cr-pulse>
                                             View Statement
+                                            <svg class="cr-view-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
                                         </a>
                                     {% else %}
                                         <span class="text-slate-400 text-xs">Internal Stock</span>
@@ -513,7 +618,7 @@
                                 </td>
                             </tr>
                         {% empty %}
-                            <tr>
+                            <tr class="cr-empty-row">
                                 <td colspan="8" class="px-5 py-12 text-center text-slate-500">No customer data found.</td>
                             </tr>
                         {% endfor %}
@@ -750,6 +855,7 @@
         })();
     </script>
 
+    <script src="{% static 'js/customer-desktop.js' %}?v=20261224cr1"></script>
     <script>
         document.documentElement.classList.add('has-js');
 
