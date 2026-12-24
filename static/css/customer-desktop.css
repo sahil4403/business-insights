@@ -23,7 +23,7 @@
 
 @media (min-width: 1024px) {
 
-    html { scroll-padding-top: 5.5rem; }
+    html { scroll-padding-top: 92px; }
 
     /* ---------- TOKENS (light = warm cream, dark = deep forest) ---------- */
     body.customer-desktop {
@@ -146,28 +146,33 @@
     }
 
     /* ---------- FLOATING TOP NAV SHELL (real routes/guards from base.html) ---------- */
+    /* Dashboard (.lq-nav) jaisa: outer transparent, koi horizontal line nahi —
+       sirf andar floating glass pill hai. */
     body.customer-desktop .cr-topnav {
         display: block;
         position: sticky;
         top: 0;
         z-index: 40;
-        padding: 12px 24px;
-        background: rgb(var(--cr-surface) / .9);
-        -webkit-backdrop-filter: blur(12px) saturate(150%);
-        backdrop-filter: blur(12px) saturate(150%);
-        border-bottom: 1px solid rgb(var(--cr-outline-variant) / .4);
+        padding: 24px 0 0;
+        background: transparent !important;
+        border-bottom: 0 !important;
+        box-shadow: none !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
     }
 
     body.customer-desktop .cr-topnav-inner {
-        max-width: 1280px;
-        margin: 0 auto;
+        width: calc(100% - 48px);
+        max-width: 1232px;
+        min-height: 68px;
+        margin-inline: auto;
         border-radius: 20px;
-        background: rgb(var(--cr-surface-lowest) / .9);
-        -webkit-backdrop-filter: blur(12px) saturate(150%);
-        backdrop-filter: blur(12px) saturate(150%);
-        border: 1px solid rgb(var(--cr-outline-variant) / .6);
-        box-shadow: var(--cr-shadow-header);
-        padding: 12px 16px;
+        background: rgb(var(--cr-surface-lowest) / .88) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(1.05);
+        backdrop-filter: blur(14px) saturate(1.05);
+        border: 1px solid rgb(var(--cr-outline-variant) / .62) !important;
+        box-shadow: var(--cr-shadow-header) !important;
+        padding: 11px 16px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -703,7 +708,7 @@
     /* Sticky directory toolbar: nav shell (88px) ke bilkul neeche dock */
     body.customer-desktop .cr-toolbar-sticky {
         position: sticky;
-        top: 88px;
+        top: 92px;
         z-index: 20;
         background: rgb(var(--cr-surface-lowest) / .95);
         -webkit-backdrop-filter: blur(12px) saturate(150%);
