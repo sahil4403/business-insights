@@ -1298,7 +1298,7 @@ html[data-theme="dark"] .stmt-mini-link.is-edit { color: #a8dff1; }
 .stmt-tr td {
     padding: 0.88rem 0.85rem;
     border-bottom: 1px solid var(--s-border-soft);
-    border-right: 1px solid var(--s-outline);
+    border-right: 1px solid var(--s-border-soft);
     vertical-align: middle;
     background: transparent;
     transition: background-color 0.16s ease;
