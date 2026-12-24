@@ -136,7 +136,7 @@
     </style>
     <link rel="stylesheet" href="{% static 'css/liquid-glass.css' %}?v=20260826glass3">
     <link rel="stylesheet" href="{% static 'css/dark-glass.css' %}?v=20261008dark1">
-    <link rel="stylesheet" href="{% static 'css/customer-desktop.css' %}?v=20261224cr1">
+    <link rel="stylesheet" href="{% static 'css/customer-desktop.css' %}?v=20261224cr2">
 </head>
 
 <body class="bg-[#f5f7fa] text-slate-800 font-sans min-h-screen antialiased customer-desktop">
@@ -463,6 +463,8 @@
     <!-- REPORT CARD -->
     <div class="app-surface cr-report-card overflow-hidden" data-reveal data-cr-mask>
 
+        <!-- STICKY TOOLBAR (desktop: nav shell ke neeche dock hota hai) -->
+        <div class="cr-toolbar-sticky">
         <!-- NAME SORT -->
         <div id="customerSortBar" class="cr-sortbar flex items-center gap-2 px-4 py-2 border-b border-[#f1f5f9] overflow-x-auto">
             <span class="cr-sort-label hidden md:inline text-[10px] font-bold text-slate-400 uppercase tracking-wider shrink-0">Name Sort</span>
@@ -516,6 +518,7 @@
                 </p>
             {% endif %}
         </div>
+        </div><!-- /.cr-toolbar-sticky -->
 
         <!-- RESULTS: inner box scrolling (list card ke andar scroll) -->
         <div>
