@@ -1298,12 +1298,13 @@ html[data-theme="dark"] .stmt-mini-link.is-edit { color: #a8dff1; }
 .stmt-tr td {
     padding: 0.88rem 0.85rem;
     border-bottom: 1px solid var(--s-border-soft);
+    border-right: 1px solid var(--s-outline);
     vertical-align: middle;
     background: transparent;
     transition: background-color 0.16s ease;
 }
 .stmt-tr td:first-child { padding-left: 1.25rem; }
-.stmt-tr td:last-child { padding-right: 1.25rem; }
+.stmt-tr td:last-child { padding-right: 1.25rem; border-right: 0; }
 /* Only the row actually under the pointer gets tinted. */
 .stmt-table tbody tr.stmt-tr:hover > td { background: var(--s-row-hover); }
 .stmt-tr:last-child td { border-bottom: 0; }
