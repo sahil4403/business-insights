@@ -5,8 +5,8 @@ from core.money import indian_number
 
 register = template.Library()
 
-# Plain rupee symbol wrapped for consistent font/alignment across the app.
-_RUPEE_ICON = '<span class="inr-sym" aria-hidden="true">₹</span>'
+# Plain rupee symbol (U+20B9) wrapped for consistent font/alignment across app.
+_RUPEE_ICON = '<span class="inr-sym" aria-hidden="true">&#x20B9;</span>'
 
 
 @register.filter(name="inr")

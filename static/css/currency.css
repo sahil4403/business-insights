@@ -1,10 +1,13 @@
-/* Rupee symbol: keep same font as surrounding amount for consistent look. */
+/* Rupee symbol: use fonts that definitely support U+20B9 (₹).
+   PT Mono (used for statement numbers) does not reliably support ₹, which can
+   make it render as a wrong glyph. Keep symbol in sans font, numbers in place. */
 .inr-sym {
-  display: inline;
-  font-family: inherit;
+  display: inline-block;
+  font-family: "Fira Sans", "Hanken Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   font-style: normal;
   font-weight: inherit;
-  line-height: inherit;
-  margin-right: 0.02em;
+  line-height: 1;
+  margin-right: 0.06em;
   vertical-align: baseline;
+  font-variant-numeric: normal;
 }

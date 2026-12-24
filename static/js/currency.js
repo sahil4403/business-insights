@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var ICON = '<span class="inr-sym" aria-hidden="true">₹</span>';
+  var ICON = '<span class="inr-sym" aria-hidden="true">&#x20B9;</span>';
 
   function toNumber(value) {
     var n = Number(value);
