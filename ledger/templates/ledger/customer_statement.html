@@ -14,13 +14,12 @@
 {% endblock %}
 
 {% block scrolltopbar %}
-<div class="stmt-mtop">
-    <a href="{{ back_url }}" class="stmt-mtop-back" aria-label="Back to customers">
-        <svg class="si" aria-hidden="true"><use href="#i-arrow-left"/></svg>
-        Back
+<div class="flex items-center gap-2 px-3 py-2">
+    <a href="{{ back_url }}" class="shrink-0 h-7 w-7 rounded-lg bg-brand-500 text-white flex items-center justify-center" aria-label="Back">
+        <svg class="icon-sm" aria-hidden="true"><use href="#i-arrow-left"/></svg>
     </a>
-    <span class="stmt-mtop-title">{{ customer.name }}</span>
-    <span class="stmt-mtop-count">{{ total_count }}</span>
+    <span class="shrink-0 font-bold text-sm text-slate-800 truncate">{{ customer.name }}</span>
+    <span class="ml-auto shrink-0 text-xs font-bold num text-brand-600">{{ total_count }}</span>
 </div>
 {% endblock %}
 
