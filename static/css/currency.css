@@ -1,17 +1,10 @@
-/* Rupee symbol: keep it on the same baseline as amount, but use a sans font
-   so it doesn't look odd inside monospace/numeric fonts (e.g. PT Mono). */
+/* Rupee symbol: keep same font as surrounding amount for consistent look. */
 .inr-sym {
   display: inline;
-  font-family: "Hanken Grotesk", "Fira Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-family: inherit;
   font-style: normal;
   font-weight: inherit;
-  line-height: 1;
-  margin-right: 0.08em;
+  line-height: inherit;
+  margin-right: 0.02em;
   vertical-align: baseline;
-  font-variant-numeric: normal;
-}
-
-/* Statement page uses PT Mono for amounts; keep ₹ in Hanken Grotesk. */
-body.stmt-page .inr-sym {
-  font-family: "Hanken Grotesk", "Fira Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
