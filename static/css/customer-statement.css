@@ -3,11 +3,12 @@
    Scoped to body.stmt-page so every other page stays untouched.
    ========================================================================== */
 
-html:has(body.stmt-page) { background: #f3ead8; }
+html:has(body.stmt-page) { background: #F1F4F7; }
 
-body.stmt-page {
-    --s-bg: #f3ead8;
-    --s-bg-deep: #e9dcc4;
+body.stmt-page,
+body.stmt-page.home-desktop {
+    --s-bg: #F1F4F7;
+    --s-bg-deep: #F1F4F7;
     --s-surface: #fffdf8;
     --s-surface-2: #f8f1e3;
     --s-container: #ede3ce;
@@ -38,12 +39,8 @@ body.stmt-page {
 
     font-family: "Hanken Grotesk", "Fira Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
     color: var(--s-text) !important;
-    background-color: var(--s-bg) !important;
-    background-image:
-        radial-gradient(900px 480px at 100% -8%, rgba(255, 238, 220, 0.75), transparent 62%),
-        radial-gradient(760px 520px at -12% 18%, rgba(223, 244, 255, 0.45), transparent 60%),
-        linear-gradient(180deg, #f6eedf 0%, #f3ead8 46%, #eee2cd 100%) !important;
-    background-attachment: fixed;
+    background-color: #F1F4F7 !important;
+    background-image: none !important;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
 }
@@ -134,7 +131,7 @@ body.stmt-page .stmt-enter {
 /* ---------- Mobile scroll topbar (scoped) ---------- */
 html[data-theme="light"] body.stmt-page #scroll-topbar,
 body.stmt-page #scroll-topbar {
-    background: rgba(255, 253, 248, 0.94) !important;
+    background: rgba(241, 244, 247, 0.94) !important;
     border-bottom: 1px solid var(--s-border) !important;
     box-shadow: 0 8px 24px -20px rgba(67, 49, 20, 0.45) !important;
     -webkit-backdrop-filter: blur(16px) saturate(140%);
@@ -208,7 +205,7 @@ html[data-theme="dark"] body.stmt-page #scroll-topbar {
     height: 32px;
     padding: 0 0.72rem;
     border-radius: 999px;
-    background: rgba(255, 253, 248, 0.55);
+    background: rgba(255, 255, 255, 0.72);
     border: 1px solid var(--s-border);
     font-weight: 700;
     transition: background-color 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
