@@ -1,527 +1,693 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}{{ customer.name }} - Customer Statement{% endblock %}
 
+{% block body_class %} stmt-page{% endblock %}
+
 {% block head %}
-<style>
-    .app-chip.sm { height: 1.5rem; padding: 0 0.6rem; font-size: 0.625rem; }
-    .app-chip.primary { background: #16665a; color: #fff; }
-    .app-chip.blue { background: #eff6ff; color: #1d4ed8; border-color: #dbeafe; }
-    .app-chip.amber { background: #fffbeb; color: #b45309; border-color: #fde68a; }
-    .app-chip.indigo { background: #eef2ff; color: #4338ca; border-color: #e0e7ff; }
-    .app-chip.lilac { background: #faf5ff; color: #7e22ce; border-color: #f3e8ff; }
-    .app-chip.green { background: #ecfdf5; color: #047857; border-color: #d1fae5; }
-    .app-chip.danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
-    .stmt-table th,
-    .stmt-table td {
-        border-right: 1px solid #e2e8f0;
-    }
-    .stmt-table th:last-child,
-    .stmt-table td:last-child,
-    .stmt-table tr.stmt-month td {
-        border-right: none;
-    }
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=PT+Mono&display=swap">
+<link rel="stylesheet" href="{% static 'css/customer-statement.css' %}?v=20261225stmt4">
 {% endblock %}
 
 {% block scrolltopbar %}
-<div class="flex items-center gap-2 px-3 py-2">
-    <a href="{{ back_url }}"
-       class="shrink-0 h-9 px-3 rounded-full app-chip glass text-xs font-bold flex items-center gap-1"
-       >
-        ← Back
+<div class="stmt-mtop">
+    <a href="{{ back_url }}" class="stmt-mtop-back" aria-label="Back to customers">
+        <svg class="si" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+        Back
     </a>
-    <span class="flex-1 truncate font-bold text-sm text-slate-800">{{ customer.name }}</span>
-    <span class="shrink-0 text-xs font-bold text-brand-600">{{ total_count }}</span>
+    <span class="stmt-mtop-title">{{ customer.name }}</span>
+    <span class="stmt-mtop-count">{{ total_count }}</span>
 </div>
 {% endblock %}
 
 {% block content %}
+<!-- Page-scoped icons (base.html already provides the shared icon symbols) -->
+<svg class="stmt-sprite" aria-hidden="true" focusable="false">
+    <symbol id="si-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.4-6.5 9.5-6.5S21.5 12 21.5 12s-3.4 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+    <symbol id="si-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M5 14v5a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-5"/></symbol>
+    <symbol id="si-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/><path d="m15 5 4 4"/></symbol>
+    <symbol id="si-sort" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 8 4-4 4 4"/><path d="M8 4v16"/><path d="m20 16-4 4-4-4"/><path d="M16 20V4"/></symbol>
+    <symbol id="si-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 16.9v2.6a2 2 0 0 1-2.2 2 19.6 19.6 0 0 1-8.5-3 19.3 19.3 0 0 1-6-6 19.6 19.6 0 0 1-3-8.6 2 2 0 0 1 2-2.2h2.6a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.4 2.1L7.5 9.3a16 16 0 0 0 6 6l1.1-1.1a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.7.6a2 2 0 0 1 2.1 2.5Z"/></symbol>
+    <symbol id="si-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+</svg>
 
-<!-- PAGE HEADER -->
-<div class="mb-5 md:mb-6" data-animate>
-    <div class="hidden md:flex items-center gap-2 mb-5">
-        <a href="{{ back_url }}" class="app-chip glass">← Customers</a>
-        <a href="{% url 'core:dashboard' %}" class="app-chip glass">Dashboard</a>
-    </div>
+<div class="stmt-wrap">
 
-    <div class="flex flex-wrap items-start justify-between gap-4">
-        <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-                <h1 class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">{{ customer.name }}</h1>
-                <span class="app-chip glass active-soft sm">{{ customer.customer_code }}</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 mt-2">
-                {% if customer.mobile %}
-                    <span class="text-sm text-slate-500">{{ customer.mobile }}</span>
-                {% endif %}
-                {% if customer.is_vendor %}
-                    <span class="app-chip sm glass amber">Vendor / Supplier</span>
-                {% endif %}
-            </div>
+    <!-- BREADCRUMB -->
+    <nav class="stmt-crumbs stmt-enter" style="--i:0" aria-label="Breadcrumb">
+        <a href="{{ back_url }}" class="stmt-crumb">
+            <svg class="si" aria-hidden="true"><use href="#i-users"/></svg>
+            Customers
+        </a>
+        <span class="stmt-crumb-sep" aria-hidden="true">/</span>
+        <a href="{% url 'core:dashboard' %}" class="stmt-crumb">
+            <svg class="si" aria-hidden="true"><use href="#i-home"/></svg>
+            Dashboard
+        </a>
+        <span class="stmt-crumb-sep" aria-hidden="true">/</span>
+        <span class="stmt-crumb is-current">Statement</span>
+    </nav>
 
-            <div class="mt-4 flex items-end gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wide text-slate-400 pb-1">Outstanding</span>
-                <span class="text-3xl font-extrabold tracking-tight {% if closing_balance > 0 %}text-red-600{% else %}text-slate-900{% endif %}">₹{{ closing_balance|floatformat:2 }}</span>
-            </div>
-        </div>
-
-        <div class="flex items-center gap-2">
-            <a href="{% url 'ledger:customer_statement_pdf' customer.id %}?preview=true&{{ qs_dates }}{% if selected_material_param %}&material={{ selected_material_param }}{% endif %}{% if selected_vtype_id %}&vehicle_type={{ selected_vtype_id }}{% endif %}&order={{ order }}" target="_blank" class="btn btn-ghost">
-                Preview
-            </a>
-            <button type="button"
-               data-pdf="{% url 'ledger:customer_statement_pdf' customer.id %}?{{ qs_dates }}{% if selected_material_param %}&material={{ selected_material_param }}{% endif %}{% if selected_vtype_id %}&vehicle_type={{ selected_vtype_id }}{% endif %}&order={{ order }}"
-               onclick="return whatsappSharePdf(this.dataset.pdf, 'Statement_{{ customer.name|slugify }}_{{ customer.customer_code }}.pdf', '{{ whatsapp_text|escapejs }}');"
-               class="btn btn-primary">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-                Share
-            </button>
-            <a href="{% url 'ledger:customer_statement_pdf' customer.id %}?{{ qs_dates }}{% if selected_material_param %}&material={{ selected_material_param }}{% endif %}{% if selected_vtype_id %}&vehicle_type={{ selected_vtype_id }}{% endif %}&order={{ order }}"
-               download="Statement_{{ customer.name|slugify }}_{{ customer.customer_code }}.pdf"
-               onclick="return downloadStatementPdf(this.href, 'Statement_{{ customer.name|slugify }}_{{ customer.customer_code }}.pdf');" class="btn btn-primary">
-                Download PDF
-            </a>
-        </div>
-    </div>
-</div>
-
-<!-- RECORD PAYMENT FAB -->
-{% if not request.is_viewer %}
-<div class="mb-5 md:mb-6 md:flex md:justify-end">
-    <button type="button" class="app-fab" onclick="openPaymentModal()">
-        <span>+</span> Record Payment
-    </button>
-</div>
-{% endif %}
-
-<!-- SUMMARY -->
-<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5" data-reveal>
-    <div class="app-stat">
-        <div class="flex items-center justify-between gap-1">
-            <span class="lbl">Opening</span>
-            {% if is_admin_user %}
-                <button type="button" onclick="openOpeningBalanceModal()" class="text-brand-600 text-[10px] font-bold underline whitespace-nowrap active:text-brand-700">Edit</button>
-            {% endif %}
-        </div>
-        <span class="val">₹{{ opening_balance|floatformat:2 }}</span>
-    </div>
-    <div class="app-stat">
-        <span class="lbl">Period Sales</span>
-        <span class="val">₹{{ total_sales|floatformat:2 }}</span>
-    </div>
-    <div class="app-stat">
-        <span class="lbl">Period Received</span>
-        <span class="val text-emerald-600">₹{{ total_received|floatformat:2 }}</span>
-    </div>
-    <div class="app-stat">
-        <span class="lbl {% if closing_balance > 0 %}text-red-400{% endif %}">Closing O/S</span>
-        <span class="val {% if closing_balance > 0 %}text-red-600{% endif %}">₹{{ closing_balance|floatformat:2 }}</span>
-    </div>
-</div>
-
-<!-- MATERIAL SUMMARY: kitna kya liya -->
-{% if material_summary %}
-<div class="app-surface mb-5 overflow-hidden" data-reveal>
-    <div class="px-4 md:px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3">
-        <h2 class="font-bold text-slate-900 text-[15px]">Material Summary</h2>
-        <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Kitna kya liya</span>
-    </div>
-    <div class="p-3 grid grid-cols-2 md:grid-cols-4 gap-2.5">
-        {% for row in material_summary %}
-            <a href="?{{ qs_dates }}{% if qs_dates %}&{% endif %}material={{ row.toggle_param }}{% if selected_vtype_id %}&vehicle_type={{ selected_vtype_id }}{% endif %}"
-               class="{% if row.is_selected %}bg-brand-50 border-brand-300{% else %}bg-slate-50 border-transparent hover:border-slate-200{% endif %} rounded-xl border p-3 no-underline transition active:scale-[0.98] block">
-                <span class="block text-[11px] font-bold text-slate-500 truncate">
-                    {{ row.material__name }}
-                    {% if row.is_inward %}<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-[9px] font-bold uppercase align-middle">Inward</span>{% endif %}
-                </span>
-                <span class="block text-xl font-extrabold num {% if row.is_inward %}text-amber-600{% else %}text-brand-600{% endif %} mt-1">{{ row.total_qty|floatformat:"-2" }}</span>
-                <span class="block text-[11px] text-slate-400 mt-0.5">{{ row.trip_count }} trip{{ row.trip_count|pluralize }} · ₹{{ row.total_amount|floatformat:0 }}</span>
-            </a>
-        {% endfor %}
-    </div>
-</div>
-{% endif %}
-
-<!-- VEHICLE TYPE SUMMARY: kis gaadi se kitna aaya (compact) -->
-{% if vtype_summary %}
-<div class="app-surface mb-5 overflow-hidden" data-reveal>
-    <div class="px-4 md:px-5 py-2.5 border-b border-slate-100 flex items-center justify-between gap-3">
-        <h2 class="font-bold text-slate-900 text-[13px]">Vehicle-wise Summary</h2>
-        <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">Kis gaadi se kitna</span>
-    </div>
-    <div class="p-2 grid grid-cols-2 md:grid-cols-4 gap-1.5">
-        {% for row in vtype_summary %}
-            <a href="?{{ qs_dates }}{% if qs_dates %}&{% endif %}{% if selected_material_param %}material={{ selected_material_param }}&{% endif %}vehicle_type={{ row.vehicle__vehicle_type_id }}"
-               class="{% if selected_vtype_id == row.vehicle__vehicle_type_id %}bg-brand-50 border-brand-300{% else %}bg-slate-50 border-transparent hover:border-slate-200{% endif %} rounded-lg border px-2 py-1 flex items-center justify-between gap-1.5 no-underline transition active:scale-[0.98] min-w-0">
-                <span class="text-[10px] font-bold text-slate-600 truncate">
-                    {{ row.vehicle__vehicle_type__name }}
-                    {% if row.is_inward %}<span class="ml-0.5 px-1 rounded bg-amber-100 text-amber-700 text-[8px] font-bold uppercase">In</span>{% endif %}
-                </span>
-                <span class="shrink-0 text-[12px] font-extrabold num {% if row.is_inward %}text-amber-600{% else %}text-sky-600{% endif %} leading-none">{{ row.total_qty|floatformat:"-2" }}</span>
-            </a>
-        {% endfor %}
-    </div>
-</div>
-{% endif %}
-
-<!-- FILTER -->
-<div class="app-surface mb-5 overflow-hidden" data-reveal>
-    {% if materials_list %}
-    <div class="app-tabs px-3 pt-3 pb-2 border-b border-slate-100">
-        <a href="{% url 'ledger:customer_statement' customer.id %}{% if qs_dates %}?{{ qs_dates }}{% endif %}"
-           class="app-chip {% if not selected_material_param %}active{% endif %}">All Materials</a>
-        {% for mat in materials_list %}
-            <a href="?{{ qs_dates }}{% if qs_dates %}&{% endif %}material={{ mat.toggle_param }}{% if selected_vtype_id %}&vehicle_type={{ selected_vtype_id }}{% endif %}"
-               class="app-chip {% if mat.is_selected %}active{% endif %}">{{ mat.name }}</a>
-        {% endfor %}
-    </div>
-    {% endif %}
-
-    {% if vtypes_list %}
-    <div class="app-tabs px-3 pt-3 pb-2 border-b border-slate-100">
-        <a href="{% url 'ledger:customer_statement' customer.id %}{% if qs_dates %}?{{ qs_dates }}{% endif %}"
-           class="app-chip {% if not selected_vtype_id %}active{% endif %}">All Vehicles</a>
-        {% for vt in vtypes_list %}
-            <a href="?{{ qs_dates }}{% if qs_dates %}&{% endif %}{% if selected_material_param %}material={{ selected_material_param }}&{% endif %}{% if selected_vtype_id != vt.0 %}vehicle_type={{ vt.0 }}{% elif selected_material_param %}vehicle_type={{ vt.0 }}{% endif %}"
-               class="app-chip {% if selected_vtype_id == vt.0 %}active{% endif %}">{{ vt.1 }}</a>
-        {% endfor %}
-    </div>
-    {% endif %}
-
-    <div class="app-tabs px-3 pt-3 pb-2">
-        <a href="#" data-preset="all" class="app-chip glass">All</a>
-        <a href="#" data-preset="month" class="app-chip glass">This Month</a>
-        <a href="#" data-preset="30" class="app-chip glass">Last 30 Days</a>
-        <a href="#" data-preset="year" class="app-chip glass">This Year</a>
-    </div>
-
-    <details id="filter-details" class="border-t border-slate-100">
-        <summary class="flex items-center justify-between px-4 py-3 cursor-pointer active:bg-slate-50">
-            <span class="font-semibold text-slate-700 text-sm">Custom date range</span>
-            <span class="text-brand-600 text-xs font-bold" id="filter-toggle">Show</span>
-        </summary>
-        <div class="px-4 py-3 md:p-4">
-            <form method="get" id="statement-filter-form" class="grid grid-cols-2 md:grid-cols-4 gap-3 items-end">
-                {% if selected_material_param %}
-                    <input type="hidden" name="material" value="{{ selected_material_param }}">
-                {% endif %}
-                {% if selected_vtype_id %}
-                    <input type="hidden" name="vehicle_type" value="{{ selected_vtype_id }}">
-                {% endif %}
-                <div>
-                    <label class="label" for="filter_from_date">From Date</label>
-                    <input type="date" id="filter_from_date" name="from_date" value="{% if from_date %}{{ from_date|date:'Y-m-d' }}{% endif %}" class="input">
-                </div>
-                <div>
-                    <label class="label" for="filter_to_date">To Date</label>
-                    <input type="date" id="filter_to_date" name="to_date" value="{% if to_date %}{{ to_date|date:'Y-m-d' }}{% endif %}" class="input">
-                </div>
-                <div class="col-span-2 flex gap-2 pt-1">
-                    <button type="submit" class="btn btn-primary flex-1">Apply</button>
-                    {% if from_date or to_date %}
-                        <a href="{% url 'ledger:customer_statement' customer.id %}" class="btn btn-secondary flex-1">Clear</a>
-                    {% endif %}
-                </div>
-            </form>
-        </div>
-    </details>
-</div>
-
-<!-- TRANSACTIONS -->
-<div class="app-surface overflow-hidden" data-reveal>
-
-    <div class="px-4 md:px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
-        <h2 class="font-bold text-slate-900 text-[15px] shrink-0">Transactions</h2>
-        <div class="flex items-center gap-1.5 overflow-x-auto app-tabs">
-            {% for mat in materials_list %}
-                {% if mat.is_selected %}
-                    <a href="?{{ qs_dates }}{% if qs_dates %}&{% endif %}material={{ mat.toggle_param }}{% if selected_vtype_id %}&vehicle_type={{ selected_vtype_id }}{% endif %}"
-                       class="app-chip sm active whitespace-nowrap" title="Remove this material">{{ mat.name }} ✕</a>
-                {% endif %}
-            {% endfor %}
-            {% if selected_vtype_id %}
-                {% for vt in vtypes_list %}
-                    {% if vt.0 == selected_vtype_id %}
-                        <a href="?{{ qs_dates }}{% if selected_material_param %}&material={{ selected_material_param }}{% endif %}"
-                           class="app-chip sm active whitespace-nowrap" title="Clear vehicle type filter">{{ vt.1 }} ✕</a>
-                    {% endif %}
-                {% endfor %}
-            {% endif %}
-        </div>
-        <span class="text-xs text-slate-500 ml-auto shrink-0">{{ total_count }} transaction{{ total_count|pluralize }}</span>
-        <select id="txn-order" class="app-chip sm shrink-0" aria-label="Sort order">
-            <option value="new" {% if order != 'old' %}selected{% endif %}>↓ Newest first</option>
-            <option value="old" {% if order == 'old' %}selected{% endif %}>↑ Oldest first</option>
-        </select>
-        <script>
-        (function () {
-            var sel = document.getElementById('txn-order');
-            if (!sel) return;
-            sel.addEventListener('change', function () {
-                var base = '{{ order_base_qs|escapejs }}';
-                window.location.search = base ? (base + '&order=' + sel.value) : ('order=' + sel.value);
-            });
-        })();
-        </script>
-    </div>
-
-    <div class="max-h-[65vh] md:max-h-[560px] overflow-y-auto overscroll-contain" data-skel-zone>
-
-        <!-- MOBILE LIST -->
-        <div class="md:hidden px-3" data-skel-list=".app-row">
-            {% for transaction in transactions %}
-                {% ifchanged transaction.date|date:"F Y" %}
-                    <div class="flex items-center gap-3 pt-4 pb-1">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ transaction.date|date:"F Y" }}</span>
-                        <div class="flex-1 h-px bg-slate-100"></div>
+    <!-- HERO -->
+    <section class="stmt-hero stmt-enter" style="--i:1" aria-labelledby="stmtCustomerName">
+        <div class="stmt-hero-head">
+            <div class="stmt-hero-id">
+                <span class="stmt-avatar" aria-hidden="true">{{ customer.name|slice:":1"|upper }}</span>
+                <div class="stmt-hero-info">
+                    <p class="stmt-kicker">
+                        <svg class="si" aria-hidden="true"><use href="#i-receipt"/></svg>
+                        Customer Statement
+                    </p>
+                    <div class="stmt-name-row">
+                        <h1 class="stmt-name" id="stmtCustomerName">{{ customer.name }}</h1>
+                        <span class="stmt-code-pill">{{ customer.customer_code }}</span>
                     </div>
-                {% endifchanged %}
-
-                <div class="app-row items-start">
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="text-[11px] font-bold text-slate-400">{{ transaction.date|date:"d M" }}</span>
-                            {% if transaction.type == 'SALE' %}
-                                <span class="app-chip sm blue">Outward Sale</span>
-                            {% elif transaction.type == 'VENDOR_SUPPLY' %}
-                                <span class="app-chip sm amber">Inward Supply</span>
-                            {% elif transaction.type == 'PAYMENT_PAID' %}
-                                <span class="app-chip sm indigo">Payment Paid</span>
-                            {% elif transaction.type == 'CONTRA' %}
-                                <span class="app-chip sm lilac">Contra Settlement</span>
-                            {% else %}
-                                <span class="app-chip sm green">Payment Recvd</span>
-                            {% endif %}
-                        </div>
-                        <div class="text-sm font-bold text-slate-900 mt-1 leading-snug">{{ transaction.description }}</div>
-                        {% if transaction.destination %}
-                            <div class="text-xs font-bold text-slate-700 mt-0.5">📍 {{ transaction.destination }}</div>
+                    <div class="stmt-meta">
+                        {% if customer.mobile %}
+                            <a class="stmt-meta-item" href="tel:{{ customer.mobile }}">
+                                <svg class="si" aria-hidden="true"><use href="#si-phone"/></svg>
+                                {{ customer.mobile }}
+                            </a>
                         {% endif %}
+                        {% if customer.is_vendor %}
+                            <span class="stmt-tag stmt-tag-amber">Vendor / Supplier</span>
+                        {% endif %}
+                        <span class="stmt-meta-item">
+                            <svg class="si" aria-hidden="true"><use href="#i-receipt"/></svg>
+                            {{ total_count }} transaction{{ total_count|pluralize }}
+                        </span>
+                        {% if material_summary %}
+                            <span class="stmt-meta-dot" aria-hidden="true"></span>
+                            <span class="stmt-meta-item">{{ material_summary|length }} material{{ material_summary|length|pluralize }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
 
-                        {% if transaction.type == 'SALE' or transaction.type == 'VENDOR_SUPPLY' %}
-                            <div class="flex items-center gap-2 mt-2">
-                                <a href="{% url 'trips:detail' transaction.trip_id %}?next={{ request.get_full_path|urlencode }}" class="app-chip sm glass">View</a>
-                                {% if not request.is_viewer and transaction.type == 'SALE' and transaction.outstanding > 0 %}
-                                    <a href="{% url 'trips:payment_create' transaction.trip_id %}?next={{ request.get_full_path|urlencode }}" class="app-chip sm glass primary">Pay ₹{{ transaction.outstanding|floatformat:0 }}</a>
+            <div class="stmt-balance-callout {% if closing_balance > 0 %}is-due{% else %}is-clear{% endif %}">
+                <span class="stmt-balance-label">Outstanding Balance</span>
+                <span class="stmt-balance-value">₹{{ closing_balance|floatformat:2 }}</span>
+                <span class="stmt-balance-status">
+                    {% if closing_balance > 0 %}
+                        Payment due
+                    {% elif closing_balance < 0 %}
+                        Advance / credit with us
+                    {% else %}
+                        All settled
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+
+        <div class="stmt-hero-foot">
+            <div class="stmt-hero-utils">
+                <a href="{% url 'ledger:customer_statement_pdf' customer.id %}?preview=true&{{ qs_dates }}{% if selected_material_param %}&material={{ selected_material_param }}{% endif %}{% if selected_vtype_id %}&vehicle_type={{ selected_vtype_id }}{% endif %}&order={{ order }}" target="_blank" rel="noopener" class="stmt-btn stmt-btn-ghost">
+                    <svg class="si" aria-hidden="true"><use href="#si-eye"/></svg>
+                    Preview
+                </a>
+                <button type="button"
+                        data-pdf="{% url 'ledger:customer_statement_pdf' customer.id %}?{{ qs_dates }}{% if selected_material_param %}&material={{ selected_material_param }}{% endif %}{% if selected_vtype_id %}&vehicle_type={{ selected_vtype_id }}{% endif %}&order={{ order }}"
+                        onclick="return whatsappSharePdf(this.dataset.pdf, 'Statement_{{ customer.name|slugify }}_{{ customer.customer_code }}.pdf', '{{ whatsapp_text|escapejs }}');"
+                        class="stmt-btn stmt-btn-ghost">
+                    <svg class="si" aria-hidden="true"><use href="#si-share"/></svg>
+                    Share
+                </button>
+                <a href="{% url 'ledger:customer_statement_pdf' customer.id %}?{{ qs_dates }}{% if selected_material_param %}&material={{ selected_material_param }}{% endif %}{% if selected_vtype_id %}&vehicle_type={{ selected_vtype_id }}{% endif %}&order={{ order }}"
+                   download="Statement_{{ customer.name|slugify }}_{{ customer.customer_code }}.pdf"
+                   onclick="return downloadStatementPdf(this.href, 'Statement_{{ customer.name|slugify }}_{{ customer.customer_code }}.pdf');"
+                   class="stmt-btn stmt-btn-ghost">
+                    <svg class="si" aria-hidden="true"><use href="#i-download"/></svg>
+                    Download PDF
+                </a>
+            </div>
+            {% if not request.is_viewer %}
+            <div class="stmt-hero-cta">
+                <button type="button" class="stmt-btn stmt-btn-primary" onclick="openPaymentModal()">
+                    <svg class="si" aria-hidden="true"><use href="#i-plus"/></svg>
+                    Record Payment
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- KPI SUMMARY -->
+    <section class="stmt-kpis" aria-label="Account summary">
+        <article class="stmt-kpi stmt-kpi-open stmt-enter" style="--i:2">
+            <div class="stmt-kpi-top">
+                <span class="stmt-kpi-label">Opening Balance</span>
+                {% if is_admin_user %}
+                    <button type="button" class="stmt-kpi-edit" onclick="openOpeningBalanceModal()" aria-label="Edit opening balance">
+                        <svg class="si" aria-hidden="true"><use href="#si-pencil"/></svg>
+                        Edit
+                    </button>
+                {% else %}
+                    <span class="stmt-kpi-ic" aria-hidden="true"><svg class="si"><use href="#i-wallet"/></svg></span>
+                {% endif %}
+            </div>
+            <span class="stmt-kpi-val">₹{{ opening_balance|floatformat:2 }}</span>
+            <span class="stmt-kpi-note">Starting balance</span>
+        </article>
+        <article class="stmt-kpi stmt-kpi-billed stmt-enter" style="--i:3">
+            <div class="stmt-kpi-top">
+                <span class="stmt-kpi-label">Total Billed</span>
+                <span class="stmt-kpi-ic" aria-hidden="true"><svg class="si"><use href="#i-receipt"/></svg></span>
+            </div>
+            <span class="stmt-kpi-val">₹{{ total_sales|floatformat:2 }}</span>
+            <span class="stmt-kpi-note">Sales in this view</span>
+        </article>
+        <article class="stmt-kpi stmt-kpi-paid stmt-enter" style="--i:4">
+            <div class="stmt-kpi-top">
+                <span class="stmt-kpi-label">Total Paid</span>
+                <span class="stmt-kpi-ic" aria-hidden="true"><svg class="si"><use href="#i-trend-up"/></svg></span>
+            </div>
+            <span class="stmt-kpi-val">₹{{ total_received|floatformat:2 }}</span>
+            <span class="stmt-kpi-note">Payments received</span>
+        </article>
+        <article class="stmt-kpi stmt-kpi-due {% if closing_balance > 0 %}is-due{% endif %} stmt-enter" style="--i:5">
+            <div class="stmt-kpi-top">
+                <span class="stmt-kpi-label">Balance Due</span>
+                <span class="stmt-kpi-ic" aria-hidden="true"><svg class="si"><use href="#i-chart"/></svg></span>
+            </div>
+            <span class="stmt-kpi-val">₹{{ closing_balance|floatformat:2 }}</span>
+            <span class="stmt-kpi-note">
+                {% if closing_balance > 0 %}
+                    Amount payable
+                {% elif closing_balance < 0 %}
+                    Advance / credit with you
+                {% else %}
+                    All settled
+                {% endif %}
+            </span>
+        </article>
+    </section>
+
+    <!-- MATERIALS BOUGHT -->
+    {% if material_summary %}
+    <section class="stmt-panel stmt-enter" style="--i:6" aria-labelledby="stmtMaterialsTitle">
+        <div class="stmt-panel-head">
+            <div class="stmt-panel-title-wrap">
+                <span class="stmt-title-tile" aria-hidden="true"><svg class="si"><use href="#i-box"/></svg></span>
+                <div>
+                    <h2 class="stmt-panel-title" id="stmtMaterialsTitle">Materials Bought</h2>
+                    <span class="stmt-panel-sub">Kitna kya liya</span>
+                </div>
+            </div>
+            {% if selected_material_param %}
+            <a href="{% if qs_dates or selected_vtype_id %}?{% if qs_dates %}{{ qs_dates }}{% if selected_vtype_id %}&{% endif %}{% endif %}{% if selected_vtype_id %}vehicle_type={{ selected_vtype_id }}{% endif %}{% else %}{% url 'ledger:customer_statement' customer.id %}{% endif %}" class="stmt-link-pill">
+                <svg class="si" aria-hidden="true"><use href="#i-box"/></svg>
+                All Materials
+            </a>
+            {% endif %}
+        </div>
+        <div class="stmt-mat-grid">
+            {% for row in material_summary %}
+            <a href="?{{ qs_dates }}{% if qs_dates %}&{% endif %}material={{ row.toggle_param }}{% if selected_vtype_id %}&vehicle_type={{ selected_vtype_id }}{% endif %}"
+               class="stmt-mat-card {% if row.is_selected %}is-selected{% endif %}"
+               {% if row.is_selected %}aria-current="true"{% endif %}
+               title="{% if row.is_selected %}Clear filter: {% else %}Filter by {% endif %}{{ row.material__name }}">
+                <span class="stmt-mat-top">
+                    <span class="stmt-mat-ic" aria-hidden="true"><svg class="si"><use href="#i-box"/></svg></span>
+                    <span class="stmt-mat-tags">
+                        {% if row.is_inward %}<span class="stmt-tag stmt-tag-amber">Inward</span>{% endif %}
+                        {% if row.is_selected %}<span class="stmt-tag stmt-tag-sage">Selected</span>{% endif %}
+                    </span>
+                </span>
+                <span class="stmt-mat-name">{{ row.material__name }}</span>
+                <span class="stmt-mat-foot">
+                    <span class="stmt-mat-qty"><strong>{{ row.total_qty|floatformat:"-2" }}</strong><small>qty</small></span>
+                    <span class="stmt-mat-meta">{{ row.trip_count }} trip{{ row.trip_count|pluralize }}<span class="amt">₹{{ row.total_amount|floatformat:0 }}</span></span>
+                </span>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- VEHICLE TYPES -->
+    {% if vtypes_list or vtype_summary %}
+    <section class="stmt-panel stmt-vehicle-panel stmt-enter" style="--i:7" aria-labelledby="stmtVehiclesTitle">
+        <div class="stmt-vehicle-head">
+            <div class="stmt-panel-title-wrap">
+                <span class="stmt-title-tile" aria-hidden="true"><svg class="si"><use href="#i-truck"/></svg></span>
+                <div>
+                    <h2 class="stmt-panel-title" id="stmtVehiclesTitle">Vehicle-wise Summary</h2>
+                    <span class="stmt-panel-sub">Kis gaadi se kitna</span>
+                </div>
+            </div>
+        </div>
+
+        {% if vtypes_list %}
+        <div class="stmt-vpills" role="group" aria-label="Filter by vehicle type">
+            <a href="{% if qs_dates or selected_material_param %}?{% if qs_dates %}{{ qs_dates }}{% if selected_material_param %}&{% endif %}{% endif %}{% if selected_material_param %}material={{ selected_material_param }}{% endif %}{% else %}{% url 'ledger:customer_statement' customer.id %}{% endif %}"
+               class="stmt-vpill {% if not selected_vtype_id %}is-active{% endif %}">
+                <svg class="si" aria-hidden="true"><use href="#i-truck"/></svg>
+                All Vehicles
+            </a>
+            {% for vt in vtypes_list %}
+            <a href="?{% if qs_dates %}{{ qs_dates }}{% if selected_material_param %}&{% endif %}{% endif %}{% if selected_material_param %}material={{ selected_material_param }}{% endif %}{% if qs_dates or selected_material_param %}&{% endif %}vehicle_type={{ vt.0 }}"
+               class="stmt-vpill {% if selected_vtype_id == vt.0 %}is-active{% endif %}">
+                {{ vt.1 }}
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if vtype_summary %}
+        <div class="stmt-vgrid">
+            {% for row in vtype_summary %}
+            <a href="?{% if qs_dates %}{{ qs_dates }}{% if selected_material_param %}&{% endif %}{% endif %}{% if selected_material_param %}material={{ selected_material_param }}{% endif %}{% if qs_dates or selected_material_param %}&{% endif %}vehicle_type={{ row.vehicle__vehicle_type_id }}"
+               class="stmt-vcard {% if selected_vtype_id == row.vehicle__vehicle_type_id %}is-selected{% endif %}"
+               title="Filter by {{ row.vehicle__vehicle_type__name }}">
+                <span class="stmt-vname">
+                    {{ row.vehicle__vehicle_type__name }}
+                    {% if row.is_inward %}<span class="stmt-tag stmt-tag-amber">In</span>{% endif %}
+                </span>
+                <span class="stmt-vqty">{{ row.total_qty|floatformat:"-2" }}</span>
+                <span class="stmt-vmeta">{{ row.trip_count }} trip{{ row.trip_count|pluralize }} <span class="dot">·</span> ₹{{ row.total_amount|floatformat:0 }}</span>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    <!-- TRANSACTIONS -->
+    <section class="stmt-panel stmt-tx-panel stmt-enter" style="--i:8" aria-labelledby="stmtTxnTitle">
+        <div class="stmt-txbar">
+            <div class="stmt-txbar-row1">
+                <div class="stmt-tx-title-wrap">
+                    <span class="stmt-title-tile" aria-hidden="true"><svg class="si"><use href="#i-receipt"/></svg></span>
+                    <div class="stmt-tx-heading">
+                        <h2 class="stmt-tx-title" id="stmtTxnTitle">Transactions</h2>
+                        <span class="stmt-count-badge">{{ total_count }} transaction{{ total_count|pluralize }}</span>
+                    </div>
+                </div>
+
+                <div class="stmt-tx-tools">
+                    <div class="stmt-search" id="stmtSearch" role="search">
+                        <button type="button" class="stmt-icon-btn" data-search-toggle aria-label="Search transactions" aria-expanded="false" aria-controls="stmtSearchInput">
+                            <svg class="si" aria-hidden="true"><use href="#i-search"/></svg>
+                        </button>
+                        <input type="search" id="stmtSearchInput" class="stmt-search-input" placeholder="Search description, destination…" autocomplete="off" spellcheck="false" aria-label="Search transactions on this page">
+                        <button type="button" class="stmt-search-clear" data-search-clear aria-label="Clear search" hidden>
+                            <svg class="si" aria-hidden="true"><use href="#i-x"/></svg>
+                        </button>
+                    </div>
+
+                    <label class="stmt-sort">
+                        <span class="stmt-sr">Sort order</span>
+                        <svg class="si" aria-hidden="true"><use href="#si-sort"/></svg>
+                        <select id="txn-order" aria-label="Sort order">
+                            <option value="new" {% if order != 'old' %}selected{% endif %}>Newest first</option>
+                            <option value="old" {% if order == 'old' %}selected{% endif %}>Oldest first</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+
+            <div class="stmt-txbar-row2">
+                <div class="stmt-presets" role="group" aria-label="Date range presets">
+                    <a href="#" data-preset="all" class="stmt-chip {% if not from_date %}is-active{% endif %}">All</a>
+                    <a href="#" data-preset="month" class="stmt-chip">This Month</a>
+                    <a href="#" data-preset="30" class="stmt-chip">Last 30 Days</a>
+                    <a href="#" data-preset="year" class="stmt-chip">This Year</a>
+                </div>
+
+                <span class="stmt-txbar-spacer" aria-hidden="true"></span>
+
+                <div class="stmt-active-filters" aria-label="Active filters">
+                    {% for mat in materials_list %}
+                        {% if mat.is_selected %}
+                        <a href="{% if qs_dates or selected_vtype_id %}?{% if qs_dates %}{{ qs_dates }}{% if selected_vtype_id %}&{% endif %}{% endif %}{% if selected_vtype_id %}vehicle_type={{ selected_vtype_id }}{% endif %}{% else %}{% url 'ledger:customer_statement' customer.id %}{% endif %}"
+                           class="stmt-filter-chip" title="Remove material filter" aria-label="Remove material filter {{ mat.name }}">
+                            <span>{{ mat.name }}</span>
+                            <span class="stmt-filter-x" aria-hidden="true"><svg class="si"><use href="#i-x"/></svg></span>
+                        </a>
+                        {% endif %}
+                    {% endfor %}
+                    {% if selected_vtype_id %}
+                        {% for vt in vtypes_list %}
+                            {% if vt.0 == selected_vtype_id %}
+                            <a href="{% if qs_dates or selected_material_param %}?{% if qs_dates %}{{ qs_dates }}{% if selected_material_param %}&{% endif %}{% endif %}{% if selected_material_param %}material={{ selected_material_param }}{% endif %}{% else %}{% url 'ledger:customer_statement' customer.id %}{% endif %}"
+                               class="stmt-filter-chip stmt-chip-teal" title="Remove vehicle type filter" aria-label="Remove vehicle type filter {{ vt.1 }}">
+                                <span>{{ vt.1 }}</span>
+                                <span class="stmt-filter-x" aria-hidden="true"><svg class="si"><use href="#i-x"/></svg></span>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <details id="filter-details" class="stmt-dates">
+                    <summary class="stmt-chip">
+                        <svg class="si" aria-hidden="true"><use href="#i-calendar"/></svg>
+                        <span>Dates</span>
+                        <svg class="si stmt-dates-caret" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                    </summary>
+                    <div class="stmt-dates-pop">
+                        <form method="get" id="statement-filter-form" class="stmt-dateform">
+                            {% if selected_material_param %}
+                                <input type="hidden" name="material" value="{{ selected_material_param }}">
+                            {% endif %}
+                            {% if selected_vtype_id %}
+                                <input type="hidden" name="vehicle_type" value="{{ selected_vtype_id }}">
+                            {% endif %}
+                            <div class="stmt-field">
+                                <label class="stmt-label" for="filter_from_date">From Date</label>
+                                <input type="date" id="filter_from_date" name="from_date" value="{% if from_date %}{{ from_date|date:'Y-m-d' }}{% endif %}" class="stmt-input">
+                            </div>
+                            <div class="stmt-field">
+                                <label class="stmt-label" for="filter_to_date">To Date</label>
+                                <input type="date" id="filter_to_date" name="to_date" value="{% if to_date %}{{ to_date|date:'Y-m-d' }}{% endif %}" class="stmt-input">
+                            </div>
+                            <div class="stmt-form-actions">
+                                <button type="submit" class="stmt-btn stmt-btn-primary">Apply</button>
+                                {% if from_date or to_date %}
+                                    <a href="{% url 'ledger:customer_statement' customer.id %}" class="stmt-btn stmt-btn-soft">Clear</a>
                                 {% endif %}
                             </div>
-                        {% elif transaction.type == 'PAYMENT' %}
-                            {% if transaction.payment_group %}
-                                {% if not request.is_viewer %}
-                                <div class="flex items-center gap-2 mt-2">
-                                    <a href="{% url 'ledger:customer_payment_group_edit' transaction.payment_group %}?next={{ request.get_full_path|urlencode }}" class="app-chip sm glass">Edit</a>
-                                    <a href="{% url 'ledger:customer_payment_group_delete' transaction.payment_group %}?next={{ request.get_full_path|urlencode }}" class="app-chip sm glass danger">Delete</a>
-                                </div>
-                                {% endif %}
-                                {% if transaction.merged_payments %}
-                                    <details class="mt-1.5">
-                                        <summary class="inline-flex items-center gap-1 app-chip sm">{{ transaction.merged_payments|length }} trips ▾</summary>
-                                        <div class="mt-1.5 space-y-1">
-                                            {% for mp in transaction.merged_payments %}
-                                                <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5">
-                                                    <span class="text-[12px] font-semibold text-slate-700 truncate">₹{{ mp.amount|floatformat:2 }}{% if mp.trip_code %} <span class="text-slate-400 font-medium">· {{ mp.trip_code }}</span>{% endif %}</span>
-                                                </div>
-                                            {% endfor %}
-                                        </div>
-                                    </details>
-                                {% endif %}
-                            {% elif transaction.payment_id %}
-                                {% if not request.is_viewer %}
-                                <div class="flex items-center gap-2 mt-2">
-                                    <a href="{% url 'trips:payment_edit' transaction.payment_id %}?next={{ request.get_full_path|urlencode }}" class="app-chip sm glass">Edit</a>
-                                    <a href="{% url 'trips:payment_delete' transaction.payment_id %}?next={{ request.get_full_path|urlencode }}" class="app-chip sm glass danger">Delete</a>
-                                </div>
-                                {% endif %}
-                            {% elif transaction.merged_payments %}
-                                <details class="mt-1.5">
-                                    <summary class="inline-flex items-center gap-1 app-chip sm">{{ transaction.merged_payments|length }} Payments ▾</summary>
-                                    <div class="mt-1.5 space-y-1">
-                                        {% for mp in transaction.merged_payments %}
-                                            <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5">
-                                                <span class="text-[12px] font-semibold text-slate-700 truncate">₹{{ mp.amount|floatformat:2 }}{% if mp.trip_code %} <span class="text-slate-400 font-medium">· {{ mp.trip_code }}</span>{% endif %}</span>
-                                                <span class="flex gap-1 shrink-0">
-                                                    {% if not request.is_viewer %}
-                                                    <a href="{% url 'trips:payment_edit' mp.id %}?next={{ request.get_full_path|urlencode }}" class="text-brand-600 font-bold text-[12px] px-1 glass">Edit</a>
-                                                    <a href="{% url 'trips:payment_delete' mp.id %}?next={{ request.get_full_path|urlencode }}" class="text-red-600 font-bold text-[12px] px-1 glass">Del</a>
-                                                    {% endif %}
-                                                </span>
-                                            </div>
-                                        {% endfor %}
-                                    </div>
-                                </details>
-                            {% endif %}
-                        {% endif %}
+                        </form>
                     </div>
-
-                    <div class="shrink-0 text-right">
-                        {% if transaction.debit %}
-                            <div class="text-sm font-bold text-red-600">−₹{{ transaction.debit|floatformat:2 }}</div>
-                        {% endif %}
-                        {% if transaction.credit %}
-                            <div class="text-sm font-bold text-emerald-600">+₹{{ transaction.credit|floatformat:2 }}</div>
-                        {% endif %}
-                        {% if not transaction.debit and not transaction.credit %}
-                            <div class="text-sm font-semibold text-slate-300">—</div>
-                        {% endif %}
-                        <div class="text-[11px] font-semibold text-slate-400 mt-1">Bal ₹{{ transaction.balance|floatformat:2 }}</div>
-                    </div>
-                </div>
-            {% empty %}
-                <div class="text-center py-12 text-slate-500 text-sm">
-                    No transactions found for this customer in the selected date range.
-                </div>
-            {% endfor %}
+                </details>
+            </div>
         </div>
 
-        <!-- DESKTOP TABLE -->
-        <div class="hidden md:block overflow-x-auto">
-            <table class="stmt-table w-full min-w-[860px] text-sm">
-                <thead class="sticky top-0 z-10">
-                    <tr class="bg-white border-b border-slate-100 text-left">
-                        <th class="px-5 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Date</th>
-                        <th class="px-5 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Type</th>
-                        <th class="px-5 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Description</th>
-                        <th class="px-5 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Destination</th>
-                        <th class="px-5 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-right">Debit (₹)</th>
-                        <th class="px-5 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-right">Credit (₹)</th>
-                        <th class="px-5 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-right">Balance (₹)</th>
-                        <th class="px-5 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-right">Actions</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    {% for transaction in transactions %}
-                        {% ifchanged transaction.date|date:"F Y" %}
-                            <tr class="stmt-month">
-                                <td colspan="8" class="px-5 py-2 bg-slate-50 text-[11px] font-bold text-slate-400 uppercase tracking-wider">{{ transaction.date|date:"F Y" }}</td>
-                            </tr>
-                        {% endifchanged %}
-                        <tr class="hover:bg-slate-50 transition">
-                            <td class="px-5 py-3 whitespace-nowrap font-semibold text-slate-900">{{ transaction.date|date:"d-M-Y" }}</td>
-                            <td class="px-5 py-3 whitespace-nowrap">
-                                {% if transaction.type == 'SALE' %}
-                                    <span class="app-chip sm blue">Outward Sale</span>
-                                {% elif transaction.type == 'VENDOR_SUPPLY' %}
-                                    <span class="app-chip sm amber">Inward Supply</span>
-                                {% elif transaction.type == 'PAYMENT_PAID' %}
-                                    <span class="app-chip sm indigo">Payment Paid</span>
-                                {% elif transaction.type == 'CONTRA' %}
-                                    <span class="app-chip sm lilac">Contra Settlement</span>
-                                {% else %}
-                                    <span class="app-chip sm green">Payment Recvd</span>
+        <div class="stmt-scroll" data-skel-zone>
+
+            <!-- MOBILE LIST -->
+            <div class="stmt-mlist" data-skel-list=".stmt-mrow">
+                {% for transaction in transactions %}
+                    {% ifchanged transaction.date|date:"F Y" %}
+                        <div class="stmt-mhead" data-mhead>{{ transaction.date|date:"F Y" }}</div>
+                    {% endifchanged %}
+                    <article class="stmt-mrow" data-stmt-row data-search="{{ transaction.date|date:'d M Y' }} {{ transaction.type }} {{ transaction.description }} {% if transaction.destination %}{{ transaction.destination }}{% endif %} {{ transaction.outstanding|default_if_none:'' }}">
+                        <div class="stmt-mrow-top">
+                            <span class="stmt-mrow-date">{{ transaction.date|date:"d M Y" }}</span>
+                            {% if transaction.type == 'SALE' %}
+                                <span class="stmt-badge stmt-badge-sale">Outward Sale</span>
+                            {% elif transaction.type == 'VENDOR_SUPPLY' %}
+                                <span class="stmt-badge stmt-badge-inward">Inward Supply</span>
+                            {% elif transaction.type == 'PAYMENT_PAID' %}
+                                <span class="stmt-badge stmt-badge-paid">Payment Paid</span>
+                            {% elif transaction.type == 'CONTRA' %}
+                                <span class="stmt-badge stmt-badge-contra">Contra Settlement</span>
+                            {% else %}
+                                <span class="stmt-badge stmt-badge-received">Payment Recvd</span>
+                            {% endif %}
+                            <span class="stmt-mrow-bal">Bal ₹{{ transaction.balance|floatformat:2 }}</span>
+                        </div>
+
+                        <h3 class="stmt-mrow-desc">{{ transaction.description }}</h3>
+                        {% if transaction.destination %}
+                            <div class="stmt-mrow-dest">
+                                <svg class="si" aria-hidden="true"><use href="#i-map-pin"/></svg>
+                                <span>{{ transaction.destination }}</span>
+                            </div>
+                        {% endif %}
+
+                        <div class="stmt-mrow-foot">
+                            <div class="stmt-mrow-amounts">
+                                {% if transaction.debit %}
+                                    <span class="stmt-mrow-amt is-debit">−₹{{ transaction.debit|floatformat:2 }}</span>
                                 {% endif %}
-                            </td>
-                            <td class="px-5 py-3 font-bold text-slate-800">{{ transaction.description }}</td>
-                            <td class="px-5 py-3 font-bold text-slate-700 whitespace-nowrap">
-                                {% if transaction.destination %}📍 {{ transaction.destination }}{% else %}—{% endif %}
-                            </td>
-                            <td class="px-5 py-3 text-right font-semibold text-red-600 whitespace-nowrap">
-                                {% if transaction.debit %}₹{{ transaction.debit|floatformat:2 }}{% else %}—{% endif %}
-                            </td>
-                            <td class="px-5 py-3 text-right font-semibold text-emerald-600 whitespace-nowrap">
-                                {% if transaction.credit %}₹{{ transaction.credit|floatformat:2 }}{% else %}—{% endif %}
-                            </td>
-                            <td class="px-5 py-3 text-right font-bold text-slate-900 whitespace-nowrap">₹{{ transaction.balance|floatformat:2 }}</td>
-                            <td class="px-5 py-3 text-right whitespace-nowrap">
-                                <div class="inline-flex items-center gap-1.5">
-                                    {% if transaction.type == 'SALE' or transaction.type == 'VENDOR_SUPPLY' %}
-                                        <a href="{% url 'trips:detail' transaction.trip_id %}?next={{ request.get_full_path|urlencode }}" class="app-chip sm glass" title="View Trip Details">View</a>
-                                        {% if not request.is_viewer and transaction.type == 'SALE' and transaction.outstanding > 0 %}
-                                            <a href="{% url 'trips:payment_create' transaction.trip_id %}?next={{ request.get_full_path|urlencode }}" class="app-chip sm glass primary" title="Record Payment for this Trip">Pay ₹{{ transaction.outstanding|floatformat:0 }}</a>
+                                {% if transaction.credit %}
+                                    <span class="stmt-mrow-amt is-credit">+₹{{ transaction.credit|floatformat:2 }}</span>
+                                {% endif %}
+                                {% if not transaction.debit and not transaction.credit %}
+                                    <span class="stmt-mrow-amt is-empty">—</span>
+                                {% endif %}
+                            </div>
+
+                            {% if transaction.type == 'SALE' or transaction.type == 'VENDOR_SUPPLY' %}
+                                <div class="stmt-mrow-actions">
+                                    <a href="{% url 'trips:detail' transaction.trip_id %}?next={{ request.get_full_path|urlencode }}" class="stmt-act">
+                                        <svg class="si" aria-hidden="true"><use href="#si-eye"/></svg>
+                                        View
+                                    </a>
+                                    {% if not request.is_viewer and transaction.type == 'SALE' and transaction.outstanding > 0 %}
+                                        <a href="{% url 'trips:payment_create' transaction.trip_id %}?next={{ request.get_full_path|urlencode }}" class="stmt-act is-primary" title="Record Payment for this Trip">Pay ₹{{ transaction.outstanding|floatformat:0 }}</a>
+                                    {% endif %}
+                                </div>
+                            {% elif transaction.type == 'PAYMENT' %}
+                                {% if transaction.payment_group %}
+                                    {% if not request.is_viewer or transaction.merged_payments %}
+                                    <div class="stmt-mrow-actions">
+                                        {% if not request.is_viewer %}
+                                            <a href="{% url 'ledger:customer_payment_group_edit' transaction.payment_group %}?next={{ request.get_full_path|urlencode }}" class="stmt-act is-edit">Edit</a>
+                                            <a href="{% url 'ledger:customer_payment_group_delete' transaction.payment_group %}?next={{ request.get_full_path|urlencode }}" class="stmt-act is-danger">Delete</a>
                                         {% endif %}
-                                    {% elif transaction.type == 'PAYMENT' %}
-                                        {% if transaction.payment_group %}
-                                            {% if not request.is_viewer %}
-                                            <a href="{% url 'ledger:customer_payment_group_edit' transaction.payment_group %}?next={{ request.get_full_path|urlencode }}" class="app-chip sm glass" title="Edit Payment">Edit</a>
-                                            <a href="{% url 'ledger:customer_payment_group_delete' transaction.payment_group %}?next={{ request.get_full_path|urlencode }}" class="app-chip sm glass danger" title="Delete Payment">Delete</a>
-                                            {% endif %}
-                                            {% if transaction.merged_payments %}
-                                                <details class="inline-block">
-                                                    <summary class="app-chip sm glass">{{ transaction.merged_payments|length }} trips ▾</summary>
-                                                    <div class="mt-1.5 space-y-1 text-left">
-                                                        {% for mp in transaction.merged_payments %}
-                                                            <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5 whitespace-nowrap">
-                                                                <span class="text-[12px] font-semibold text-slate-700">₹{{ mp.amount|floatformat:2 }}{% if mp.trip_code %} <span class="text-slate-400 font-medium">· {{ mp.trip_code }}</span>{% endif %}</span>
-                                                            </div>
-                                                        {% endfor %}
-                                                    </div>
-                                                </details>
-                                            {% endif %}
-                                        {% elif transaction.payment_id %}
-                                            {% if not request.is_viewer %}
-                                            <a href="{% url 'trips:payment_edit' transaction.payment_id %}?next={{ request.get_full_path|urlencode }}" class="app-chip sm glass" title="Edit Payment">Edit</a>
-                                            <a href="{% url 'trips:payment_delete' transaction.payment_id %}?next={{ request.get_full_path|urlencode }}" class="app-chip sm glass danger" title="Delete Payment">Delete</a>
-                                            {% endif %}
-                                        {% elif transaction.merged_payments %}
-                                            <details class="inline-block">
-                                                <summary class="app-chip sm glass">{{ transaction.merged_payments|length }} Payments ▾</summary>
-                                                <div class="mt-1.5 space-y-1 text-left">
+                                        {% if transaction.merged_payments %}
+                                            <details class="stmt-merged">
+                                                <summary class="stmt-act">
+                                                    {{ transaction.merged_payments|length }} trips
+                                                    <svg class="si stmt-caret" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                                                </summary>
+                                                <div class="stmt-merged-pop">
                                                     {% for mp in transaction.merged_payments %}
-                                                        <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5 whitespace-nowrap">
-                                                            <span class="text-[12px] font-semibold text-slate-700">₹{{ mp.amount|floatformat:2 }}{% if mp.trip_code %} <span class="text-slate-400 font-medium">· {{ mp.trip_code }}</span>{% endif %}</span>
-                                                            <span class="flex gap-1 shrink-0 ml-2">
-                                                                {% if not request.is_viewer %}
-                                                                <a href="{% url 'trips:payment_edit' mp.id %}?next={{ request.get_full_path|urlencode }}" class="text-brand-600 font-bold text-[12px] px-1 glass">Edit</a>
-                                                                <a href="{% url 'trips:payment_delete' mp.id %}?next={{ request.get_full_path|urlencode }}" class="text-red-600 font-bold text-[12px] px-1 glass">Del</a>
-                                                                {% endif %}
-                                                            </span>
+                                                        <div class="stmt-merged-item">
+                                                            <span class="stmt-merged-amt">₹{{ mp.amount|floatformat:2 }}{% if mp.trip_code %} <span class="stmt-merged-code">· {{ mp.trip_code }}</span>{% endif %}</span>
                                                         </div>
                                                     {% endfor %}
                                                 </div>
                                             </details>
                                         {% endif %}
+                                    </div>
                                     {% endif %}
-                                </div>
-                            </td>
-                        </tr>
-                    {% empty %}
+                                {% elif transaction.payment_id %}
+                                    {% if not request.is_viewer %}
+                                    <div class="stmt-mrow-actions">
+                                        <a href="{% url 'trips:payment_edit' transaction.payment_id %}?next={{ request.get_full_path|urlencode }}" class="stmt-act is-edit">Edit</a>
+                                        <a href="{% url 'trips:payment_delete' transaction.payment_id %}?next={{ request.get_full_path|urlencode }}" class="stmt-act is-danger">Delete</a>
+                                    </div>
+                                    {% endif %}
+                                {% elif transaction.merged_payments %}
+                                    <div class="stmt-mrow-actions">
+                                        <details class="stmt-merged">
+                                            <summary class="stmt-act">
+                                                {{ transaction.merged_payments|length }} Payments
+                                                <svg class="si stmt-caret" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                                            </summary>
+                                            <div class="stmt-merged-pop">
+                                                {% for mp in transaction.merged_payments %}
+                                                    <div class="stmt-merged-item">
+                                                        <span class="stmt-merged-amt">₹{{ mp.amount|floatformat:2 }}{% if mp.trip_code %} <span class="stmt-merged-code">· {{ mp.trip_code }}</span>{% endif %}</span>
+                                                        {% if not request.is_viewer %}
+                                                        <span class="stmt-merged-links">
+                                                            <a href="{% url 'trips:payment_edit' mp.id %}?next={{ request.get_full_path|urlencode }}" class="stmt-mini-link">Edit</a>
+                                                            <a href="{% url 'trips:payment_delete' mp.id %}?next={{ request.get_full_path|urlencode }}" class="stmt-mini-link is-danger">Del</a>
+                                                        </span>
+                                                        {% endif %}
+                                                    </div>
+                                                {% endfor %}
+                                            </div>
+                                        </details>
+                                    </div>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </article>
+                {% empty %}
+                    <div class="stmt-empty">
+                        <span class="stmt-empty-ic" aria-hidden="true"><svg class="si"><use href="#i-receipt"/></svg></span>
+                        <h3>No transactions yet</h3>
+                        <p>No transactions found for this customer in the selected date range.</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- DESKTOP TABLE -->
+            <div class="stmt-dtable-wrap">
+                <table class="stmt-table">
+                    <thead>
                         <tr>
-                            <td colspan="8" class="px-5 py-12 text-center text-slate-500">No transactions found for this customer in the selected date range.</td>
+                            <th scope="col">Date</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">Destination</th>
+                            <th scope="col" class="is-right">Debit (₹)</th>
+                            <th scope="col" class="is-right">Credit (₹)</th>
+                            <th scope="col" class="is-right">Balance (₹)</th>
+                            <th scope="col" class="is-right">Actions</th>
                         </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        {% for transaction in transactions %}
+                            {% ifchanged transaction.date|date:"F Y" %}
+                                <tr class="stmt-month-row" data-mhead>
+                                    <td colspan="8">{{ transaction.date|date:"F Y" }}</td>
+                                </tr>
+                            {% endifchanged %}
+                            <tr class="stmt-tr" data-stmt-row data-search="{{ transaction.date|date:'d M Y' }} {{ transaction.type }} {{ transaction.description }} {% if transaction.destination %}{{ transaction.destination }}{% endif %} {{ transaction.outstanding|default_if_none:'' }}">
+                                <td class="stmt-td-date">{{ transaction.date|date:"d-M-Y" }}</td>
+                                <td>
+                                    {% if transaction.type == 'SALE' %}
+                                        <span class="stmt-badge stmt-badge-sale">Outward Sale</span>
+                                    {% elif transaction.type == 'VENDOR_SUPPLY' %}
+                                        <span class="stmt-badge stmt-badge-inward">Inward Supply</span>
+                                    {% elif transaction.type == 'PAYMENT_PAID' %}
+                                        <span class="stmt-badge stmt-badge-paid">Payment Paid</span>
+                                    {% elif transaction.type == 'CONTRA' %}
+                                        <span class="stmt-badge stmt-badge-contra">Contra Settlement</span>
+                                    {% else %}
+                                        <span class="stmt-badge stmt-badge-received">Payment Recvd</span>
+                                    {% endif %}
+                                </td>
+                                <td class="stmt-td-desc">{{ transaction.description }}</td>
+                                <td class="stmt-td-dest {% if not transaction.destination %}is-empty{% endif %}">
+                                    {% if transaction.destination %}
+                                        <svg class="si" aria-hidden="true"><use href="#i-map-pin"/></svg>{{ transaction.destination }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td class="stmt-td-amt {% if transaction.debit %}is-debit{% else %}is-empty{% endif %}">
+                                    {% if transaction.debit %}₹{{ transaction.debit|floatformat:2 }}{% else %}—{% endif %}
+                                </td>
+                                <td class="stmt-td-amt {% if transaction.credit %}is-credit{% else %}is-empty{% endif %}">
+                                    {% if transaction.credit %}₹{{ transaction.credit|floatformat:2 }}{% else %}—{% endif %}
+                                </td>
+                                <td class="stmt-td-bal">₹{{ transaction.balance|floatformat:2 }}</td>
+                                <td class="stmt-td-actions">
+                                    <div class="stmt-actions">
+                                        {% if transaction.type == 'SALE' or transaction.type == 'VENDOR_SUPPLY' %}
+                                            <a href="{% url 'trips:detail' transaction.trip_id %}?next={{ request.get_full_path|urlencode }}" class="stmt-act" title="View Trip Details">
+                                                <svg class="si" aria-hidden="true"><use href="#si-eye"/></svg>
+                                                View
+                                            </a>
+                                            {% if not request.is_viewer and transaction.type == 'SALE' and transaction.outstanding > 0 %}
+                                                <a href="{% url 'trips:payment_create' transaction.trip_id %}?next={{ request.get_full_path|urlencode }}" class="stmt-act is-primary" title="Record Payment for this Trip">Pay ₹{{ transaction.outstanding|floatformat:0 }}</a>
+                                            {% endif %}
+                                        {% elif transaction.type == 'PAYMENT' %}
+                                            {% if transaction.payment_group %}
+                                                {% if not request.is_viewer %}
+                                                    <a href="{% url 'ledger:customer_payment_group_edit' transaction.payment_group %}?next={{ request.get_full_path|urlencode }}" class="stmt-act is-edit" title="Edit Payment">Edit</a>
+                                                    <a href="{% url 'ledger:customer_payment_group_delete' transaction.payment_group %}?next={{ request.get_full_path|urlencode }}" class="stmt-act is-danger" title="Delete Payment">Delete</a>
+                                                {% endif %}
+                                                {% if transaction.merged_payments %}
+                                                    <details class="stmt-merged">
+                                                        <summary class="stmt-act">
+                                                            {{ transaction.merged_payments|length }} trips
+                                                            <svg class="si stmt-caret" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                                                        </summary>
+                                                        <div class="stmt-merged-pop">
+                                                            {% for mp in transaction.merged_payments %}
+                                                                <div class="stmt-merged-item">
+                                                                    <span class="stmt-merged-amt">₹{{ mp.amount|floatformat:2 }}{% if mp.trip_code %} <span class="stmt-merged-code">· {{ mp.trip_code }}</span>{% endif %}</span>
+                                                                </div>
+                                                            {% endfor %}
+                                                        </div>
+                                                    </details>
+                                                {% endif %}
+                                            {% elif transaction.payment_id %}
+                                                {% if not request.is_viewer %}
+                                                    <a href="{% url 'trips:payment_edit' transaction.payment_id %}?next={{ request.get_full_path|urlencode }}" class="stmt-act is-edit" title="Edit Payment">Edit</a>
+                                                    <a href="{% url 'trips:payment_delete' transaction.payment_id %}?next={{ request.get_full_path|urlencode }}" class="stmt-act is-danger" title="Delete Payment">Delete</a>
+                                                {% endif %}
+                                            {% elif transaction.merged_payments %}
+                                                <details class="stmt-merged">
+                                                    <summary class="stmt-act">
+                                                        {{ transaction.merged_payments|length }} Payments
+                                                        <svg class="si stmt-caret" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                                                    </summary>
+                                                    <div class="stmt-merged-pop">
+                                                        {% for mp in transaction.merged_payments %}
+                                                            <div class="stmt-merged-item">
+                                                                <span class="stmt-merged-amt">₹{{ mp.amount|floatformat:2 }}{% if mp.trip_code %} <span class="stmt-merged-code">· {{ mp.trip_code }}</span>{% endif %}</span>
+                                                                {% if not request.is_viewer %}
+                                                                <span class="stmt-merged-links">
+                                                                    <a href="{% url 'trips:payment_edit' mp.id %}?next={{ request.get_full_path|urlencode }}" class="stmt-mini-link">Edit</a>
+                                                                    <a href="{% url 'trips:payment_delete' mp.id %}?next={{ request.get_full_path|urlencode }}" class="stmt-mini-link is-danger">Del</a>
+                                                                </span>
+                                                                {% endif %}
+                                                            </div>
+                                                        {% endfor %}
+                                                    </div>
+                                                </details>
+                                            {% endif %}
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr class="stmt-empty-table">
+                                <td colspan="8">
+                                    <div class="stmt-empty">
+                                        <span class="stmt-empty-ic" aria-hidden="true"><svg class="si"><use href="#i-receipt"/></svg></span>
+                                        <h3>No transactions yet</h3>
+                                        <p>No transactions found for this customer in the selected date range.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
 
-    </div>
+        <div class="stmt-noresults" data-stmt-noresults hidden>
+            <strong>No matching transactions</strong>
+            <span>Try a different word, or clear the search to see all rows on this page.</span>
+            <button type="button" class="stmt-btn stmt-btn-ghost" data-search-reset>
+                <svg class="si" aria-hidden="true"><use href="#i-x"/></svg>
+                Clear search
+            </button>
+        </div>
 
-    {% if page_obj.paginator.num_pages > 1 %}
-    <div class="flex items-center justify-between gap-2 px-4 md:px-5 py-3 border-t border-slate-100">
-        <span class="text-[11px] font-bold text-slate-500">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} · {{ total_count }} total</span>
-        <span class="flex gap-2">
-            {% if page_obj.has_previous %}
-            <a href="?{% if qs_preserved %}{{ qs_preserved }}&{% endif %}page={{ page_obj.previous_page_number }}" class="app-chip sm glass">← Prev</a>
-            {% endif %}
-            {% if page_obj.has_next %}
-            <a href="?{% if qs_preserved %}{{ qs_preserved }}&{% endif %}page={{ page_obj.next_page_number }}" class="app-chip sm glass primary">Next →</a>
-            {% endif %}
-        </span>
-    </div>
-    {% endif %}
+        {% if page_obj.paginator.num_pages > 1 %}
+        <div class="stmt-pagination">
+            <span class="stmt-page-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} · {{ total_count }} total</span>
+            <span class="stmt-page-btns">
+                {% if page_obj.has_previous %}
+                <a href="?{% if qs_preserved %}{{ qs_preserved }}&{% endif %}page={{ page_obj.previous_page_number }}" class="stmt-page-btn">
+                    <svg class="si" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+                    Prev
+                </a>
+                {% endif %}
+                {% if page_obj.has_next %}
+                <a href="?{% if qs_preserved %}{{ qs_preserved }}&{% endif %}page={{ page_obj.next_page_number }}" class="stmt-page-btn is-next">
+                    Next
+                    <svg class="si" aria-hidden="true"><use href="#si-arrow-right"/></svg>
+                </a>
+                {% endif %}
+            </span>
+        </div>
+        {% endif %}
+    </section>
 
 </div>
-
 {% endblock %}
 
 {% block modals %}
 {% if not request.is_viewer %}
-<!-- RECORD PAYMENT MODAL (mobile: bottom-sheet with internal scroll — buttons never hide under Safari toolbar) -->
-<div class="fixed inset-0 z-[70] hidden items-end sm:items-center justify-center sm:p-4 bg-slate-900/60 backdrop-blur-sm" id="paymentModal">
-    <div class="bg-white w-full sm:max-w-lg sm:rounded-2xl rounded-t-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
-        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
-            <h3 class="text-lg font-bold text-brand-600">Record Payment for {{ customer.name }}</h3>
-            <button type="button" class="w-10 h-10 flex items-center justify-center rounded-xl text-2xl text-slate-400 hover:bg-slate-100 active:bg-slate-200 transition shrink-0" onclick="closePaymentModal()">&times;</button>
+<!-- RECORD PAYMENT MODAL (mobile: bottom-sheet with internal scroll) -->
+<div class="stmt-modal hidden" id="paymentModal" role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle">
+    <div class="stmt-sheet">
+        <div class="stmt-sheet-head">
+            <div class="stmt-sheet-title-wrap">
+                <span class="stmt-sheet-ic" aria-hidden="true"><svg class="si"><use href="#i-wallet"/></svg></span>
+                <div>
+                    <h3 class="stmt-sheet-title" id="paymentModalTitle">Record Payment</h3>
+                    <span class="stmt-sheet-sub">for {{ customer.name }}</span>
+                </div>
+            </div>
+            <button type="button" class="stmt-sheet-close" onclick="closePaymentModal()" aria-label="Close record payment">
+                <svg class="si" aria-hidden="true"><use href="#i-x"/></svg>
+            </button>
         </div>
 
-        <form method="post" action="{% url 'ledger:customer_record_payment' customer.id %}" id="quickPaymentForm" class="px-5 py-4 space-y-4 overflow-y-auto overscroll-contain pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <form method="post" action="{% url 'ledger:customer_record_payment' customer.id %}" id="quickPaymentForm" class="stmt-form">
             {% csrf_token %}
             <input type="hidden" name="next" value="{{ request.get_full_path }}">
 
-            <div>
-                <label class="label" for="modal_trip">Select Pending Trip <span class="font-medium normal-case text-slate-400">(Optional)</span></label>
-                <select name="trip_id" id="modal_trip" onchange="updateTripAmount()" class="input">
+            <div class="stmt-field">
+                <label class="stmt-label" for="modal_trip">Select Pending Trip <em>(Optional)</em></label>
+                <select name="trip_id" id="modal_trip" onchange="updateTripAmount()" class="stmt-input">
                     <option value="" data-outstanding="{% if closing_balance > 0 %}{{ closing_balance }}{% endif %}">
-                        ⭐ Auto-Allocate across pending trips (Oldest First / Lumpsum Payment)
+                        Auto-Allocate across pending trips (Oldest First / Lumpsum Payment)
                     </option>
                     {% for t in unpaid_trips %}
                         <option value="{{ t.id }}" data-outstanding="{{ t.outstanding_amount }}" data-tripcode="{{ t.trip_code }}">
@@ -529,44 +695,44 @@
                         </option>
                     {% endfor %}
                 </select>
-                <div id="trip_help_text" class="text-xs text-brand-600 mt-1.5">
-                    💡 <b>Lumpsum Mode:</b> Amount will automatically clear the customer's oldest pending trips first.
+                <div id="trip_help_text" class="stmt-hint is-mode-lump">
+                    <b>Lumpsum Mode:</b> Amount will automatically clear the customer's oldest pending trips first.
                 </div>
             </div>
 
-            <div>
-                <label class="label" for="modal_amount">Payment Amount (₹) *</label>
-                <input type="number" step="0.01" min="0.01" name="amount" id="modal_amount" placeholder="Enter amount manually" required class="input">
+            <div class="stmt-field">
+                <label class="stmt-label" for="modal_amount">Payment Amount (₹) <span class="req" aria-hidden="true">*</span></label>
+                <input type="number" step="0.01" min="0.01" name="amount" id="modal_amount" placeholder="Enter amount manually" required class="stmt-input">
             </div>
 
-            <div>
-                <label class="label" for="modal_payment_date">Payment Date *</label>
-                <input type="date" name="payment_date" id="modal_payment_date" required class="input">
+            <div class="stmt-field">
+                <label class="stmt-label" for="modal_payment_date">Payment Date <span class="req" aria-hidden="true">*</span></label>
+                <input type="date" name="payment_date" id="modal_payment_date" required class="stmt-input">
             </div>
 
-            <div>
-                <label class="label" for="modal_payment_method">Payment Method</label>
-                <select name="payment_method" id="modal_payment_method" class="input">
-                    <option value="">-- Select Method --</option>
+            <div class="stmt-field">
+                <label class="stmt-label" for="modal_payment_method">Payment Method</label>
+                <select name="payment_method" id="modal_payment_method" class="stmt-input">
+                    <option value="">— Select Method —</option>
                     {% for pm in payment_methods %}
                         <option value="{{ pm.id }}">{{ pm.name }}</option>
                     {% endfor %}
                 </select>
             </div>
 
-            <div>
-                <label class="label" for="modal_reference">Reference Number (UTR / Cheque / Txn ID)</label>
-                <input type="text" name="reference_number" id="modal_reference" placeholder="Optional" class="input">
+            <div class="stmt-field">
+                <label class="stmt-label" for="modal_reference">Reference Number <em>(UTR / Cheque / Txn ID)</em></label>
+                <input type="text" name="reference_number" id="modal_reference" placeholder="Optional" class="stmt-input">
             </div>
 
-            <div>
-                <label class="label" for="modal_notes">Notes</label>
-                <textarea name="notes" id="modal_notes" rows="2" placeholder="Optional notes (e.g. Customer lumpsum payment)" class="input !h-auto py-2.5"></textarea>
+            <div class="stmt-field">
+                <label class="stmt-label" for="modal_notes">Notes</label>
+                <textarea name="notes" id="modal_notes" rows="2" placeholder="Optional notes (e.g. Customer lumpsum payment)" class="stmt-input"></textarea>
             </div>
 
-            <div class="flex gap-3 pt-1">
-                <button type="button" class="btn btn-ghost flex-1 sm:flex-none" onclick="closePaymentModal()">Cancel</button>
-                <button type="submit" class="btn bg-emerald-600 hover:bg-emerald-700 text-white flex-[2] sm:flex-none">Save Payment</button>
+            <div class="stmt-form-actions">
+                <button type="button" class="stmt-btn stmt-btn-soft" onclick="closePaymentModal()">Cancel</button>
+                <button type="submit" class="stmt-btn stmt-btn-primary is-save">Save Payment</button>
             </div>
         </form>
     </div>
@@ -575,38 +741,48 @@
 
 {% if is_admin_user %}
 <!-- EDIT OPENING BALANCE MODAL -->
-<div class="fixed inset-0 z-[70] hidden items-end sm:items-center justify-center sm:p-4 bg-slate-900/60 backdrop-blur-sm" id="openingBalanceModal">
-    <div class="bg-white w-full sm:max-w-lg sm:rounded-2xl rounded-t-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
-        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
-            <h3 class="text-lg font-bold text-brand-600">Update Opening Balance for {{ customer.name }}</h3>
-            <button type="button" class="w-10 h-10 flex items-center justify-center rounded-xl text-2xl text-slate-400 hover:bg-slate-100 active:bg-slate-200 transition shrink-0" onclick="closeOpeningBalanceModal()">&times;</button>
+<div class="stmt-modal hidden" id="openingBalanceModal" role="dialog" aria-modal="true" aria-labelledby="openingBalanceModalTitle">
+    <div class="stmt-sheet">
+        <div class="stmt-sheet-head">
+            <div class="stmt-sheet-title-wrap">
+                <span class="stmt-sheet-ic" aria-hidden="true"><svg class="si"><use href="#si-pencil"/></svg></span>
+                <div>
+                    <h3 class="stmt-sheet-title" id="openingBalanceModalTitle">Update Opening Balance</h3>
+                    <span class="stmt-sheet-sub">for {{ customer.name }}</span>
+                </div>
+            </div>
+            <button type="button" class="stmt-sheet-close" onclick="closeOpeningBalanceModal()" aria-label="Close opening balance">
+                <svg class="si" aria-hidden="true"><use href="#i-x"/></svg>
+            </button>
         </div>
 
-        <form method="post" action="{% url 'ledger:update_customer_opening_balance' customer.id %}" class="px-5 py-4 space-y-4 overflow-y-auto overscroll-contain pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <form method="post" action="{% url 'ledger:update_customer_opening_balance' customer.id %}" class="stmt-form">
             {% csrf_token %}
             <input type="hidden" name="next" value="{{ request.get_full_path }}">
 
-            <div>
-                <label class="label" for="modal_opening_balance">Last Outstanding Amount / Opening Balance (₹) *</label>
-                <input type="number" step="0.01" name="opening_balance" id="modal_opening_balance" value="{{ customer.opening_balance }}" placeholder="e.g. 5000, ya -2000 (humko dena ho to)" required class="input">
-                <div class="text-xs text-slate-500 mt-1.5">
-                    💡 This is the customer's starting balance. All future trips and payments will adjust from this amount. Admin only.
+            <div class="stmt-field">
+                <label class="stmt-label" for="modal_opening_balance">Last Outstanding / Opening Balance (₹) <span class="req" aria-hidden="true">*</span></label>
+                <input type="number" step="0.01" name="opening_balance" id="modal_opening_balance" value="{{ customer.opening_balance }}" placeholder="e.g. 5000, or -2000 (advance)" required class="stmt-input">
+                <div class="stmt-hint">
+                    <b>Note:</b> This is the customer's starting balance. All future trips and payments adjust from this amount. Admin only.
                 </div>
             </div>
 
-            <div class="flex gap-3 pt-1">
-                <button type="button" class="btn btn-ghost flex-1 sm:flex-none" onclick="closeOpeningBalanceModal()">Cancel</button>
-                <button type="submit" class="btn btn-primary flex-[2] sm:flex-none">Save Balance</button>
+            <div class="stmt-form-actions">
+                <button type="button" class="stmt-btn stmt-btn-soft" onclick="closeOpeningBalanceModal()">Cancel</button>
+                <button type="submit" class="stmt-btn stmt-btn-primary is-save">Save Balance</button>
             </div>
         </form>
     </div>
 </div>
 {% endif %}
-
 {% endblock %}
 
 {% block scripts %}
 <script>
+(function () {
+    'use strict';
+
     const filterFrom = document.getElementById('filter_from_date');
     const filterTo = document.getElementById('filter_to_date');
 
@@ -616,7 +792,17 @@
         return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
     }
 
-    // Preset range chips
+    /* ---------- Sort (real server navigation) ---------- */
+    (function () {
+        var sel = document.getElementById('txn-order');
+        if (!sel) return;
+        sel.addEventListener('change', function () {
+            var base = '{{ order_base_qs|escapejs }}';
+            window.location.search = base ? (base + '&order=' + sel.value) : ('order=' + sel.value);
+        });
+    })();
+
+    /* ---------- Preset range chips ---------- */
     document.querySelectorAll('[data-preset]').forEach(chip => {
         chip.addEventListener('click', e => {
             e.preventDefault();
@@ -636,109 +822,254 @@
         });
     });
 
-    // Highlight active preset
+    /* Highlight active preset. The view sets to_date to today when omitted,
+       so a to-date equal to today counts as the default (open-ended) range. */
     (function highlightPreset() {
         const fromVal = filterFrom ? filterFrom.value : '';
         const toVal = filterTo ? filterTo.value : '';
         const now = new Date();
-        let active = 'all';
-        if (!toVal && fromVal === fmtDate(new Date(now.getFullYear(), now.getMonth(), 1))) active = 'month';
-        else if (!toVal && fromVal === fmtDate(new Date(now.getFullYear(), 0, 1))) active = 'year';
-        else if (!toVal && fromVal === fmtDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29))) active = '30';
+        const today = fmtDate(now);
+        const toIsDefault = !toVal || toVal === today;
+        let active = '';
+        if (toIsDefault) {
+            if (!fromVal) active = 'all';
+            else if (fromVal === fmtDate(new Date(now.getFullYear(), now.getMonth(), 1))) active = 'month';
+            else if (fromVal === fmtDate(new Date(now.getFullYear(), 0, 1))) active = 'year';
+            else if (fromVal === fmtDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29))) active = '30';
+        }
         document.querySelectorAll('[data-preset]').forEach(c => {
-            c.classList.toggle('active', c.dataset.preset === active);
+            c.classList.toggle('is-active', c.dataset.preset === active);
         });
     })();
 
-    // Filter toggle label
+    /* ---------- Custom date popover ---------- */
     const filterDetails = document.getElementById('filter-details');
-    const filterToggle = document.getElementById('filter-toggle');
-    if (filterDetails && filterToggle) {
-        filterDetails.addEventListener('toggle', () => {
-            filterToggle.textContent = filterDetails.open ? 'Hide' : 'Show';
+    if (filterDetails) {
+        document.addEventListener('click', function (e) {
+            if (filterDetails.open && !filterDetails.contains(e.target)) filterDetails.open = false;
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && filterDetails.open) filterDetails.open = false;
         });
     }
 
-    function openOpeningBalanceModal() {
-        const modal = document.getElementById('openingBalanceModal');
-        // Overlay carries items-*/justify-* but no `flex`; add it so the panel
-        // actually centers (removing `hidden` alone leaves it display:block).
-        if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    /* ---------- Client-side page search ---------- */
+    (function initStatementSearch() {
+        const search = document.getElementById('stmtSearch');
+        const toggle = search ? search.querySelector('[data-search-toggle]') : null;
+        const input = document.getElementById('stmtSearchInput');
+        const clearBtn = search ? search.querySelector('[data-search-clear]') : null;
+        const rows = Array.prototype.slice.call(document.querySelectorAll('[data-stmt-row]'));
+        const noResults = document.querySelector('[data-stmt-noresults]');
+        const resetBtn = document.querySelector('[data-search-reset]');
+        if (!search || !input) return;
+
+        function setOpen(open) {
+            search.classList.toggle('is-open', open);
+            if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        function openSearch() {
+            setOpen(true);
+            input.focus();
+        }
+
+        function closeSearch() {
+            setOpen(false);
+        }
+
+        function applyFilter() {
+            const q = input.value.trim().toLowerCase();
+            if (clearBtn) clearBtn.hidden = !q;
+            let visible = 0;
+            rows.forEach(function (row) {
+                const haystack = ((row.dataset.search || '') + ' ' + row.textContent).toLowerCase();
+                const match = !q || haystack.indexOf(q) !== -1;
+                row.hidden = !match;
+                if (match) visible++;
+            });
+
+            // Hide a month divider when every row under it is filtered out.
+            document.querySelectorAll('[data-mhead]').forEach(function (head) {
+                let node = head.nextElementSibling;
+                let hasVisible = false;
+                while (node && !node.hasAttribute('data-mhead')) {
+                    if (node.matches('[data-stmt-row]') && !node.hidden) {
+                        hasVisible = true;
+                        break;
+                    }
+                    node = node.nextElementSibling;
+                }
+                head.hidden = !hasVisible;
+            });
+
+            if (noResults) {
+                noResults.hidden = !(rows.length > 0 && q && visible === 0);
+            }
+        }
+
+        function clearSearch(focusInput) {
+            input.value = '';
+            applyFilter();
+            if (focusInput !== false) input.focus();
+        }
+
+        if (toggle) {
+            toggle.addEventListener('click', function () {
+                if (!search.classList.contains('is-open')) {
+                    openSearch();
+                } else if (!input.value.trim()) {
+                    closeSearch();
+                } else {
+                    input.focus();
+                }
+            });
+        }
+        input.addEventListener('focus', function () {
+            if (!search.classList.contains('is-open')) setOpen(true);
+        });
+        input.addEventListener('input', function () {
+            if (!search.classList.contains('is-open')) setOpen(true);
+            applyFilter();
+        });
+        if (clearBtn) {
+            clearBtn.addEventListener('click', function () {
+                clearSearch(true);
+            });
+        }
+        if (resetBtn) {
+            resetBtn.addEventListener('click', function () {
+                clearSearch(true);
+            });
+        }
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                if (input.value) clearSearch(true);
+                else closeSearch();
+            }
+        });
+        document.addEventListener('click', function (e) {
+            if (search.classList.contains('is-open') && !search.contains(e.target) && !input.value.trim()) {
+                closeSearch();
+            }
+        });
+    })();
+
+    /* ---------- Modals ---------- */
+    function lockPageScroll(locked) {
+        document.documentElement.style.overflow = locked ? 'hidden' : '';
     }
 
-    function closeOpeningBalanceModal() {
-        const modal = document.getElementById('openingBalanceModal');
-        if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    function setModalOpen(modal, open) {
+        if (!modal) return;
+        modal.classList.toggle('hidden', !open);
+        modal.classList.toggle('flex', open);
+        lockPageScroll(open);
+        if (open) {
+            const focusable = modal.querySelector('select, input, textarea, button');
+            if (focusable) setTimeout(function () { focusable.focus(); }, 40);
+        }
     }
+
+    window.openOpeningBalanceModal = function () {
+        setModalOpen(document.getElementById('openingBalanceModal'), true);
+    };
+
+    window.closeOpeningBalanceModal = function () {
+        setModalOpen(document.getElementById('openingBalanceModal'), false);
+    };
 
     const openingBalModal = document.getElementById('openingBalanceModal');
     if (openingBalModal) {
-        openingBalModal.addEventListener('click', function(e) {
-            if (e.target === this) {
-                closeOpeningBalanceModal();
-            }
+        openingBalModal.addEventListener('click', function (e) {
+            if (e.target === this) closeOpeningBalanceModal();
         });
     }
 
-    function openPaymentModal() {
-        const today = new Date().toISOString().split('T')[0];
+    window.openPaymentModal = function () {
         const dateInput = document.getElementById('modal_payment_date');
-        if (dateInput) dateInput.value = today;
-        const modal = document.getElementById('paymentModal');
-        // Add `flex` so items-center/justify-center actually center the panel;
-        // removing `hidden` alone would leave the overlay as display:block and
-        // the modal would render mis-aligned / cut off on desktop.
-        if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+        if (dateInput) dateInput.value = fmtDate(new Date());
+        const amountInput = document.getElementById('modal_amount');
+        if (amountInput) amountInput.value = '';
+        setModalOpen(document.getElementById('paymentModal'), true);
         updateTripAmount();
-    }
+    };
 
-    function closePaymentModal() {
-        const modal = document.getElementById('paymentModal');
-        if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
-    }
+    window.closePaymentModal = function () {
+        setModalOpen(document.getElementById('paymentModal'), false);
+    };
 
-    function updateTripAmount() {
+    window.updateTripAmount = function () {
         const tripSelect = document.getElementById('modal_trip');
         if (!tripSelect) return;
         const selectedOption = tripSelect.options[tripSelect.selectedIndex];
         const helpText = document.getElementById('trip_help_text');
         const amountInput = document.getElementById('modal_amount');
+        if (!selectedOption) return;
 
         if (!tripSelect.value) {
             if (helpText) {
-                helpText.innerHTML = "💡 <b>Lumpsum Mode:</b> Amount will automatically clear the customer's oldest pending trips first.";
-                helpText.style.color = "#115248";
+                helpText.classList.remove('is-mode-trip');
+                helpText.classList.add('is-mode-lump');
+                helpText.innerHTML = '<b>Lumpsum Mode:</b> Amount will automatically clear the customer\'s oldest pending trips first.';
             }
-            if (amountInput) amountInput.removeAttribute('max');
+            if (amountInput) {
+                amountInput.removeAttribute('max');
+                amountInput.placeholder = 'Enter amount manually';
+            }
         } else {
             const outstanding = selectedOption.getAttribute('data-outstanding');
+            const tripCode = selectedOption.getAttribute('data-tripcode') || '';
+            const outstandingNumber = parseFloat(outstanding || '0');
             if (helpText) {
-                helpText.innerHTML = `📌 <b>Specific Trip Mode:</b> ${selectedOption.getAttribute('data-tripcode')} (Outstanding: ₹${parseFloat(outstanding).toLocaleString('en-IN')})`;
-                helpText.style.color = "#334155";
+                helpText.classList.remove('is-mode-lump');
+                helpText.classList.add('is-mode-trip');
+                helpText.innerHTML = '<b>Specific Trip Mode:</b> ' + tripCode + ' (Outstanding: ₹' + outstandingNumber.toFixed(2) + ')';
             }
             if (outstanding && amountInput) {
-                // Amount user khud bharega — sirf max limit set hoti hai
                 amountInput.max = outstanding;
-                amountInput.placeholder = 'Max \u20B9' + parseFloat(outstanding).toLocaleString('en-IN');
+                amountInput.placeholder = 'Max ₹' + outstandingNumber.toFixed(2);
             }
         }
-    }
+    };
 
-    // Close modal when clicking outside container
     const pModal = document.getElementById('paymentModal');
     if (pModal) {
-        pModal.addEventListener('click', function(e) {
-            if (e.target === this) {
-                closePaymentModal();
-            }
+        pModal.addEventListener('click', function (e) {
+            if (e.target === this) closePaymentModal();
         });
     }
 
-    // WHATSAPP PDF SHARE:
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        const paymentModal = document.getElementById('paymentModal');
+        const openingModal = document.getElementById('openingBalanceModal');
+        if (paymentModal && paymentModal.classList.contains('flex')) closePaymentModal();
+        else if (openingModal && openingModal.classList.contains('flex')) closeOpeningBalanceModal();
+    });
+
+    /* ---------- Ripple (subtle, pointer-aware) ---------- */
+    (function initRipple() {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        document.querySelectorAll('.stmt-btn').forEach(function (btn) {
+            btn.addEventListener('pointerdown', function (e) {
+                const rect = btn.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height) * 1.15;
+                const ink = document.createElement('span');
+                ink.className = 'stmt-ink';
+                ink.style.width = size + 'px';
+                ink.style.height = size + 'px';
+                ink.style.left = (e.clientX - rect.left - size / 2) + 'px';
+                ink.style.top = (e.clientY - rect.top - size / 2) + 'px';
+                btn.appendChild(ink);
+                setTimeout(function () { ink.remove(); }, 580);
+            });
+        });
+    })();
+
+    /* ---------- WhatsApp PDF share + PDF download ---------- */
     // PDF page-load par hi background me fetch ho jati hai (warm cache).
-    // Tap par cached blob ke saath NATIVE share sheet turant khulti hai —
-    // WhatsApp me PDF direct ATTACH hota hai.
-    // Fallback (purana browser): PDF auto-download + wa.me text window.
+    // Tap par cached blob ke saath native share sheet turant khulti hai.
     var __waPdfCache = {};
 
     function warmWaPdf(url) {
@@ -757,7 +1088,6 @@
             const blob = await warmWaPdf(pdfUrl);
             const file = new File([blob], filename, { type: 'application/pdf' });
 
-            // PDF + text DONO ek saath (jahan support hai — Android Chrome etc.)
             const shareData = {
                 files: [file],
                 title: 'Account Statement',
@@ -771,10 +1101,9 @@
             await navigator.share(shareData);
             return false;
         } catch (err) {
-            if (err && err.name === 'AbortError') return false; // user ne sheet band ki
+            if (err && err.name === 'AbortError') return false;
 
-            // FALLBACK: sirf PDF auto-download (wa.me apne aap nahi khulega —
-            // user WhatsApp me ye file attach karke bhejega)
+            // Fallback: PDF auto-download, user attaches it in WhatsApp.
             try {
                 const b = await warmWaPdf(pdfUrl);
                 const a = document.createElement('a');
@@ -790,20 +1119,19 @@
         return false;
     }
 
-    // Pre-warm: jaise hi page khule / button ko touch kare, PDF fetch shuru
+    window.warmWaPdf = warmWaPdf;
+    window.whatsappSharePdf = whatsappSharePdf;
+
+    // Pre-warm: page khulte hi / button touch karte hi PDF fetch shuru.
     document.addEventListener('DOMContentLoaded', function () {
-        var waBtn = document.querySelector('a[data-pdf]');
+        var waBtn = document.querySelector('[data-pdf]');
         if (!waBtn) return;
         warmWaPdf(waBtn.dataset.pdf);
         waBtn.addEventListener('touchstart', function () { warmWaPdf(waBtn.dataset.pdf); }, { passive: true });
         waBtn.addEventListener('pointerdown', function () { warmWaPdf(waBtn.dataset.pdf); });
     });
 
-    // Force real file download:
-    //  - iOS/iPhone Safari: async blob clicks lose the user gesture and open
-    //    a preview window instead of saving -> navigate directly; the server
-    //    sends Content-Disposition: attachment so iOS saves it to Files.
-    //  - Everything else: fetch as blob and force-save (no page change).
+    // Force real file download (iOS Safari navigates directly to the attachment).
     async function downloadStatementPdf(url, filename) {
         if (!window.confirm('Download this file?\n' + filename)) {
             return false;
@@ -830,11 +1158,14 @@
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            setTimeout(function() { URL.revokeObjectURL(objectUrl); }, 4000);
+            setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 4000);
         } catch (err) {
             window.location.href = url;
         }
         return false;
     }
+
+    window.downloadStatementPdf = downloadStatementPdf;
+})();
 </script>
 {% endblock %}
