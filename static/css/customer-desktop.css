@@ -976,30 +976,52 @@
         font-variant-numeric: tabular-nums;
     }
 
-    /* View Statement: real link styled as the prototype pill button */
+    /* === View Statement button (cr-view-btn) ===
+       - Pill-shaped link to customer statement
+       - Hover only affects this button, never other table rows
+       - Identical default / hover background = no opacity snap
+       - Works in light & dark mode via CSS vars
+    */
     body.customer-desktop .cr-view-btn {
         display: inline-flex !important;
         align-items: center;
         gap: 6px;
         height: 36px !important;
-        padding: 0 16px !important;
+        padding: 0 14px !important;
         border-radius: 999px !important;
-        background: rgb(var(--cr-primary)) !important;
+        background: rgb(var(--cr-primary) / .1) !important;
         color: rgb(var(--cr-on-primary)) !important;
         border: 1px solid transparent !important;
         font-size: 13px !important;
         font-weight: 600;
         white-space: nowrap;
         --cr-pulse-color: var(--cr-primary);
-        transition: color var(--cr-dur-fast) var(--cr-ease-out) !important;
+        transition: background-color var(--cr-dur-fast) var(--cr-ease-out),
+                    color var(--cr-dur-fast) var(--cr-ease-out) !important;
     }
 
+    /* Keep hover background identical to default → no “colour shift” */
     body.customer-desktop .cr-view-btn:hover {
-        background: rgb(var(--cr-primary)) !important;
+        background: rgb(var(--cr-primary) / .1) !important;
         color: rgb(var(--cr-on-primary)) !important;
     }
 
-    body.customer-desktop .cr-view-btn:active { transform: scale(.95); }
+    /* Active/pressed state: shrink slightly, no bg change */
+    body.customer-desktop .cr-view-btn:active {
+        transform: scale(.95);
+        background: rgb(var(--cr-primary) / .1) !important;
+        color: rgb(var(--cr-on-primary)) !important;
+    }
+
+    /* Chevron inside the button – always visible, never hidden by table */
+    body.customer-desktop .cr-view-chev {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        flex: none;
+        flex-shrink: 0;
+        color: currentColor;
+    }
     body.customer-desktop .cr-view-chev { display: inline-block; width: 16px; height: 16px; flex: none; }
 
     body.customer-desktop .cr-empty-row td {
