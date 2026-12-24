@@ -289,7 +289,7 @@
 
         {% if payments %}
             <!-- DESKTOP TABLE -->
-            <div class="hidden md:block overflow-x-auto">
+            <div class="hidden md:block overflow-x-auto" data-skel-zone>
                 <table class="w-full text-sm">
                     <thead>
                         <tr class="border-b border-slate-200 text-left">
@@ -326,7 +326,7 @@
             </div>
 
             <!-- MOBILE COMPACT ROWS -->
-            <div class="md:hidden divide-y divide-slate-100">
+            <div class="md:hidden divide-y divide-slate-100" data-skel-zone>
                 {% for payment in payments %}
                     <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
                         <div class="min-w-0">

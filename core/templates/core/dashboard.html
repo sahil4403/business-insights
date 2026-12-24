@@ -200,10 +200,10 @@
         {% endif %}
 
         <!-- SCROLL + FREEZE PANEL -->
-        <div id="dashTripScroll" class="max-h-[75vh] md:max-h-[560px] overflow-y-auto overscroll-contain scroll-smooth">
+        <div id="dashTripScroll" class="max-h-[75vh] md:max-h-[560px] overflow-y-auto overscroll-contain scroll-smooth" data-skel-zone>
 
             <!-- MOBILE TRIPS LIST -->
-            <div class="md:hidden px-3">
+            <div class="md:hidden px-3" data-skel-list="a.block">
                 {% for trip in trips %}
                     <a href="{% url 'trips:detail' trip.id %}" class="block px-3 py-3 border-b border-slate-100 no-underline active:bg-slate-50 last:border-b-0">
                         <div class="flex items-start justify-between gap-3">
@@ -341,7 +341,7 @@
 <!-- QUICK-ACCESS CATEGORIES -->
 <div class="mb-4 md:mb-6 {% if from_date or to_date %}hidden md:block{% endif %}" data-animate>
     <h2 class="home-deck-label text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-3" data-home-mask>Quick Access by Transport Type</h2>
-    <div class="home-deck-grid grid grid-cols-2 md:grid-cols-5 gap-3">
+    <div class="home-deck-grid grid grid-cols-2 md:grid-cols-5 gap-3" data-skel-zone>
 
         <a href="{% url 'trips:list' %}?category=hyva{% if from_date %}&from_date={{ from_date }}{% endif %}{% if to_date %}&to_date={{ to_date }}{% endif %}" class="home-deck-card home-tint-cobalt app-surface lift p-4 flex flex-col items-center text-center no-underline group" data-home-mask>
             <div class="home-deck-tile-mobile h-14 w-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-2.5 transition-transform group-hover:scale-110">

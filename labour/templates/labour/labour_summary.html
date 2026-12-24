@@ -128,7 +128,7 @@
     <!-- Category summary -->
     <div class="app-surface p-3.5 md:p-4 mb-3">
         <div class="font-bold text-slate-800 text-[13px] mb-2">Category Summary</div>
-        <div class="overflow-x-auto whitespace-nowrap pb-2">
+        <div class="overflow-x-auto whitespace-nowrap pb-2" data-skel-zone>
             <table class="w-full text-[13px]">
                 <thead>
                     <tr class="text-left text-slate-500 text-[11px] uppercase">
@@ -178,7 +178,7 @@
     {% with people=data.per_labour %}
     <div class="app-surface p-3.5 md:p-4 mb-3">
         <div class="font-bold text-slate-800 text-[13px] mb-2">{{ c.label }} — Labour Detail</div>
-        <div class="overflow-x-auto whitespace-nowrap pb-2">
+        <div class="overflow-x-auto whitespace-nowrap pb-2" data-skel-zone>
             <table class="w-full text-[13px]">
                 <thead>
                     <tr class="text-left text-slate-500 text-[11px] uppercase">
@@ -211,7 +211,7 @@
         {% for p in people %}{% if p.category == c.code and p.minimum_breakdown %}
         <div class="mt-3 pt-3 border-t border-slate-200">
             <div class="font-bold text-[12px] text-amber-800 mb-1.5">{{ p.labour.name }} — Not Counted (Day-wise)</div>
-            <div class="overflow-x-auto whitespace-nowrap pb-1">
+            <div class="overflow-x-auto whitespace-nowrap pb-1" data-skel-zone>
                 <table class="w-full text-[12px]">
                     <thead>
                         <tr class="text-left text-slate-500 text-[10px] uppercase">

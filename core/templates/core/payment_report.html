@@ -120,7 +120,7 @@
     </div>
 
     <!-- SCROLL + FREEZE PANEL (mobile height JS se set hoti hai) -->
-    <div id="payScrollBox" class="max-h-[65vh] md:max-h-[560px] overflow-y-auto scroll-smooth">
+    <div id="payScrollBox" class="max-h-[65vh] md:max-h-[560px] overflow-y-auto scroll-smooth" data-skel-zone>
 
         <!-- FREEZE PANEL (desktop only) -->
         <div class="hidden md:flex sticky top-0 z-10 flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-50 border-b border-slate-200">
@@ -131,7 +131,7 @@
         </div>
 
         <!-- MOBILE LIST -->
-        <div class="md:hidden px-3 py-1">
+        <div class="md:hidden px-3 py-1" data-skel-list=".app-row">
             {% for payment in payments %}
                 {% ifchanged payment.payment_date|date:"F Y" %}
                     <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider px-1 pt-3 pb-1">📅 {{ payment.payment_date|date:"F Y" }}</div>

@@ -174,7 +174,7 @@
 </div>
 
 <!-- Category tiles -->
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-3" data-animate>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-3" data-animate data-skel-zone>
     {% for cat in categories %}
     <div class="cat-tile" data-href="{% url 'labour:category_detail' cat.code %}">
         <div class="tile-top">

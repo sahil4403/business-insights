@@ -501,7 +501,7 @@
 
         <!-- DESKTOP TABLE -->
         <div class="hidden md:block">
-            <div class="max-h-[65vh] overflow-y-auto overscroll-contain scroll-smooth" id="tripsTableContainer">
+            <div class="max-h-[65vh] overflow-y-auto overscroll-contain scroll-smooth" id="tripsTableContainer" data-skel-zone>
                 <table class="w-full min-w-[1050px] text-xs">
                     <thead class="sticky top-0 z-10">
                         <tr class="bg-slate-100 text-left whitespace-nowrap">
@@ -601,7 +601,7 @@
         </div>
 
         <!-- MOBILE TRIP LIST (inner box scrolling) -->
-        <div id="tripMobileScroll" class="md:hidden px-3 max-h-[65vh] overflow-y-auto">
+        <div id="tripMobileScroll" class="md:hidden px-3 max-h-[65vh] overflow-y-auto" data-skel-zone data-skel-list=".app-row">
             {% for trip in trips %}
                 <div class="app-row">
                     <a href="{% url 'trips:detail' trip.id %}" class="flex-1 min-w-0">

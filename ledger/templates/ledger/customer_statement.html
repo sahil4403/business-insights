@@ -266,10 +266,10 @@
         </script>
     </div>
 
-    <div class="max-h-[65vh] md:max-h-[560px] overflow-y-auto overscroll-contain">
+    <div class="max-h-[65vh] md:max-h-[560px] overflow-y-auto overscroll-contain" data-skel-zone>
 
         <!-- MOBILE LIST -->
-        <div class="md:hidden px-3">
+        <div class="md:hidden px-3" data-skel-list=".app-row">
             {% for transaction in transactions %}
                 {% ifchanged transaction.date|date:"F Y" %}
                     <div class="flex items-center gap-3 pt-4 pb-1">

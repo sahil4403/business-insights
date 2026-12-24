@@ -154,10 +154,10 @@
     </div>
 
     <!-- SCROLL + FREEZE PANEL -->
-    <div class="max-h-[65vh] md:max-h-[560px] overflow-y-auto overscroll-contain scroll-smooth">
+    <div class="max-h-[65vh] md:max-h-[560px] overflow-y-auto overscroll-contain scroll-smooth" data-skel-zone>
 
         <!-- MOBILE LIST -->
-        <div class="md:hidden px-4">
+        <div class="md:hidden px-4" data-skel-list=".app-row">
             {% for vehicle in vehicle_rows %}
                 <div class="app-row">
                     <div class="app-dot {% if vehicle.total_outstanding > 0 %}bg-red-400{% else %}bg-emerald-400{% endif %}"></div>

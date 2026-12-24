@@ -447,17 +447,22 @@ class NavSkeletonHandoffTest(TestCase):
     def test_base_pages_embed_skeleton_handoff_once(self):
         html = self.client.get(reverse('core:dashboard')).content.decode()
         self.assertEqual(html.count('window.__beginNavSkeleton = begin'), 1)
-        self.assertIn('is-nav-skeleton', html)
-        self.assertIn('sk-shell', html)
+        self.assertIn('data-skel-zone', html)
+        self.assertIn('sk-zone', html)
         self.assertIn('prefers-reduced-motion: reduce', html)
         self.assertIn('data-no-skeleton', html)
         self.assertIn('liquid-tabbar.js?v=20261222skeleton1', html)
+        # Whole-shell takeover is gone — skeleton lives only in data zones.
+        self.assertNotIn('is-nav-skeleton', html)
+        self.assertNotIn('sk-shell', html)
 
     def test_customer_report_embeds_skeleton_handoff_once(self):
         html = self.client.get(reverse('core:customer_report')).content.decode()
         self.assertEqual(html.count('window.__beginNavSkeleton = begin'), 1)
-        self.assertIn('is-nav-skeleton', html)
+        self.assertIn('data-skel-zone', html)
         self.assertIn('liquid-tabbar.js?v=20261222skeleton1', html)
+        self.assertNotIn('is-nav-skeleton', html)
+        self.assertNotIn('sk-shell', html)
 
     def test_login_page_stays_without_shell_skeleton(self):
         self.client.logout()
@@ -519,13 +524,59 @@ class NavSkeletonHandoffTest(TestCase):
     def test_skeleton_marks_instant_handoff_and_pages_skip_entrance_motion(self):
         skeleton = (Path(settings.BASE_DIR) / 'templates' / 'partials' / 'nav_skeleton.html').read_text()
         self.assertIn("sessionStorage.setItem('__sr_instant_nav'", skeleton)
-        self.assertIn('skeletonCache', skeleton)
         dashboard = self.client.get(reverse('core:dashboard')).content.decode()
         report = self.client.get(reverse('core:customer_report')).content.decode()
         for html in (dashboard, report):
             self.assertIn("sessionStorage.getItem('__sr_instant_nav'", html)
             self.assertIn('sessionStorage.removeItem(\'__sr_instant_nav\')', html)
             self.assertNotIn('@view-transition', html)
+
+    def test_skeleton_only_skeletonizes_marked_data_zones_in_place(self):
+        src = (Path(settings.BASE_DIR) / 'templates' / 'partials' / 'nav_skeleton.html').read_text()
+        for needle in (
+            'data-skel-zone',
+            'sk-zone',
+            'is-skeletonized',
+            'cloneNode(true)',
+            "classList.remove('is-skeletonized')",
+        ):
+            self.assertIn(needle, src)
+        # No full-screen / whole-shell overlay fallback.
+        for forbidden in (
+            '#app-shell.is-nav-skeleton',
+            'position: fixed',
+            '100vh',
+            '62vh',
+            'skeletonHTML(type)',
+            'typeFor(u)',
+            'sk-shell',
+        ):
+            self.assertNotIn(forbidden, src)
+
+    def test_pages_mark_their_own_data_zones_for_skeletons(self):
+        base = Path(settings.BASE_DIR)
+        cases = {
+            'core/templates/core/dashboard.html': ['id="dashTripScroll"', 'data-skel-zone'],
+            'core/templates/core/customer_report.html': ['cr-table-wrap', 'data-skel-zone'],
+            'trips/templates/trips/trip_list.html': ['tripsTableContainer', 'tripMobileScroll', 'data-skel-zone'],
+            'core/templates/core/payment_report.html': ['payScrollBox', 'data-skel-zone'],
+            'core/templates/core/vehicle_report.html': ['data-skel-zone'],
+            'core/templates/core/overdue_reminders.html': ['data-skel-zone'],
+            'ledger/templates/ledger/customer_statement.html': ['data-skel-zone'],
+            'ledger/templates/expenses/dashboard.html': ['data-skel-zone'],
+            'ledger/templates/expenses/expense_list.html': ['data-skel-zone'],
+            'labour/templates/labour/labour_list.html': ['data-skel-zone'],
+            'labour/templates/labour/labour_summary.html': ['data-skel-zone'],
+            'labour/templates/labour/daily_activity.html': ['data-skel-zone'],
+            'authentication/templates/authentication/staff_manage.html': ['data-skel-zone'],
+            'trips/templates/trips/trip_detail.html': ['data-skel-zone'],
+            'trips/templates/trips/trip_create.html': ['id="trip-form"', 'data-skel-zone'],
+        }
+        for rel, needles in cases.items():
+            src = (base / rel).read_text()
+            for needle in needles:
+                self.assertIn(needle, src, f'{needle} missing in {rel}')
+            self.assertIn('data-skel-zone', src, f'no skeleton data zone in {rel}')
 
     def test_service_worker_has_fresh_prefetch_cache_and_navigation_fast_path(self):
         js = self.client.get('/serviceworker.js').content.decode()
