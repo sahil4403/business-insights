@@ -274,35 +274,171 @@
        Filters only the rows already rendered on this page. The form is
        never intercepted: pressing Enter submits the real GET search and
        the server re-renders with its own results + count. */
-    var customerRows = table ? $$('.cr-row', table) : [];
-    var loadedTotal = customerRows.length;
+    /* Rows hamesha fresh query karo — sort AJAX ke baad tbody replace hota
+       hai, purane element references stale ho jayenge. */
+    function currentRows() {
+        return table ? $$('.cr-row', table) : [];
+    }
+
+    function applyInstantSearch() {
+        if (!searchInput || !table) return;
+        var rows = currentRows();
+        var total = rows.length;
+        var q = searchInput.value.trim().toLowerCase();
+        var visible = 0;
+        rows.forEach(function (row) {
+            var haystack = (row.dataset.customerSearch || row.dataset.name || row.textContent || '').toLowerCase();
+            var match = !q || haystack.indexOf(q) !== -1;
+            row.hidden = !match;
+            if (match) visible++;
+        });
+        /* Badge always reflects what is actually visible on this page. */
+        if (countBadge) countBadge.textContent = String(q ? visible : total);
+        if (searchCount) {
+            searchCount.textContent = q ? ' · ' + visible + ' of ' + total + ' loaded rows' : '';
+        }
+    }
 
     function clearInstantSearch() {
-        customerRows.forEach(function (row) { row.hidden = false; });
-        if (countBadge) countBadge.textContent = String(loadedTotal);
+        if (searchInput) searchInput.value = '';
+        currentRows().forEach(function (row) { row.hidden = false; });
+        if (countBadge) countBadge.textContent = String(currentRows().length);
         if (searchCount) searchCount.textContent = '';
     }
 
     if (searchInput) {
         searchInput.addEventListener('input', function () {
             if (!isDesktop()) return; // below 1024px the form submits to the server
-            var q = searchInput.value.trim().toLowerCase();
-            var visible = 0;
-            customerRows.forEach(function (row) {
-                var haystack = (row.dataset.customerSearch || row.dataset.name || row.textContent || '').toLowerCase();
-                var match = !q || haystack.indexOf(q) !== -1;
-                row.hidden = !match;
-                if (match) visible++;
-            });
-            /* Badge always reflects what is actually visible on this page. */
-            if (countBadge) countBadge.textContent = String(q ? visible : loadedTotal);
-            if (searchCount) {
-                searchCount.textContent = q ? ' · ' + visible + ' of ' + loadedTotal + ' loaded rows' : '';
-            }
+            applyInstantSearch();
         });
     }
 
-    /* ---------- 5. STAGED FOCUS (table rows) ---------- */
+    /* ---------- 5. SORT VIA FETCH (no full reload, scroll preserved) ----------
+       A→Z / Z→A / Clear links keep their real hrefs: this handler only
+       intercepts on desktop, fetches the same URL and swaps rows/badge/
+       sort segment/export hrefs in place. Fetch fail = normal navigation.
+       Rapid clicks: AbortController + sequence token — only the last
+       click's result is ever applied. Back/Forward (popstate) refetches. */
+    var sortSeg = $('.cr-sort-seg');
+    var sortSeq = 0;
+    var sortAbort = null;
+
+    function loadSort(url, push, triggerAnchor) {
+        if (!table) return;
+        var targetUrl;
+        try { targetUrl = new URL(url, window.location.href); } catch (e) { return; }
+        var seq = ++sortSeq;
+        if (sortAbort) { try { sortAbort.abort(); } catch (e) {} }
+        var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        sortAbort = controller;
+
+        var tbody = table.querySelector('tbody');
+        var fadeMs = reducedMotion ? 0 : 200;
+        var scrollX = window.scrollX;
+        var scrollY = window.scrollY;
+
+        clearStaged();
+        table.setAttribute('aria-busy', 'true');
+        if (sortSeg) sortSeg.setAttribute('aria-busy', 'true');
+        if (tbody) {
+            tbody.style.transition = 'opacity ' + fadeMs + 'ms ease';
+            tbody.style.opacity = '0';
+        }
+
+        var wait = fadeMs > 0 ? new Promise(function (res) { setTimeout(res, fadeMs); }) : Promise.resolve();
+
+        wait.then(function () {
+            return fetch(targetUrl.href, {
+                credentials: 'same-origin',
+                signal: controller ? controller.signal : undefined
+            });
+        }).then(function (res) {
+            if (!res.ok) throw new Error('sort fetch ' + res.status);
+            return res.text();
+        }).then(function (html) {
+            if (seq !== sortSeq) return; // superseded by a newer click
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            var newTbody = doc.querySelector('#customer-table tbody');
+            if (!newTbody) throw new Error('sort response has no table');
+
+            if (tbody) tbody.innerHTML = newTbody.innerHTML;
+
+            var newBadge = doc.getElementById('customer-count-badge');
+            if (newBadge && countBadge) countBadge.textContent = newBadge.textContent.trim();
+
+            var newSeg = doc.querySelector('.cr-sort-seg');
+            if (newSeg && sortSeg) sortSeg.innerHTML = newSeg.innerHTML;
+
+            var newExports = $$('.cr-export-btn', doc);
+            $$('.cr-export-btn').forEach(function (btn, i) {
+                var fresh = newExports[i];
+                if (!fresh) return;
+                ['href', 'download', 'target'].forEach(function (attr) {
+                    var v = fresh.getAttribute(attr);
+                    if (v === null) btn.removeAttribute(attr);
+                    else btn.setAttribute(attr, v);
+                });
+            });
+
+            var newSearch = doc.getElementById('customer-search-input');
+            if (newSearch && searchInput) searchInput.value = newSearch.value;
+
+            /* Instant page-search state re-applies to the fresh rows. */
+            applyInstantSearch();
+
+            if (tbody) {
+                void tbody.offsetWidth;
+                requestAnimationFrame(function () { tbody.style.opacity = '1'; });
+            }
+
+            if (push) {
+                try { history.pushState({ crSort: true }, '', targetUrl.href); } catch (e) {}
+            }
+
+            /* Scroll bilkul same jagah par rakho. */
+            window.scrollTo({ left: scrollX, top: scrollY, behavior: 'instant' });
+
+            if (triggerAnchor && sortSeg) {
+                var match = $$('a[href]', sortSeg).filter(function (a) {
+                    try { return new URL(a.getAttribute('href'), window.location.href).href === targetUrl.href; }
+                    catch (e) { return false; }
+                })[0];
+                if (match) match.focus({ preventScroll: true });
+            }
+
+            table.removeAttribute('aria-busy');
+            if (sortSeg) sortSeg.removeAttribute('aria-busy');
+        }).catch(function (err) {
+            if (seq !== sortSeq) return; // aborted/superseded — newer request owns the UI
+            if (err && err.name === 'AbortError') return;
+            if (tbody) tbody.style.opacity = '1';
+            table.removeAttribute('aria-busy');
+            if (sortSeg) sortSeg.removeAttribute('aria-busy');
+            /* Fetch fail: real link ki tarah normal navigation (fallback). */
+            if (window.__beginNavSkeleton) window.__beginNavSkeleton(targetUrl.href);
+            window.location.href = targetUrl.href;
+        });
+    }
+
+    if (sortSeg) {
+        /* Capture phase: skeleton click handler (document bubble) se pehle
+           intercept karo — preventDefault dekh kar wo khud ruk jata hai. */
+        sortSeg.addEventListener('click', function (e) {
+            if (!isDesktop()) return;
+            var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+            if (!a || !sortSeg.contains(a)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            loadSort(a.href, true, a);
+        }, true);
+    }
+
+    window.addEventListener('popstate', function () {
+        if (!isDesktop()) return;
+        loadSort(window.location.href, false, null);
+    });
+
+    /* ---------- 6. STAGED FOCUS (table rows) ---------- */
     function clearStaged() {
         if (!table) return;
         table.classList.remove('has-staged-row');
@@ -333,7 +469,7 @@
         table.addEventListener('mouseleave', function () { if (isDesktop()) clearStaged(); });
     }
 
-    /* ---------- 6. INTRO MASK REVEAL (first desktop visit only) ---------- */
+    /* ---------- 7. INTRO MASK REVEAL (first desktop visit only) ---------- */
     function runIntroReveal() {
         if (!isDesktop() || reducedMotion || instantHandoff) return;
         try {
@@ -358,7 +494,7 @@
         });
     }
 
-    /* ---------- 7. RUBBER-BAND PAST THE EDGE (desktop pointer wheel) ---------- */
+    /* ---------- 8. RUBBER-BAND PAST THE EDGE (desktop pointer wheel) ---------- */
     var rubber = { acc: 0, pull: 0, dir: 0, idle: 0, anim: null };
     var RUBBER_MAX = 42;
 
@@ -466,7 +602,7 @@
         window.addEventListener('wheel', onWheel, { passive: false });
     }
 
-    /* ---------- 8. INIT / VIEWPORT SYNC ---------- */
+    /* ---------- 9. INIT / VIEWPORT SYNC ---------- */
     function onViewportChange() {
         if (isDesktop()) {
             syncInitialStatus();
