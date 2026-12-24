@@ -206,7 +206,7 @@
                 </p>
                 {% if can_link_people %}
                 <form method="post" action="{% url 'labour:person_unlink' labour.id %}" class="mt-2"
-                      onsubmit="return confirm('Unlink karne par shared outstanding baaki linked record ke paas rahega, is record ka outstanding Rs. 0 ho jayega. Purani settlements primary record ke paas rahengi. Continue?');">
+                      onsubmit="return confirm('Unlink karne par shared outstanding baaki linked record ke paas rahega, is record ka outstanding ₹0 ho jayega. Purani settlements primary record ke paas rahengi. Continue?');">
                     {% csrf_token %}
                     <button type="submit" class="h-8 px-3 rounded-lg border border-amber-300 bg-white text-amber-700 text-xs font-bold hover:bg-amber-50">
                         Unlink this record
@@ -508,7 +508,7 @@ document.addEventListener('keydown', function(e) { if (e.key === 'Escape') close
                             {% endif %}
                             {% if not request.is_operator and not request.is_viewer %}
                             <form method="post" action="{% url 'labour:trip_delete' g.id %}" class="inline"
-                                  onsubmit="return confirm('Is trip entry ko delete karna hai? Amount Rs. {{ g.my_share|floatformat:2 }} wapsa hoga.');">
+                                  onsubmit="return confirm('Is trip entry ko delete karna hai? Amount ₹{{ g.my_share|floatformat:2 }} wapsa hoga.');">
                                 {% csrf_token %}
                                 <button type="submit" class="app-chip !h-7 !w-7 !p-0 !px-0 !text-red-600 text-[11px]" title="Delete">🗑</button>
                             </form>
@@ -528,7 +528,7 @@ document.addEventListener('keydown', function(e) { if (e.key === 'Escape') close
                             {% if not request.is_viewer %}
                             <a href="{% if e.is_rozi %}{% url 'labour:rozi_edit' e.id %}{% else %}{% url 'labour:extra_edit' e.id %}{% endif %}" class="app-chip !h-7 !w-7 !p-0 !px-0 !text-slate-600 text-[11px]" title="Edit">✏️</a>
                             <form method="post" action="{% if e.is_rozi %}{% url 'labour:rozi_delete' e.id %}{% else %}{% url 'labour:extra_delete' e.id %}{% endif %}" class="inline"
-                                  onsubmit="return confirm('{% if labour.category == 'HYVA_DRIVER' %}Bhatta / Rozi{% else %}Extra amount{% endif %} Rs. {{ e.amount|floatformat:2 }} delete karna hai?');">
+                                  onsubmit="return confirm('{% if labour.category == 'HYVA_DRIVER' %}Bhatta / Rozi{% else %}Extra amount{% endif %} ₹{{ e.amount|floatformat:2 }} delete karna hai?');">
                                 {% csrf_token %}
                                 <button type="submit" class="app-chip !h-7 !w-7 !p-0 !px-0 !text-red-600 text-[11px]" title="Delete">🗑</button>
                             </form>
@@ -553,7 +553,7 @@ document.addEventListener('keydown', function(e) { if (e.key === 'Escape') close
                             {% if not request.is_viewer %}
                             <a href="{% url 'labour:advance_edit' a.id %}" class="app-chip !h-7 !w-7 !p-0 !px-0 !text-slate-600 text-[11px]" title="Edit">✏️</a>
                             <form method="post" action="{% url 'labour:advance_delete' a.id %}" class="inline"
-                                  onsubmit="return confirm('Advance amount Rs. {{ a.amount|floatformat:2 }} delete karna hai?');">
+                                  onsubmit="return confirm('Advance amount ₹{{ a.amount|floatformat:2 }} delete karna hai?');">
                                 {% csrf_token %}
                                 <button type="submit" class="app-chip !h-7 !w-7 !p-0 !px-0 !text-red-600 text-[11px]" title="Delete">🗑</button>
                             </form>
@@ -663,7 +663,7 @@ document.addEventListener('keydown', function(e) { if (e.key === 'Escape') close
                 <div class="shrink-0 flex items-center gap-1.5">
                 <a href="{% url 'labour:driver_edit' dp.id %}" class="app-chip !h-7 !w-7 !p-0 !px-0 !text-slate-600 text-[11px]" title="Edit">✏️</a>
                 <form method="post" action="{% url 'labour:driver_delete' dp.id %}" class="inline"
-                      onsubmit="return confirm('Driver payment Rs. {{ dp.amount|floatformat:2 }} delete karna hai?');">
+                      onsubmit="return confirm('Driver payment ₹{{ dp.amount|floatformat:2 }} delete karna hai?');">
                     {% csrf_token %}
                     <button type="submit" class="app-chip !h-7 !w-7 !p-0 !px-0 !text-red-600 text-[11px]" title="Delete">🗑</button>
                 </form>
@@ -713,7 +713,7 @@ document.addEventListener('keydown', function(e) { if (e.key === 'Escape') close
                 <div class="mt-2 flex gap-2">
                     <a href="{% url 'labour:settlement_edit' s.id %}" class="qa glass flex-1 justify-center">✏️ Edit</a>
                     <form method="post" action="{% url 'labour:settlement_revert' s.id %}" class="flex-1"
-                          onsubmit="return confirm('Is settlement ko revert karein? Old balance Rs. {{ s.old_balance_before }} restore hoga aur record delete hoga.');">
+                          onsubmit="return confirm('Is settlement ko revert karein? Old balance ₹{{ s.old_balance_before }} restore hoga aur record delete hoga.');">
                         {% csrf_token %}
                         <button type="submit" class="qa glass flex-1 justify-center" style="color:#b91c1c;">↩ Revert</button>
                     </form>

@@ -7,7 +7,7 @@ from django.db import models
 from master_data.models import LabourType
 
 
-# Per-person / JCB Rs.150 rate rule sirf is date se lagu.
+# Per-person / JCB ₹150 rate rule sirf is date se lagu.
 # Isse pehle ke groups ka amount recorded total se hi split hota hai.
 TRIP_RATE_CHANGE_DATE = date(2026, 12, 1)
 
@@ -43,7 +43,7 @@ class Labour(models.Model):
         ('MISTRI', 'Mistri'),
     ]
 
-    # Sub-category for MISTRI — distinguishes the Mistri himself (fixed Rs.800)
+    # Sub-category for MISTRI — distinguishes the Mistri himself (fixed ₹800)
     # from his Helper/Labour (variable base daily rate).
     MISTRI_SUB_CATEGORY_CHOICES = [
         ('MISTRI', 'Mistri'),
@@ -62,7 +62,7 @@ class Labour(models.Model):
         choices=MISTRI_SUB_CATEGORY_CHOICES,
         blank=True,
         default='',
-        help_text="For Mistri category — Mistri (fixed Rs.800/day) or Mistri Helper/Labour (variable base rate)"
+        help_text="For Mistri category — Mistri (fixed ₹800/day) or Mistri Helper/Labour (variable base rate)"
     )
 
     name = models.CharField(
@@ -512,7 +512,7 @@ class LabourTripGroup(models.Model):
         max_digits=10,
         decimal_places=2,
         default=450,
-        help_text="Per-trip rate (default Rs.450)",
+        help_text="Per-trip rate (default ₹450)",
     )
     fill_type = models.CharField(
         max_length=10,
@@ -600,7 +600,7 @@ class LabourTripGroup(models.Model):
 
         - Dec 2026 se pehle — jo rate record hua tha (group ka).
         - Load-type groups (Hyva/JCB flow) — group ka rate.
-        - JCB fill wale tractor trips — fixed Rs.150.
+        - JCB fill wale tractor trips — fixed ₹150.
         - Hand tractor trips — labour ke profile ka trip_rate (500/450).
         """
         if not self.has_new_rate_rule or self.load_type:
@@ -714,7 +714,7 @@ class LabourMinimumEarning(models.Model):
     """Per-role minimum trip earning threshold for daily Bhatta rule.
 
     When Bhatta is ticked and the worker's total trip earning for that day is
-    below this amount, only Bhatta is paid for that day. Defaults to Rs.200 for
+    below this amount, only Bhatta is paid for that day. Defaults to ₹200 for
     Hyva Driver and JCB Operator; editable only by the owner.
     """
 
@@ -790,7 +790,7 @@ class LabourHoliday(models.Model):
 class LabourRozi(models.Model):
     """Daily rozi (wages) for a labourer — full / one-and-half / half day.
 
-    For Mistri category: FIXED rates Rs.800 / Rs.1200 / Rs.400.
+    For Mistri category: FIXED rates ₹800 / ₹1200 / ₹400.
     For other categories: base_daily_rate × multiplier.
     """
 

@@ -145,7 +145,7 @@
             var label = pill.querySelector('.js-rate-label');
             if (!label) return;
             var rate = isJcb ? 150 : (parseFloat(label.dataset.defaultRate) || 0);
-            label.textContent = 'Rs. ' + inrFormatAuto(rate) + '/trip';
+            label.textContent = '₹' + inrFormatAuto(rate) + '/trip';
         });
     }
 
@@ -168,7 +168,7 @@
             else rate = parseFloat(pill.dataset.rate) || 0;
             var amt = (rate * count) / crew;
             total += amt;
-            parts.push((pill.dataset.label || '') + ' Rs. ' + inrFormat(amt, 0));
+            parts.push((pill.dataset.label || '') + ' ₹' + inrFormat(amt, 0));
         });
         document.getElementById('total-val').textContent = total.toFixed(0);
         var hint = document.getElementById('per-labour-hint');

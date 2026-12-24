@@ -1015,9 +1015,9 @@ def customer_statement_pdf(request, customer_id):
             Paragraph('<b>Type</b>', header_center),
             Paragraph('<b>Description</b>', header_style),
             Paragraph('<b>Destination</b>', header_style),
-            Paragraph('<b>Debit (Rs.)</b>', header_right),
-            Paragraph('<b>Credit (Rs.)</b>', header_right),
-            Paragraph('<b>Balance (Rs.)</b>', header_right),
+            Paragraph('<b>Debit (₹)</b>', header_right),
+            Paragraph('<b>Credit (₹)</b>', header_right),
+            Paragraph('<b>Balance (₹)</b>', header_right),
         ]
     ]
 
@@ -1546,7 +1546,7 @@ def _statements_book_excel(statements, from_date, to_date):
 
         # Transactions table
         head_row = 10
-        headers = ['Date', 'Type', 'Description', 'Destination', 'Debit (Rs.)', 'Credit (Rs.)', 'Balance (Rs.)']
+        headers = ['Date', 'Type', 'Description', 'Destination', 'Debit (₹)', 'Credit (₹)', 'Balance (₹)']
         for col, h in enumerate(headers, start=1):
             cell = ws.cell(row=head_row, column=col, value=h)
             cell.fill = header_fill
@@ -1697,9 +1697,9 @@ def _statements_book_pdf(statements, from_date, to_date):
                 Paragraph('<b>Type</b>', header_center),
                 Paragraph('<b>Description</b>', header_style),
                 Paragraph('<b>Destination</b>', header_style),
-                Paragraph('<b>Debit (Rs.)</b>', header_right),
-                Paragraph('<b>Credit (Rs.)</b>', header_right),
-                Paragraph('<b>Balance (Rs.)</b>', header_right),
+                Paragraph('<b>Debit (₹)</b>', header_right),
+                Paragraph('<b>Credit (₹)</b>', header_right),
+                Paragraph('<b>Balance (₹)</b>', header_right),
             ]
         ]
 

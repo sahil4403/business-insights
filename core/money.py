@@ -1,24 +1,23 @@
 """Indian currency/number formatting helpers used across the app.
 
-The UI renders the rupee symbol as an SVG icon (see ``money_tags.inr_icon``),
-while plain-text exports (WhatsApp, PDF, Excel strings, messages) use
-``Rs.`` because they cannot render inline SVG.
+The UI renders the rupee symbol via ``money_tags.inr_icon`` and amounts use
+Indian digit grouping (last 3, then groups of 2).
 """
 
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
-CURRENCY_TEXT = "Rs."
+CURRENCY_TEXT = "₹"
 
 # Excel/LibreOffice custom number formats for Indian digit grouping.
 EXCEL_INR_FORMAT_2 = (
-    '[>=10000000]"Rs. "##\\,##\\,##\\,##0.00;'
-    '[>=100000]"Rs. "##\\,##\\,##0.00;'
-    '"Rs. "##,##0.00'
+    '[>=10000000]"₹"##\\,##\\,##\\,##0.00;'
+    '[>=100000]"₹"##\\,##\\,##0.00;'
+    '"₹"##,##0.00'
 )
 EXCEL_INR_FORMAT_0 = (
-    '[>=10000000]"Rs. "##\\,##\\,##\\,##0;'
-    '[>=100000]"Rs. "##\\,##\\,##0;'
-    '"Rs. "##,##0'
+    '[>=10000000]"₹"##\\,##\\,##\\,##0;'
+    '[>=100000]"₹"##\\,##\\,##0;'
+    '"₹"##,##0'
 )
 EXCEL_NUMBER_FORMAT_2 = (
     "[>=10000000]##\\,##\\,##\\,##0.00;"

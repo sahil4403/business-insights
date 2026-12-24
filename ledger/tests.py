@@ -58,7 +58,7 @@ class StatementPaginationTest(TestCase):
 
     def test_balances_stay_correct(self):
         p1 = self.client.get(self.url).content.decode()
-        # 25 trips x Rs. 100, no payments: newest row balance 2,500.00.
+        # 25 trips x ₹100, no payments: newest row balance 2,500.00.
         self.assertIn('2,500.00', p1)
 
     def test_oldest_first_order(self):

@@ -369,7 +369,7 @@ def labour_list(request):
                 Paragraph('<b>Driver</b>', header_center),
                 Paragraph('<b>Mobile</b>', header_center),
                 Paragraph('<b>Trip Entries (Month)</b>', header_center),
-                Paragraph('<b>Outstanding (Rs.)</b>', header_right),
+                Paragraph('<b>Outstanding (₹)</b>', header_right),
             ]
         ]
 
@@ -409,7 +409,7 @@ def labour_list(request):
         workbook = Workbook()
         worksheet = workbook.active
         worksheet.title = 'Labour Report'
-        worksheet.append(['Labour', 'Driver', 'Mobile', 'Trip Entries (Month)', 'Outstanding (Rs.)'])
+        worksheet.append(['Labour', 'Driver', 'Mobile', 'Trip Entries (Month)', 'Outstanding (₹)'])
         for cell in worksheet[1]:
             cell.font = Font(bold=True)
         for c in cards:
@@ -442,7 +442,7 @@ def labour_list(request):
         response = HttpResponse(content_type='text/csv')
         response['Content-Disposition'] = 'attachment; filename="labour_report.csv"'
         writer = _csv.writer(response)
-        writer.writerow(['Labour', 'Driver', 'Mobile', 'Trip Entries (Month)', 'Outstanding (Rs.)'])
+        writer.writerow(['Labour', 'Driver', 'Mobile', 'Trip Entries (Month)', 'Outstanding (₹)'])
         for c in cards:
             l = c['obj']
             writer.writerow([
@@ -938,7 +938,7 @@ def trip_group_create(request):
 
 # ----------------------------------------------------------------------------
 # Hyva Driver trip entry — load type auto-sets the per-trip rate, optional
-# daily bhatta (Rs.200) recorded per selected labourer as an extra payment.
+# daily bhatta (₹200) recorded per selected labourer as an extra payment.
 # ----------------------------------------------------------------------------
 
 @login_required(login_url='/login/')
@@ -947,7 +947,7 @@ def hyva_trip_create(request):
 
     The form lets the user add several rows; each row is a (load type, trip
     count) line. On save we create ONE LabourTripGroup per line (all sharing
-    the same date and workers). An optional bhatta (Rs.200/day) is recorded as
+    the same date and workers). An optional bhatta (₹200/day) is recorded as
     a single extra payment per selected labourer.
     """
     load_choices = [c for c, _ in LabourTripGroup.HYVA_LOAD_CHOICES if c]
@@ -1072,7 +1072,7 @@ def hyva_trip_edit(request, group_id):
 
     Clicking "Edit" on one trip group opens this page which shows all the
     load lines saved for that day (same workers + date), lets the user fix
-    trips / load types / labourers, and toggle the daily bhatta (Rs.200/worker).
+    trips / load types / labourers, and toggle the daily bhatta (₹200/worker).
     Saves by updating/creating/deleting the day's LabourTripGroup rows and
     creating/removing the matching bhatta LabourExtraPayment(s).
     """
@@ -1257,7 +1257,7 @@ def hyva_trip_edit(request, group_id):
 # ----------------------------------------------------------------------------
 # JCB Operator loading entry — same multi-load-line flow as Hyva, but with
 # JCB loading rates (White Sand 200, Fly Ash 50, Bharran Hyva 50, Halfton 0)
-# plus optional daily bhatta (Rs.200) per selected operator.
+# plus optional daily bhatta (₹200) per selected operator.
 # ----------------------------------------------------------------------------
 
 JCB_DISCOUNT_NAME_KEYWORDS = ('guddu', 'anshu')
@@ -1265,7 +1265,7 @@ JCB_MAX_RATE = Decimal('99999999.99')
 
 
 def _has_jcb_white_hyva_discount(labourers):
-    """Guddu Bhaiya / Anshu Mishra jaise operators ko White Hyva Rs.100."""
+    """Guddu Bhaiya / Anshu Mishra jaise operators ko White Hyva ₹100."""
     return any(
         any(k in (l.name or '').lower() for k in JCB_DISCOUNT_NAME_KEYWORDS)
         for l in labourers
@@ -1342,7 +1342,7 @@ def jcb_trip_create(request):
     """JCB Operator loading entry — multiple load lines on one day.
 
     Each (load type, trip count) row becomes ONE LabourTripGroup (all sharing
-    the same date and operators). An optional bhatta (Rs.200/day) is recorded as
+    the same date and operators). An optional bhatta (₹200/day) is recorded as
     a single extra payment per selected operator.
     """
     load_choices = [c for c, _ in LabourTripGroup.HYVA_LOAD_CHOICES if c]
@@ -2913,7 +2913,7 @@ def person_unlink(request, labour_id):
             request,
             f'{labour.name} ({person_service.role_label(labour)}) alag ho gaya. '
             f'Shared outstanding baaki linked record ke paas rehta hai; '
-            f'is record ka outstanding Rs.0 se shuru hoga.',
+            f'is record ka outstanding ₹0 se shuru hoga.',
         )
     else:
         messages.info(request, 'Ye record kisi person se linked nahi hai.')
@@ -3357,7 +3357,7 @@ def _labour_summary_excel(data):
     ws.cell(row=3, column=1, value='Generated via Business Insights System').font = _F(size=9, color='94A3B8')
 
     # ---- Category summary table ----
-    headers = ['Category', 'Workers', 'Trip Rs.', 'Not Counted Rs.', 'Extra Rs.', 'Driver Rs.', 'Advance Rs.', 'Payable Rs.', 'Final Rs.']
+    headers = ['Category', 'Workers', 'Trip ₹', 'Not Counted ₹', 'Extra ₹', 'Driver ₹', 'Advance ₹', 'Payable ₹', 'Final ₹']
     hr = 5
     for col, h in enumerate(headers, start=1):
         cell = ws.cell(row=hr, column=col, value=h)
@@ -3397,7 +3397,7 @@ def _labour_summary_excel(data):
             continue
         ws.cell(row=r, column=1, value=f"{cat['label']} — Labour Detail").font = _F(bold=True, size=12)
         r += 1
-        for col, h in enumerate(['Labour', 'Trip Rs.', 'Not Counted Rs.', 'Extra Rs.', 'Driver Rs.', 'Advance Rs.', 'Payable Rs.', 'Final Rs.'], start=1):
+        for col, h in enumerate(['Labour', 'Trip ₹', 'Not Counted ₹', 'Extra ₹', 'Driver ₹', 'Advance ₹', 'Payable ₹', 'Final ₹'], start=1):
             cell = ws.cell(row=r, column=col, value=h)
             cell.fill = header_fill
             cell.font = header_font
@@ -3488,7 +3488,7 @@ def _labour_summary_pdf(data):
     cell_r = _wrapped_style('CellR', fontSize=8, leading=10, textColor=colors.HexColor('#0f172a'), alignment=2)
     head_cell = _wrapped_style('HeadCell', fontSize=8, leading=10, textColor=colors.white)
 
-    cat_headers = ['Category', 'Workers', 'Trip Rs.', 'Not Counted Rs.', 'Extra Rs.', 'Driver Rs.', 'Advance Rs.', 'Payable Rs.', 'Final Rs.']
+    cat_headers = ['Category', 'Workers', 'Trip ₹', 'Not Counted ₹', 'Extra ₹', 'Driver ₹', 'Advance ₹', 'Payable ₹', 'Final ₹']
     tdata = [[Paragraph(h, head_cell) for h in cat_headers]]
     for cat in data['cat_rows']:
         tdata.append([
@@ -3527,7 +3527,7 @@ def _labour_summary_pdf(data):
         sec_title = _wrapped_style('SecTitle', fontSize=10.5, leading=14, textColor=BRAND_DARK)
         elements.append(Paragraph(f"{cat['label']} — Labour Detail", sec_title))
         elements.append(Spacer(1, 2 * mm))
-        p_headers = ['Labour', 'Trip Rs.', 'Not Counted Rs.', 'Extra Rs.', 'Driver Rs.', 'Advance Rs.', 'Payable Rs.', 'Final Rs.']
+        p_headers = ['Labour', 'Trip ₹', 'Not Counted ₹', 'Extra ₹', 'Driver ₹', 'Advance ₹', 'Payable ₹', 'Final ₹']
         pdata = [[Paragraph(h, head_cell) for h in p_headers]]
         for p in cat_people:
             pdata.append([
@@ -4820,8 +4820,8 @@ def _write_minimum_breakdown_excel(
     ws.cell(row=rr, column=1, value=title).font = font_cls(bold=True, size=11)
     rr += 1
     headers = [
-        'Date', 'Trip / Material', 'Trips', 'Amount Rs.',
-        'Day Total Rs.', 'Min Rs.', 'Bhatta Rs.', 'Not Counted Rs.',
+        'Date', 'Trip / Material', 'Trips', 'Amount ₹',
+        'Day Total ₹', 'Min ₹', 'Bhatta ₹', 'Not Counted ₹',
     ]
     for col, header in enumerate(headers, start=1):
         cell = ws.cell(row=rr, column=col, value=header)
@@ -4980,10 +4980,10 @@ def _labour_book_excel(statements, period_start, period_end, filename='labour_bo
             rozi_by_date = st.get('rozi_by_date', {})
             if is_tractor_sheet:
                 ws.cell(row=head_row, column=1, value=_tractor_rate_info(st)).font = _F(bold=True)
-                headers = ['Date', 'Rozi Rs.', 'Extra Rs.', 'Advance Rs.', 'Total Rs.']
+                headers = ['Date', 'Rozi ₹', 'Extra ₹', 'Advance ₹', 'Total ₹']
             else:
                 ws.cell(row=head_row, column=1, value=_mistri_rate_info(labour)).font = _F(bold=True)
-                headers = ['Date', 'Day Type', 'Rozi Rs.', 'Extra Rs.', 'Advance Rs.', 'Total Rs.']
+                headers = ['Date', 'Day Type', 'Rozi ₹', 'Extra ₹', 'Advance ₹', 'Total ₹']
             for col, h in enumerate(headers, start=1):
                 cell = ws.cell(row=head_row + 1, column=col, value=h)
                 cell.fill = header_fill
@@ -5031,9 +5031,9 @@ def _labour_book_excel(statements, period_start, period_end, filename='labour_bo
                 if hyva_rates:
                     ws.cell(row=head_row, column=1, value=hyva_rates).font = _F(bold=True)
                     head_row += 1
-            headers = ['Date', 'Description', 'Trips', 'Rate', 'Trip Rs.', 'Extra Rs.', 'Advance Rs.', 'Total Rs.']
+            headers = ['Date', 'Description', 'Trips', 'Rate', 'Trip ₹', 'Extra ₹', 'Advance ₹', 'Total ₹']
             if labour.category in ('HYVA_DRIVER', 'JCB_OPERATOR'):
-                headers[5] = 'Bhatta Rs.'
+                headers[5] = 'Bhatta ₹'
             for col, h in enumerate(headers, start=1):
                 cell = ws.cell(row=head_row, column=col, value=h)
                 cell.fill = header_fill
@@ -5390,10 +5390,10 @@ def _minimum_breakdown_pdf_table(breakdown, styles, font_name):
     data = [[
         Paragraph('<b>Date</b>', styles['header']),
         Paragraph('<b>Trip / Material</b>', styles['header']),
-        Paragraph('<b>Day Total Rs.</b>', styles['header_r']),
-        Paragraph('<b>Min Rs.</b>', styles['header_r']),
-        Paragraph('<b>Bhatta Rs.</b>', styles['header_r']),
-        Paragraph('<b>Not Counted Rs.</b>', styles['header_r']),
+        Paragraph('<b>Day Total ₹</b>', styles['header_r']),
+        Paragraph('<b>Min ₹</b>', styles['header_r']),
+        Paragraph('<b>Bhatta ₹</b>', styles['header_r']),
+        Paragraph('<b>Not Counted ₹</b>', styles['header_r']),
     ]]
     for day in breakdown:
         thresholds = ' / '.join(
@@ -5592,20 +5592,20 @@ def _rozi_entries_data(st, styles, show_day_type=True):
             [
                 Paragraph('<b>Date</b>', styles['header']),
                 Paragraph('<b>Day Type</b>', styles['header']),
-                Paragraph('<b>Rozi (Rs.)</b>', styles['header_r']),
-                Paragraph('<b>Extra (Rs.)</b>', styles['header_r']),
-                Paragraph('<b>Advance Rs.</b>', styles['header_r']),
-                Paragraph('<b>Total Rs.</b>', styles['header_r']),
+                Paragraph('<b>Rozi (₹)</b>', styles['header_r']),
+                Paragraph('<b>Extra (₹)</b>', styles['header_r']),
+                Paragraph('<b>Advance ₹</b>', styles['header_r']),
+                Paragraph('<b>Total ₹</b>', styles['header_r']),
             ]
         ]
     else:
         data = [
             [
                 Paragraph('<b>Date</b>', styles['header']),
-                Paragraph('<b>Rozi (Rs.)</b>', styles['header_r']),
-                Paragraph('<b>Extra (Rs.)</b>', styles['header_r']),
-                Paragraph('<b>Advance Rs.</b>', styles['header_r']),
-                Paragraph('<b>Total Rs.</b>', styles['header_r']),
+                Paragraph('<b>Rozi (₹)</b>', styles['header_r']),
+                Paragraph('<b>Extra (₹)</b>', styles['header_r']),
+                Paragraph('<b>Advance ₹</b>', styles['header_r']),
+                Paragraph('<b>Total ₹</b>', styles['header_r']),
             ]
         ]
 
@@ -5815,7 +5815,7 @@ def _labour_book_pdf(statements, period_start, period_end, filename='labour_book
         else:
             # Single table: trips + extra/bhatta + advance — date-ascending,
             # trip aur extra rows apni date-position par (interleaved).
-            extra_col_label = 'Bhatta (Rs.)' if labour.category in ('HYVA_DRIVER', 'JCB_OPERATOR') else 'Extra (Rs.)'
+            extra_col_label = 'Bhatta (₹)' if labour.category in ('HYVA_DRIVER', 'JCB_OPERATOR') else 'Extra (₹)'
             extra_by_date = {row['date']: row['extra_amount'] for row in st['rows']}
             advance_by_date = {row['date']: row['advance_amount'] for row in st['rows']}
 
@@ -5824,11 +5824,11 @@ def _labour_book_pdf(statements, period_start, period_end, filename='labour_book
                     Paragraph('<b>Date</b>', styles['header']),
                     Paragraph('<b>Work Done</b>', styles['header']),
                     Paragraph('<b>Trips</b>', styles['header_r']),
-                    Paragraph('<b>Rate (Rs.)</b>', styles['header_r']),
-                    Paragraph('<b>Trip Rs.</b>', styles['header_r']),
+                    Paragraph('<b>Rate (₹)</b>', styles['header_r']),
+                    Paragraph('<b>Trip ₹</b>', styles['header_r']),
                     Paragraph(f'<b>{extra_col_label}</b>', styles['header_r']),
-                    Paragraph('<b>Advance Rs.</b>', styles['header_r']),
-                    Paragraph('<b>Total Rs.</b>', styles['header_r']),
+                    Paragraph('<b>Advance ₹</b>', styles['header_r']),
+                    Paragraph('<b>Total ₹</b>', styles['header_r']),
                 ]
             ]
 
@@ -5884,7 +5884,7 @@ def _labour_book_pdf(statements, period_start, period_end, filename='labour_book
                         Paragraph('', styles['body_r']),
                         Paragraph('', styles['body_r']),
                         Paragraph('', styles['body_r']),
-                        Paragraph('<b>Rs.0.00</b>', styles['body_r']),
+                        Paragraph('<b>₹0.00</b>', styles['body_r']),
                     ])
             entries_widths = [24 * mm, 28 * mm, 12 * mm, 22 * mm, 24 * mm, 24 * mm, 24 * mm, 24 * mm]
 
@@ -5946,8 +5946,8 @@ def _labour_book_pdf(statements, period_start, period_end, filename='labour_book
                 [
                     Paragraph('<b>Date</b>', styles['header']),
                     Paragraph('<b>Period</b>', styles['header']),
-                    Paragraph('<b>Cash Paid (Rs.)</b>', styles['header_r']),
-                    Paragraph('<b>New Old Balance (Rs.)</b>', styles['header_r']),
+                    Paragraph('<b>Cash Paid (₹)</b>', styles['header_r']),
+                    Paragraph('<b>New Old Balance (₹)</b>', styles['header_r']),
                 ]
             ]
             for s in st['settlements']:

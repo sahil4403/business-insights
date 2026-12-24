@@ -162,7 +162,7 @@
     var finalCard = document.getElementById('final-card');
 
     function fmt(n) {
-        return 'Rs. ' + inrFormatAuto(n);
+        return '₹' + inrFormatAuto(n);
     }
     function update() {
         var obDeduct = parseFloat(obInput.value) || 0;
@@ -174,7 +174,7 @@
             finalEl.textContent = 'Outstanding ' + fmt(newOB);
             explain.textContent = 'Labour still owes owner this much (will carry forward)';
         } else if (Math.abs(newOB) < 0.01) {
-            finalEl.textContent = 'Rs. 0 · All settled';
+            finalEl.textContent = '₹0 · All settled';
             explain.textContent = 'No balance carried forward';
         } else {
             finalEl.classList.add('pos');

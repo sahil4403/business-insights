@@ -45,13 +45,13 @@ class LabourForm(forms.ModelForm):
                 'class': 'input',
                 'min': 0,
                 'step': '0.01',
-                'placeholder': 'Full day rate (Rs.)',
+                'placeholder': 'Full day rate (₹)',
             }),
             'trip_rate': forms.NumberInput(attrs={
                 'class': 'input',
                 'min': 0,
                 'step': '0.01',
-                'placeholder': 'Per trip rate (Rs.)',
+                'placeholder': 'Per trip rate (₹)',
             }),
         }
 
@@ -123,8 +123,8 @@ class LabourTripGroupForm(forms.ModelForm):
         }
         labels = {
             'trip_count': 'Trip Count',
-            'rate_per_trip': 'Rate per Trip (Rs.)',
-            'trip_rate': 'Trip Rate (Rs./trip)',
+            'rate_per_trip': 'Rate per Trip (₹)',
+            'trip_rate': 'Trip Rate (₹/trip)',
         }
 
     def __init__(self, *args, category=None, keep_labourers=(), **kwargs):
@@ -163,7 +163,7 @@ class LabourHyvaTripForm(forms.Form):
     Supports MULTIPLE load types on one day — the user adds rows, each row
     being a (load type, trip count) line. Each line becomes its own
     LabourTripGroup on save (one group per load type, shared date+workers),
-    plus an optional daily bhatta (Rs.200) per selected labourer.
+    plus an optional daily bhatta (₹200) per selected labourer.
 
     The repeating rows are parsed in the view; this form validates the
     shared fields (date, labourers, bhatta, note).
@@ -207,7 +207,7 @@ class LabourJcbTripForm(forms.Form):
 
     Same multi-load-line flow as Hyva (each line becomes its own
     LabourTripGroup sharing date+workers), but with JCB loading rates
-    and an optional daily bhatta (Rs.200) per selected operator.
+    and an optional daily bhatta (₹200) per selected operator.
     """
 
     BHATTA_AMOUNT = 200
@@ -232,13 +232,13 @@ class LabourJcbTripForm(forms.Form):
         min_value=0,
         max_digits=12,
         decimal_places=2,
-        label='Advance (Rs. per operator, optional)',
+        label='Advance (₹per operator, optional)',
         help_text='Ussi din ka advance — har selected operator ko itna advance save hoga',
         widget=forms.NumberInput(attrs={
             'class': 'input',
             'min': 0,
             'step': '0.01',
-            'placeholder': 'Advance Rs. (optional)',
+            'placeholder': 'Advance ₹(optional)',
         }),
     )
     note = forms.CharField(
@@ -270,7 +270,7 @@ class LabourExtraPaymentForm(forms.ModelForm):
                 'class': 'input',
                 'min': 0,
                 'step': '0.01',
-                'placeholder': 'Amount in Rs.',
+                'placeholder': 'Amount in ₹',
             }),
             'note': forms.TextInput(attrs={
                 'class': 'input',
@@ -440,12 +440,12 @@ class LabourRoziForm(forms.ModelForm):
 
 class LabourMinimumEarningForm(forms.Form):
     hyva_amount = forms.DecimalField(
-        label='Hyva Driver minimum trip earning (Rs.)',
+        label='Hyva Driver minimum trip earning (₹)',
         max_digits=12, decimal_places=2, min_value=0,
         widget=forms.NumberInput(attrs={'class': 'input', 'step': '0.01'}),
     )
     jcb_amount = forms.DecimalField(
-        label='JCB Operator minimum trip earning (Rs.)',
+        label='JCB Operator minimum trip earning (₹)',
         max_digits=12, decimal_places=2, min_value=0,
         widget=forms.NumberInput(attrs={'class': 'input', 'step': '0.01'}),
     )

@@ -164,7 +164,7 @@ class Trip(models.Model):
         default=Decimal('0.00'),
         null=True,
         blank=True,
-        help_text="Driver Bhatta Allowance (Applicable for JCB trips, Default Rs.200.00 for JCB)"
+        help_text="Driver Bhatta Allowance (Applicable for JCB trips, Default ₹200.00 for JCB)"
     )
 
     created_at = models.DateTimeField(

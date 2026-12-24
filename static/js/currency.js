@@ -1,11 +1,7 @@
 (function () {
   'use strict';
 
-  var ICON = '<svg class="inr-ic" viewBox="0 0 24 24" width="1em" height="1em" ' +
-    'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
-    'stroke-linejoin="round" role="img" aria-label="Rupee" focusable="false">' +
-    '<path d="m14 20-8-8h4c5.333 0 5.333-8 0-8"/>' +
-    '<path d="M6 4h12"/><path d="M6 8h12"/></svg>';
+  var ICON = '₹';
 
   function toNumber(value) {
     var n = Number(value);
@@ -50,11 +46,11 @@
   }
 
   function inrMoneyHtml(value, decimals) {
-    return ICON + '<span>' + inrFormat(value, decimals) + '</span>';
+    return ICON + inrFormat(value, decimals);
   }
 
   function inrMoneyText(value, decimals) {
-    return 'Rs. ' + inrFormat(value, decimals);
+    return ICON + inrFormat(value, decimals);
   }
 
   window.inrFormat = inrFormat;

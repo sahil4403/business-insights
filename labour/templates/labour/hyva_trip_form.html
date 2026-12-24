@@ -151,7 +151,7 @@
         div.className = 'trip-row';
         var optHtml = '<option value="">— Load type —</option>';
         Object.keys(rateMap).forEach(function (c) {
-            var lbl = (labelMap[c] || c) + ' · Rs. ' + inrFormatAuto(rateMap[c]) + '/trip';
+            var lbl = (labelMap[c] || c) + ' · ₹' + inrFormatAuto(rateMap[c]) + '/trip';
             var selected = (c === sel) ? ' selected' : '';
             optHtml += '<option value="' + c + '"' + selected + '>' + lbl + '</option>';
         });
@@ -207,8 +207,8 @@
         if (nLines === 0) {
             hint.textContent = 'Load lines & workers chuno';
         } else {
-            var base = 'Rs. ' + inrFormat(total, 0) + ' / ' + (workers || '?') + ' workers';
-            if (bhattaOn) base += ' · bhatta Rs. ' + inrFormat(bhattaTotal, 0);
+            var base = '₹' + inrFormat(total, 0) + ' / ' + (workers || '?') + ' workers';
+            if (bhattaOn) base += ' · bhatta ₹' + inrFormat(bhattaTotal, 0);
             hint.textContent = base;
         }
     }
