@@ -1229,8 +1229,9 @@ class SameNameLabourTest(TestCase):
 
         mistri_html = html.split('Rozi — Mistri', 1)[1].split('</table>', 1)[0]
         self.assertEqual(mistri_html.count('Mamaji'), 1)
-        self.assertIn('₹500', mistri_html)
-        self.assertNotIn('₹1,800', mistri_html)
+        self.assertIn('inr-sym', mistri_html)
+        self.assertIn('>500<', mistri_html)
+        self.assertNotIn('>1,800<', mistri_html)
 
         tractor_html = (
             html.split('Rozi — Tractor Labour', 1)[1]
