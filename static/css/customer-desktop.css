@@ -990,13 +990,13 @@
         padding: 0 16px !important;
         border-radius: 999px !important;
         background: rgb(var(--cr-primary) / .1) !important;
-        color: rgb(var(--cr-primary)) !important;
+        color: rgb(var(--cr-on-primary)) !important;       /* contrast, not same-as-bg */
         border: 1px solid transparent !important;
         font-size: 13px !important;
         font-weight: 600;
         white-space: nowrap;
         --cr-pulse-color: var(--cr-primary);
-        transition: background-color var(--cr-dur-fast) var(--cr-ease-out), color var(--cr-dur-fast) var(--cr-ease-out), transform var(--cr-dur-press) var(--cr-ease-out) !important;
+        transition: background-color var(--cr-dur-fast) var(--cr-ease-out), color var(--cr-dur-fast) var(--cr-ease-out) !important;
     }
 
     body.customer-desktop .cr-view-btn:hover {
