@@ -177,12 +177,12 @@ class Trip(models.Model):
     def clean(self):
         from django.core.exceptions import ValidationError
 
-        if self.quantity <= 0:
+        if self.quantity is not None and self.quantity <= 0:
             raise ValidationError(
                 "Quantity must be greater than zero."
             )
 
-        if self.rate < 0:
+        if self.rate is not None and self.rate < 0:
             raise ValidationError(
                 "Rate cannot be negative."
             )
@@ -215,7 +215,10 @@ class Trip(models.Model):
                 self.driver_bhatta = Decimal('0.00')
 
         bhatta = self.driver_bhatta if self.driver_bhatta is not None else Decimal('0.00')
-        self.total_amount = (self.quantity * self.rate) + bhatta
+        if self.quantity is not None and self.rate is not None:
+            self.total_amount = (self.quantity * self.rate) + bhatta
+        else:
+            self.total_amount = None
 
         if not self.material:
             default_mat = Material.objects.filter(is_active=True).first()

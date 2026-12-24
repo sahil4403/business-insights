@@ -417,11 +417,24 @@
         try { syncActive(new URL(location.href)); } catch (e) {}
     }
 
-    function begin(href) {
+    function begin(href, protectedForm) {
         try {
             var u = href instanceof URL ? href : new URL(String(href || ''), location.href);
             if (skipNavigation(u)) return false;
             var zones = findZones();
+            if (!zones.length) return false;
+
+            // Submitted form ke andar/overlap wale zones kabhi strip mat karo.
+            // buildZone original content DOM se detach karta hai, aur browser
+            // form data submit event ke BAAD banata hai — zone ke andar ke
+            // fields us waqt payload se gayab ho jate hain (trip-save 500 bug).
+            if (protectedForm) {
+                zones = zones.filter(function (z) {
+                    if (protectedForm.contains && protectedForm.contains(z)) return false;
+                    if (z.contains && z.contains(protectedForm)) return false;
+                    return true;
+                });
+            }
             if (!zones.length) return false;
 
             // New page ko batao ki ye skeleton handoff hai — entrance/reveal
@@ -492,7 +505,7 @@
         try { u = new URL(action, location.href); } catch (err) { return; }
         if (skipNavigation(u)) return;
 
-        begin(u);
+        begin(u, form);
     });
 
     window.addEventListener('pageshow', reset);

@@ -899,7 +899,10 @@ document.addEventListener("DOMContentLoaded", function() {
         input.addEventListener("change", () => input.classList.remove("field-error"), { once: true });
     }
 
-    const tripForm = document.querySelector("form");
+    // Nav ka logout form document ka PEHLA <form> hota hai — querySelector("form")
+    // use pakadta tha, isliye ye validation logout par chipak gayi thi (trip form
+    // par dead code + fresh Add Trip page se logout block ho jata tha).
+    const tripForm = document.getElementById("trip-form");
     if (tripForm) {
         tripForm.addEventListener("submit", function(e) {
             syncDriversSelect();
