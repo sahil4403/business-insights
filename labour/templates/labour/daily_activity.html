@@ -6,7 +6,7 @@
 {% block body_class %} daily-activity{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="{% static 'css/daily-activity.css' %}?v=20261225da1">
+<link rel="stylesheet" href="{% static 'css/daily-activity.css' %}?v=20261225da2">
 {% endblock %}
 
 {% block scrolltopbar %}
@@ -255,7 +255,7 @@
                                             <tbody>
                                                 {% for r in row.rozi_tables.mistri %}
                                                 {% if r.gap_before %}<tr aria-hidden="true" class="da-d-gap"><td colspan="4"></td></tr>{% endif %}
-                                                <tr><td>{{ r.sr }})</td><td class="da-d-strong">{{ r.name }}</td><td class="da-d-r">{% inr_icon %}{{ r.rozi|inr:0 }}</td><td class="da-d-r">{% inr_icon %}{{ r.advance|inr:0 }}</td></tr>
+                                                <tr><td>{{ r.sr }})</td><td class="da-d-strong">{{ r.name }}</td><td class="da-d-r">{% inr_icon %}{{ r.rozi|inr:0 }}</td><td class="da-d-r da-d-neg">{% inr_icon %}{{ r.advance|inr:0 }}</td></tr>
                                                 {% endfor %}
                                             </tbody>
                                         </table>
@@ -269,7 +269,7 @@
                                             <tbody>
                                                 {% for r in row.rozi_tables.tractor %}
                                                 {% if r.gap_before %}<tr aria-hidden="true" class="da-d-gap"><td colspan="4"></td></tr>{% endif %}
-                                                <tr><td>{{ r.sr }})</td><td class="da-d-strong">{{ r.name }}</td><td class="da-d-r">{% inr_icon %}{{ r.rozi|inr:0 }}</td><td class="da-d-r">{% inr_icon %}{{ r.advance|inr:0 }}</td></tr>
+                                                <tr><td>{{ r.sr }})</td><td class="da-d-strong">{{ r.name }}</td><td class="da-d-r">{% inr_icon %}{{ r.rozi|inr:0 }}</td><td class="da-d-r da-d-neg">{% inr_icon %}{{ r.advance|inr:0 }}</td></tr>
                                                 {% endfor %}
                                             </tbody>
                                         </table>
@@ -283,7 +283,7 @@
                                             <tbody>
                                                 {% for r in row.rozi_tables.hyva_jcb %}
                                                 {% if r.gap_before %}<tr aria-hidden="true" class="da-d-gap"><td colspan="4"></td></tr>{% endif %}
-                                                <tr><td>{{ r.sr }})</td><td class="da-d-strong">{{ r.name }}</td><td class="da-d-r">{% inr_icon %}{{ r.rozi|inr:0 }}</td><td class="da-d-r">{% inr_icon %}{{ r.advance|inr:0 }}</td></tr>
+                                                <tr><td>{{ r.sr }})</td><td class="da-d-strong">{{ r.name }}</td><td class="da-d-r">{% inr_icon %}{{ r.rozi|inr:0 }}</td><td class="da-d-r da-d-neg">{% inr_icon %}{{ r.advance|inr:0 }}</td></tr>
                                                 {% endfor %}
                                             </tbody>
                                         </table>
@@ -369,6 +369,9 @@ function setDrawerTotal(id, raw) {
     el.innerHTML = (window.inrIcon ? window.inrIcon() : '') + window.inrFormat(n, 0);
 }
 
+var drawerCloseTimer = null;
+var lastDrawerTrigger = null;
+
 function openDayDrawer(dateStr) {
     var tpl = document.querySelector('template.da-day-detail[data-day-date="' + dateStr + '"]');
     if (!tpl) return;
@@ -384,12 +387,51 @@ function openDayDrawer(dateStr) {
     var body = document.getElementById('da-drawer-body');
     if (body && tpl.innerHTML) body.innerHTML = tpl.innerHTML;
     var drawer = document.getElementById('da-day-drawer');
-    if (drawer) drawer.classList.remove('hidden');
+    if (!drawer) return;
+    var panel = drawer.querySelector('.da-day-drawer-panel');
+    lastDrawerTrigger = row || document.activeElement;
+    if (drawerCloseTimer) { clearTimeout(drawerCloseTimer); drawerCloseTimer = null; }
+    drawer.classList.remove('hidden');
+    // Anchor the scale origin on the clicked row so the dialog grows out of it.
+    if (row && panel) {
+        var r = row.getBoundingClientRect();
+        var vw = window.innerWidth || document.documentElement.clientWidth;
+        var vh = window.innerHeight || document.documentElement.clientHeight;
+        var pw = panel.offsetWidth;
+        var ph = panel.offsetHeight;
+        var left = (vw - pw) / 2;
+        var top = (vh - ph) / 2;
+        var ox = Math.max(0, Math.min(pw, r.left + r.width / 2 - left));
+        var oy = Math.max(0, Math.min(ph, r.top + r.height / 2 - top));
+        panel.style.transformOrigin = ox + 'px ' + oy + 'px';
+    }
+    if (body) body.scrollTop = 0;
+    void drawer.offsetWidth;
+    drawer.classList.add('is-open');
+    var closeBtn = document.getElementById('da-drawer-close');
+    if (closeBtn) {
+        try { closeBtn.focus({ preventScroll: true }); } catch (e) { closeBtn.focus(); }
+    }
 }
 
 function closeDayDrawer() {
     var drawer = document.getElementById('da-day-drawer');
-    if (drawer) drawer.classList.add('hidden');
+    if (!drawer || drawer.classList.contains('hidden') || !drawer.classList.contains('is-open')) return;
+    drawer.classList.remove('is-open');
+    var trigger = lastDrawerTrigger;
+    lastDrawerTrigger = null;
+    if (trigger && typeof trigger.focus === 'function') {
+        try { trigger.focus({ preventScroll: true }); } catch (e) { trigger.focus(); }
+    }
+    var finish = function () {
+        if (drawer.classList.contains('is-open')) return;
+        drawer.classList.add('hidden');
+        drawerCloseTimer = null;
+    };
+    if (drawerCloseTimer) clearTimeout(drawerCloseTimer);
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { finish(); return; }
+    drawerCloseTimer = setTimeout(finish, 400);
 }
 
 /* Net Balance = tripsTotal + rozi - advance - periodPayments (client-side). */
