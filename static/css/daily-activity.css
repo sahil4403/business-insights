@@ -1009,9 +1009,8 @@ body.daily-activity .da-input option {
     transition: opacity .42s cubic-bezier(.32, .72, 0, 1);
 }
 
-/* Apple-style spring (sampled damped spring: subtle 2% overshoot, settles ~0.6s) */
+/* Genie FX: dialog unfolds out of the clicked day row and folds back into it */
 .da-day-drawer-panel {
-    --da-spring: linear(0, 0.06, 0.194, 0.356, 0.515, 0.655, 0.77, 0.858, 0.922, 0.966, 0.994, 1.01, 1.017, 1.02, 1.019, 1.017, 1.013, 1.01, 1.007, 1.005, 1.003, 1.002, 1.001, 1, 1, 1, 1);
     position: relative;
     z-index: 2;
     display: flex;
@@ -1026,37 +1025,77 @@ body.daily-activity .da-input option {
     box-shadow: var(--da-shadow-pop);
     overflow: hidden;
     opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(.94);
-    transform-origin: 50% 60%;
+    transform: translate3d(var(--da-tx, 0px), var(--da-ty, 0px), 0) perspective(900px) rotateX(38deg) skewX(0deg) scale(.28, .035);
+    transform-origin: 50% 50%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
     will-change: transform, opacity;
-    transition: transform .26s cubic-bezier(.4, 0, 1, 1), opacity .18s ease-in;
 }
 
 .da-day-drawer.is-open .da-day-drawer-panel {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    transition: transform .62s cubic-bezier(.22, 1, .36, 1), opacity .2s ease-out;
-    transition: transform .62s var(--da-spring), opacity .2s ease-out;
+    transform: none;
+}
+
+.da-day-drawer.is-entering .da-day-drawer-panel {
+    animation: daGenieOpen .72s linear both;
 }
 
 .da-day-drawer.is-closing .da-day-drawer-panel {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0) scale(.955);
-    transition: transform .26s cubic-bezier(.4, 0, 1, 1), opacity .2s ease-in;
+    animation: daGenieClose .5s linear both;
 }
 
-.da-day-drawer-heading,
-.da-day-drawer-body {
-    opacity: 0;
-    transform: translate3d(0, 8px, 0);
-    transition: opacity .16s ease-in, transform .18s ease-in;
+@keyframes daGenieOpen {
+    0% {
+        opacity: 0;
+        transform: translate3d(var(--da-tx), var(--da-ty), 0) perspective(900px) rotateX(38deg) skewX(0deg) scale(.28, .035);
+        animation-timing-function: cubic-bezier(.3, .1, .4, 1);
+    }
+    14% {
+        opacity: 1;
+        animation-timing-function: cubic-bezier(.35, .1, .35, 1);
+    }
+    34% {
+        transform: translate3d(calc(var(--da-tx) * .62), calc(var(--da-ty) * .62), 0) perspective(900px) rotateX(-14deg) skewX(3deg) scale(.2, .58);
+        animation-timing-function: cubic-bezier(.35, .1, .35, 1);
+    }
+    58% {
+        transform: translate3d(calc(var(--da-tx) * .26), calc(var(--da-ty) * .26), 0) perspective(900px) rotateX(6deg) skewX(-2deg) scale(.62, .97);
+        animation-timing-function: cubic-bezier(.3, .2, .35, 1);
+    }
+    78% {
+        transform: translate3d(calc(var(--da-tx) * .06), calc(var(--da-ty) * .06), 0) perspective(900px) rotateX(-2deg) skewX(.7deg) scale(.95, 1.03);
+        animation-timing-function: ease-out;
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) perspective(900px) rotateX(0deg) skewX(0deg) scale(1, 1);
+    }
 }
 
-.da-day-drawer.is-open .da-day-drawer-heading,
-.da-day-drawer.is-open .da-day-drawer-body {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-    transition: opacity .32s ease-out .07s, transform .5s cubic-bezier(.22, 1, .36, 1) .05s;
+@keyframes daGenieClose {
+    0% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) perspective(900px) rotateX(0deg) skewX(0deg) scale(1, 1);
+        animation-timing-function: cubic-bezier(.4, 0, .6, 1);
+    }
+    30% {
+        transform: translate3d(calc(var(--da-tx) * .12), calc(var(--da-ty) * .12), 0) perspective(900px) rotateX(4deg) skewX(-2deg) scale(.84, 1.03);
+        animation-timing-function: cubic-bezier(.45, 0, .55, 1);
+    }
+    62% {
+        transform: translate3d(calc(var(--da-tx) * .58), calc(var(--da-ty) * .58), 0) perspective(900px) rotateX(-12deg) skewX(3deg) scale(.23, .54);
+        animation-timing-function: cubic-bezier(.4, 0, .6, 1);
+    }
+    88% {
+        opacity: .9;
+        transform: translate3d(calc(var(--da-tx) * .97), calc(var(--da-ty) * .97), 0) perspective(900px) rotateX(30deg) skewX(.5deg) scale(.36, .06);
+        animation-timing-function: cubic-bezier(.4, 0, .9, .6);
+    }
+    100% {
+        opacity: 0;
+        transform: translate3d(var(--da-tx), var(--da-ty), 0) perspective(900px) rotateX(38deg) skewX(0deg) scale(.28, .035);
+    }
 }
 
 @media (max-width: 640px) {
@@ -1291,8 +1330,8 @@ body.daily-activity .da-input option {
 
 @media (prefers-reduced-motion: reduce) {
     .da-day-drawer-panel,
-    .da-day-drawer-backdrop,
-    .da-day-drawer-heading,
-    .da-day-drawer-body { transition: none !important; }
+    .da-day-drawer-backdrop { transition: none !important; }
+    .da-day-drawer.is-entering .da-day-drawer-panel,
+    .da-day-drawer.is-closing .da-day-drawer-panel { animation: none !important; }
     .da-btn, .da-day-row, .da-td-chev svg { transition: none; }
 }

@@ -6,7 +6,7 @@
 {% block body_class %} daily-activity{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="{% static 'css/daily-activity.css' %}?v=20261225da5">
+<link rel="stylesheet" href="{% static 'css/daily-activity.css' %}?v=20261225da6">
 {% endblock %}
 
 {% block scrolltopbar %}
@@ -372,6 +372,22 @@ function setDrawerTotal(id, raw) {
 var drawerCloseTimer = null;
 var lastDrawerTrigger = null;
 
+function setGenieOrigin(drawer, row) {
+    var panel = drawer ? drawer.querySelector('.da-day-drawer-panel') : null;
+    if (!panel) return;
+    var vw = window.innerWidth || document.documentElement.clientWidth;
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    var cx = vw / 2;
+    var cy = vh / 2;
+    if (row && row.getBoundingClientRect) {
+        var r = row.getBoundingClientRect();
+        cx = r.left + r.width / 2;
+        cy = r.top + r.height / 2;
+    }
+    panel.style.setProperty('--da-tx', Math.round(cx - vw / 2) + 'px');
+    panel.style.setProperty('--da-ty', Math.round(cy - vh / 2) + 'px');
+}
+
 function openDayDrawer(dateStr) {
     var tpl = document.querySelector('template.da-day-detail[data-day-date="' + dateStr + '"]');
     if (!tpl) return;
@@ -390,10 +406,11 @@ function openDayDrawer(dateStr) {
     if (!drawer) return;
     lastDrawerTrigger = row || document.activeElement;
     if (drawerCloseTimer) { clearTimeout(drawerCloseTimer); drawerCloseTimer = null; }
-    drawer.classList.remove('hidden', 'is-closing');
+    drawer.classList.remove('hidden', 'is-closing', 'is-entering');
+    setGenieOrigin(drawer, row);
     if (body) body.scrollTop = 0;
     void drawer.offsetWidth;
-    drawer.classList.add('is-open');
+    drawer.classList.add('is-open', 'is-entering');
     var closeBtn = document.getElementById('da-drawer-close');
     if (closeBtn) {
         try { closeBtn.focus({ preventScroll: true }); } catch (e) { closeBtn.focus(); }
@@ -403,10 +420,11 @@ function openDayDrawer(dateStr) {
 function closeDayDrawer() {
     var drawer = document.getElementById('da-day-drawer');
     if (!drawer || drawer.classList.contains('hidden') || !drawer.classList.contains('is-open')) return;
-    drawer.classList.remove('is-open');
-    drawer.classList.add('is-closing');
+    drawer.classList.remove('is-open', 'is-entering');
     var trigger = lastDrawerTrigger;
     lastDrawerTrigger = null;
+    setGenieOrigin(drawer, trigger);
+    drawer.classList.add('is-closing');
     if (trigger && typeof trigger.focus === 'function') {
         try { trigger.focus({ preventScroll: true }); } catch (e) { trigger.focus(); }
     }
@@ -419,7 +437,7 @@ function closeDayDrawer() {
     if (drawerCloseTimer) clearTimeout(drawerCloseTimer);
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) { finish(); return; }
-    drawerCloseTimer = setTimeout(finish, 320);
+    drawerCloseTimer = setTimeout(finish, 540);
 }
 
 /* Net Balance = tripsTotal + rozi - advance - periodPayments (client-side). */
@@ -441,11 +459,24 @@ function closeDayDrawer() {
     if (!drawer) return;
     var closeBtn = document.getElementById('da-drawer-close');
     var backdrop = document.querySelector('.da-day-drawer-backdrop');
+    var panel = drawer.querySelector('.da-day-drawer-panel');
     if (closeBtn) closeBtn.addEventListener('click', closeDayDrawer);
     if (backdrop) backdrop.addEventListener('click', closeDayDrawer);
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') closeDayDrawer();
     });
+    if (panel) {
+        panel.addEventListener('animationend', function (e) {
+            if (e.target !== panel) return;
+            if (e.animationName === 'daGenieOpen') {
+                drawer.classList.remove('is-entering');
+            } else if (e.animationName === 'daGenieClose' && drawer.classList.contains('is-closing')) {
+                if (drawerCloseTimer) { clearTimeout(drawerCloseTimer); drawerCloseTimer = null; }
+                drawer.classList.add('hidden');
+                drawer.classList.remove('is-closing');
+            }
+        });
+    }
     document.querySelectorAll('tr.da-day-row').forEach(function (tr) {
         tr.setAttribute('tabindex', '0');
         tr.setAttribute('role', 'button');
