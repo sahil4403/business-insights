@@ -6,7 +6,7 @@
 {% block body_class %} daily-activity{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="{% static 'css/daily-activity.css' %}?v=20261225da3">
+<link rel="stylesheet" href="{% static 'css/daily-activity.css' %}?v=20261225da4">
 {% endblock %}
 
 {% block scrolltopbar %}
@@ -338,6 +338,7 @@
 {% block modals %}
 <div id="da-day-drawer" class="da-day-drawer hidden">
     <div class="da-day-drawer-backdrop" data-da-backdrop></div>
+    <div class="da-blackhole" aria-hidden="true"></div>
     <div class="da-day-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="da-drawer-date">
         <div class="da-day-drawer-header">
             <div class="da-day-drawer-heading">
@@ -372,6 +373,14 @@ function setDrawerTotal(id, raw) {
 var drawerCloseTimer = null;
 var lastDrawerTrigger = null;
 
+function placeBlackHole(drawer, row) {
+    var hole = drawer ? drawer.querySelector('.da-blackhole') : null;
+    if (!hole || !row || !row.getBoundingClientRect) return;
+    var r = row.getBoundingClientRect();
+    hole.style.left = Math.round(r.left + r.width / 2) + 'px';
+    hole.style.top = Math.round(r.top + r.height / 2) + 'px';
+}
+
 function openDayDrawer(dateStr) {
     var tpl = document.querySelector('template.da-day-detail[data-day-date="' + dateStr + '"]');
     if (!tpl) return;
@@ -391,7 +400,8 @@ function openDayDrawer(dateStr) {
     var panel = drawer.querySelector('.da-day-drawer-panel');
     lastDrawerTrigger = row || document.activeElement;
     if (drawerCloseTimer) { clearTimeout(drawerCloseTimer); drawerCloseTimer = null; }
-    drawer.classList.remove('hidden');
+    drawer.classList.remove('hidden', 'is-closing');
+    placeBlackHole(drawer, row);
     // FLIP start: tiny panel centered on the clicked row, then grow into place.
     if (row && panel) {
         var r = row.getBoundingClientRect();
@@ -420,18 +430,21 @@ function closeDayDrawer() {
     drawer.classList.remove('is-open');
     var trigger = lastDrawerTrigger;
     lastDrawerTrigger = null;
+    placeBlackHole(drawer, trigger);
+    drawer.classList.add('is-closing');
     if (trigger && typeof trigger.focus === 'function') {
         try { trigger.focus({ preventScroll: true }); } catch (e) { trigger.focus(); }
     }
     var finish = function () {
         if (drawer.classList.contains('is-open')) return;
         drawer.classList.add('hidden');
+        drawer.classList.remove('is-closing');
         drawerCloseTimer = null;
     };
     if (drawerCloseTimer) clearTimeout(drawerCloseTimer);
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) { finish(); return; }
-    drawerCloseTimer = setTimeout(finish, 400);
+    drawerCloseTimer = setTimeout(finish, 470);
 }
 
 /* Net Balance = tripsTotal + rozi - advance - periodPayments (client-side). */
