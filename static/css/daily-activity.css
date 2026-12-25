@@ -1000,12 +1000,18 @@ body.daily-activity .da-input option {
     -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
     opacity: 0;
-    transition: opacity .3s ease;
+    transition: opacity .24s ease-in;
 }
 
-.da-day-drawer.is-open .da-day-drawer-backdrop { opacity: 1; }
+.da-day-drawer.is-open .da-day-drawer-backdrop {
+    opacity: 1;
+    transition: opacity .34s cubic-bezier(.4, 0, .2, 1);
+}
 
 .da-day-drawer-panel {
+    --da-tx: 0px;
+    --da-ty: 0px;
+    --da-s: .9;
     position: relative;
     z-index: 1;
     display: flex;
@@ -1020,15 +1026,30 @@ body.daily-activity .da-input option {
     box-shadow: var(--da-shadow-pop);
     overflow: hidden;
     opacity: 0;
-    transform: scale(.16);
+    transform: translate(var(--da-tx), var(--da-ty)) scale(var(--da-s));
     transform-origin: 50% 50%;
     will-change: transform, opacity;
-    transition: transform .38s cubic-bezier(.2, 1.12, .32, 1), opacity .24s ease;
+    transition: transform .34s cubic-bezier(.4, 0, .2, 1), opacity .22s ease-in;
 }
 
 .da-day-drawer.is-open .da-day-drawer-panel {
     opacity: 1;
-    transform: scale(1);
+    transform: translate(0px, 0px) scale(1);
+    transition: transform .54s cubic-bezier(.22, 1, .36, 1), opacity .2s ease-out;
+}
+
+.da-day-drawer-heading,
+.da-day-drawer-body {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity .16s ease-in, transform .2s ease-in;
+}
+
+.da-day-drawer.is-open .da-day-drawer-heading,
+.da-day-drawer.is-open .da-day-drawer-body {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity .3s ease-out .08s, transform .42s cubic-bezier(.22, 1, .36, 1) .06s;
 }
 
 @media (max-width: 640px) {
@@ -1263,6 +1284,8 @@ body.daily-activity .da-input option {
 
 @media (prefers-reduced-motion: reduce) {
     .da-day-drawer-panel,
-    .da-day-drawer-backdrop { transition: none; }
+    .da-day-drawer-backdrop,
+    .da-day-drawer-heading,
+    .da-day-drawer-body { transition: none !important; }
     .da-btn, .da-day-row, .da-td-chev svg { transition: none; }
 }

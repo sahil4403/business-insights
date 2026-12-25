@@ -6,7 +6,7 @@
 {% block body_class %} daily-activity{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="{% static 'css/daily-activity.css' %}?v=20261225da2">
+<link rel="stylesheet" href="{% static 'css/daily-activity.css' %}?v=20261225da3">
 {% endblock %}
 
 {% block scrolltopbar %}
@@ -392,18 +392,18 @@ function openDayDrawer(dateStr) {
     lastDrawerTrigger = row || document.activeElement;
     if (drawerCloseTimer) { clearTimeout(drawerCloseTimer); drawerCloseTimer = null; }
     drawer.classList.remove('hidden');
-    // Anchor the scale origin on the clicked row so the dialog grows out of it.
+    // FLIP start: tiny panel centered on the clicked row, then grow into place.
     if (row && panel) {
         var r = row.getBoundingClientRect();
         var vw = window.innerWidth || document.documentElement.clientWidth;
         var vh = window.innerHeight || document.documentElement.clientHeight;
-        var pw = panel.offsetWidth;
         var ph = panel.offsetHeight;
-        var left = (vw - pw) / 2;
-        var top = (vh - ph) / 2;
-        var ox = Math.max(0, Math.min(pw, r.left + r.width / 2 - left));
-        var oy = Math.max(0, Math.min(ph, r.top + r.height / 2 - top));
-        panel.style.transformOrigin = ox + 'px ' + oy + 'px';
+        if (ph) {
+            var s = Math.max(.06, Math.min(.18, (r.height * 2.4) / ph));
+            panel.style.setProperty('--da-s', s.toFixed(3));
+            panel.style.setProperty('--da-tx', Math.round(r.left + r.width / 2 - vw / 2) + 'px');
+            panel.style.setProperty('--da-ty', Math.round(r.top + r.height / 2 - vh / 2) + 'px');
+        }
     }
     if (body) body.scrollTop = 0;
     void drawer.offsetWidth;
