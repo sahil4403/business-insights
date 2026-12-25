@@ -406,11 +406,11 @@ function openDayDrawer(dateStr) {
     if (!drawer) return;
     lastDrawerTrigger = row || document.activeElement;
     if (drawerCloseTimer) { clearTimeout(drawerCloseTimer); drawerCloseTimer = null; }
-    drawer.classList.remove('hidden', 'is-closing', 'is-entering');
+    drawer.classList.remove('hidden', 'is-closing');
     setGenieOrigin(drawer, row);
     if (body) body.scrollTop = 0;
-    void drawer.offsetWidth;
-    drawer.classList.add('is-open', 'is-entering');
+    void drawer.offsetWidth; /* reflow so transition runs from row point */
+    drawer.classList.add('is-open');
     var closeBtn = document.getElementById('da-drawer-close');
     if (closeBtn) {
         try { closeBtn.focus({ preventScroll: true }); } catch (e) { closeBtn.focus(); }
@@ -420,10 +420,10 @@ function openDayDrawer(dateStr) {
 function closeDayDrawer() {
     var drawer = document.getElementById('da-day-drawer');
     if (!drawer || drawer.classList.contains('hidden') || !drawer.classList.contains('is-open')) return;
-    drawer.classList.remove('is-open', 'is-entering');
     var trigger = lastDrawerTrigger;
     lastDrawerTrigger = null;
     setGenieOrigin(drawer, trigger);
+    drawer.classList.remove('is-open');
     drawer.classList.add('is-closing');
     if (trigger && typeof trigger.focus === 'function') {
         try { trigger.focus({ preventScroll: true }); } catch (e) { trigger.focus(); }
@@ -437,7 +437,7 @@ function closeDayDrawer() {
     if (drawerCloseTimer) clearTimeout(drawerCloseTimer);
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) { finish(); return; }
-    drawerCloseTimer = setTimeout(finish, 540);
+    drawerCloseTimer = setTimeout(finish, 380);
 }
 
 /* Net Balance = tripsTotal + rozi - advance - periodPayments (client-side). */
@@ -459,24 +459,11 @@ function closeDayDrawer() {
     if (!drawer) return;
     var closeBtn = document.getElementById('da-drawer-close');
     var backdrop = document.querySelector('.da-day-drawer-backdrop');
-    var panel = drawer.querySelector('.da-day-drawer-panel');
     if (closeBtn) closeBtn.addEventListener('click', closeDayDrawer);
     if (backdrop) backdrop.addEventListener('click', closeDayDrawer);
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') closeDayDrawer();
     });
-    if (panel) {
-        panel.addEventListener('animationend', function (e) {
-            if (e.target !== panel) return;
-            if (e.animationName === 'daGenieOpen') {
-                drawer.classList.remove('is-entering');
-            } else if (e.animationName === 'daGenieClose' && drawer.classList.contains('is-closing')) {
-                if (drawerCloseTimer) { clearTimeout(drawerCloseTimer); drawerCloseTimer = null; }
-                drawer.classList.add('hidden');
-                drawer.classList.remove('is-closing');
-            }
-        });
-    }
     document.querySelectorAll('tr.da-day-row').forEach(function (tr) {
         tr.setAttribute('tabindex', '0');
         tr.setAttribute('role', 'button');
