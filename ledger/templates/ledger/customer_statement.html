@@ -289,12 +289,12 @@
                 </div>
 
                 <div class="stmt-tx-tools">
-                    <div class="stmt-search" id="stmtSearch" role="search">
-                        <button type="button" class="stmt-icon-btn" data-search-toggle aria-label="Search transactions" aria-expanded="false" aria-controls="stmtSearchInput">
+                    <div class="stmt-search{% if q %} is-open{% endif %}" id="stmtSearch" role="search">
+                        <button type="button" class="stmt-icon-btn" data-search-toggle aria-label="Search transactions" aria-expanded="{% if q %}true{% else %}false{% endif %}" aria-controls="stmtSearchInput">
                             <svg class="si" aria-hidden="true"><use href="#i-search"/></svg>
                         </button>
-                        <input type="search" id="stmtSearchInput" class="stmt-search-input" placeholder="Search description, destination…" autocomplete="off" spellcheck="false" aria-label="Search transactions on this page">
-                        <button type="button" class="stmt-search-clear" data-search-clear aria-label="Clear search" hidden>
+                        <input type="search" id="stmtSearchInput" name="q" value="{{ q }}" class="stmt-search-input" placeholder="Search description, destination…" autocomplete="off" spellcheck="false" aria-label="Search transactions">
+                        <button type="button" class="stmt-search-clear" data-search-clear aria-label="Clear search"{% if not q %} hidden{% endif %}>
                             <svg class="si" aria-hidden="true"><use href="#i-x"/></svg>
                         </button>
                     </div>
@@ -377,6 +377,7 @@
             </div>
         </div>
 
+        <div id="stmt-tx-region">
         <div class="stmt-scroll" data-skel-zone>
 
             <!-- MOBILE LIST -->
@@ -629,9 +630,9 @@
             </div>
         </div>
 
-        <div class="stmt-noresults" data-stmt-noresults hidden>
+        <div class="stmt-noresults" data-stmt-noresults {% if not q or transactions %}hidden{% endif %}>
             <strong>No matching transactions</strong>
-            <span>Try a different word, or clear the search to see all rows on this page.</span>
+            <span>Try a different word, or clear the search.</span>
             <button type="button" class="stmt-btn stmt-btn-ghost" data-search-reset>
                 <svg class="si" aria-hidden="true"><use href="#i-x"/></svg>
                 Clear search
@@ -657,6 +658,7 @@
             </span>
         </div>
         {% endif %}
+        </div>
     </section>
 
 </div>
@@ -854,106 +856,151 @@
         });
     }
 
-    /* ---------- Client-side page search ---------- */
+    /* ---------- Server-side search + AJAX pagination (no page reload) ---------- */
     (function initStatementSearch() {
         const search = document.getElementById('stmtSearch');
         const toggle = search ? search.querySelector('[data-search-toggle]') : null;
         const input = document.getElementById('stmtSearchInput');
         const clearBtn = search ? search.querySelector('[data-search-clear]') : null;
-        const rows = Array.prototype.slice.call(document.querySelectorAll('[data-stmt-row]'));
-        const noResults = document.querySelector('[data-stmt-noresults]');
-        const resetBtn = document.querySelector('[data-search-reset]');
-        if (!search || !input) return;
+        const region = document.getElementById('stmt-tx-region');
+        if (!search || !input || !region) return;
+
+        let timer = null;
+        let inflight = null;
 
         function setOpen(open) {
             search.classList.toggle('is-open', open);
             if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
         }
 
-        function openSearch() {
-            setOpen(true);
-            input.focus();
+        function buildUrl(page) {
+            const url = new URL(window.location.href);
+            const q = input.value.trim();
+            if (q) url.searchParams.set('q', q); else url.searchParams.delete('q');
+            if (page) url.searchParams.set('page', String(page));
+            else url.searchParams.delete('page');
+            return url;
         }
 
-        function closeSearch() {
-            setOpen(false);
-        }
-
-        function applyFilter() {
-            const q = input.value.trim().toLowerCase();
-            if (clearBtn) clearBtn.hidden = !q;
-            let visible = 0;
-            rows.forEach(function (row) {
-                const haystack = ((row.dataset.search || '') + ' ' + row.textContent).toLowerCase();
-                const match = !q || haystack.indexOf(q) !== -1;
-                row.hidden = !match;
-                if (match) visible++;
+        function bindRegionLinks() {
+            region.querySelectorAll('.stmt-page-btns a[href]').forEach(function (a) {
+                if (a.dataset.ajaxBound === '1') return;
+                a.dataset.ajaxBound = '1';
+                a.addEventListener('click', function (e) {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    e.preventDefault();
+                    loadRegion(a.href, true);
+                });
             });
-
-            // Hide a month divider when every row under it is filtered out.
-            document.querySelectorAll('[data-mhead]').forEach(function (head) {
-                let node = head.nextElementSibling;
-                let hasVisible = false;
-                while (node && !node.hasAttribute('data-mhead')) {
-                    if (node.matches('[data-stmt-row]') && !node.hidden) {
-                        hasVisible = true;
-                        break;
-                    }
-                    node = node.nextElementSibling;
-                }
-                head.hidden = !hasVisible;
-            });
-
-            if (noResults) {
-                noResults.hidden = !(rows.length > 0 && q && visible === 0);
+            const resetBtn = region.querySelector('[data-search-reset]');
+            if (resetBtn && resetBtn.dataset.ajaxBound !== '1') {
+                resetBtn.dataset.ajaxBound = '1';
+                resetBtn.addEventListener('click', function () {
+                    input.value = '';
+                    if (clearBtn) clearBtn.hidden = true;
+                    loadRegion(buildUrl(1).toString(), true);
+                    input.focus();
+                });
             }
         }
 
-        function clearSearch(focusInput) {
-            input.value = '';
-            applyFilter();
-            if (focusInput !== false) input.focus();
+        async function loadRegion(url, push) {
+            const finalUrl = new URL(url, window.location.origin);
+            if (inflight) inflight.abort();
+            const ctrl = new AbortController();
+            inflight = ctrl;
+            const scrollY = window.scrollY;
+            region.style.opacity = '0.6';
+            try {
+                const res = await fetch(finalUrl.toString(), {
+                    credentials: 'same-origin',
+                    headers: { 'X-Requested-With': 'fetch' },
+                    signal: ctrl.signal
+                });
+                if (!res.ok) throw new Error('bad status');
+                const html = await res.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const next = doc.getElementById('stmt-tx-region');
+                if (!next) { window.location.href = finalUrl.toString(); return; }
+                region.innerHTML = next.innerHTML;
+                bindRegionLinks();
+                if (push) history.pushState({ stmtAjax: true }, '', finalUrl.toString());
+                window.scrollTo({ top: scrollY, left: 0, behavior: 'auto' });
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+                window.location.href = finalUrl.toString(); // fallback to real link
+            } finally {
+                if (inflight === ctrl) inflight = null;
+                region.style.opacity = '';
+            }
+        }
+
+        function scheduleSearch() {
+            if (clearBtn) clearBtn.hidden = !input.value.trim();
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+                loadRegion(buildUrl(1).toString(), true);
+            }, 350);
         }
 
         if (toggle) {
             toggle.addEventListener('click', function () {
                 if (!search.classList.contains('is-open')) {
-                    openSearch();
+                    setOpen(true);
+                    input.focus();
                 } else if (!input.value.trim()) {
-                    closeSearch();
+                    setOpen(false);
                 } else {
                     input.focus();
                 }
             });
         }
-        input.addEventListener('focus', function () {
-            if (!search.classList.contains('is-open')) setOpen(true);
-        });
+        input.addEventListener('focus', function () { if (!search.classList.contains('is-open')) setOpen(true); });
         input.addEventListener('input', function () {
             if (!search.classList.contains('is-open')) setOpen(true);
-            applyFilter();
+            scheduleSearch();
+        });
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                if (input.value) {
+                    input.value = '';
+                    if (clearBtn) clearBtn.hidden = true;
+                    loadRegion(buildUrl(1).toString(), true);
+                } else {
+                    setOpen(false);
+                }
+            }
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                clearTimeout(timer);
+                loadRegion(buildUrl(1).toString(), true);
+            }
         });
         if (clearBtn) {
             clearBtn.addEventListener('click', function () {
-                clearSearch(true);
+                input.value = '';
+                clearBtn.hidden = true;
+                loadRegion(buildUrl(1).toString(), true);
+                input.focus();
             });
         }
-        if (resetBtn) {
-            resetBtn.addEventListener('click', function () {
-                clearSearch(true);
-            });
-        }
-        input.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') {
-                if (input.value) clearSearch(true);
-                else closeSearch();
-            }
-        });
         document.addEventListener('click', function (e) {
             if (search.classList.contains('is-open') && !search.contains(e.target) && !input.value.trim()) {
-                closeSearch();
+                setOpen(false);
             }
         });
+        window.addEventListener('popstate', function (e) {
+            // Keep URL/search UI in sync on browser back/forward for this page.
+            const params = new URL(window.location.href).searchParams;
+            input.value = params.get('q') || '';
+            if (clearBtn) clearBtn.hidden = !input.value.trim();
+            if (input.value.trim()) setOpen(true);
+            else if (!input.value.trim()) { /* keep panel state as-is */ }
+            loadRegion(window.location.href, false);
+        });
+
+        bindRegionLinks();
+        if (input.value.trim()) setOpen(true);
     })();
 
     /* ---------- Modals ---------- */

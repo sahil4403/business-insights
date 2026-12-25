@@ -552,7 +552,7 @@ def customer_statement(request, customer_id):
         )
     )
 
-    # Running balance
+    # Running balance (computed over full filtered set before search narrowing)
     running_balance = opening_balance
 
     for transaction in transactions:
@@ -591,6 +591,20 @@ def customer_statement(request, customer_id):
         + total_sales
         - total_received
     )
+
+    # Optional server-side search (destination/description/reference/type/date).
+    # Applied after totals so KPI summary remains correct for the selected period.
+    q = (request.GET.get('q') or '').strip()
+    if q:
+        ql = q.lower()
+        transactions = [
+            t for t in transactions
+            if ql in (t.get('description') or '').lower()
+            or ql in (t.get('destination') or '').lower()
+            or ql in (t.get('reference') or '').lower()
+            or ql in (t.get('type') or '').lower()
+            or ql in (t.get('date').strftime('%d %b %Y').lower() if t.get('date') else '')
+        ]
 
     unpaid_trips = [
         t for t in customer_trips if t.outstanding_amount > 0
@@ -647,6 +661,7 @@ def customer_statement(request, customer_id):
         'page_obj': page_obj,
         'total_count': paginator.count,
         'qs_preserved': qs_preserved,
+        'q': q,
         'order': order,
         'order_base_qs': order_base_qs,
         'total_sales': total_sales,
