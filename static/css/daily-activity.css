@@ -997,9 +997,7 @@ body.daily-activity .da-input option {
     position: absolute;
     inset: 0;
     z-index: 0;
-    background: rgb(var(--da-shadow) / .42);
-    -webkit-backdrop-filter: blur(5px);
-    backdrop-filter: blur(5px);
+    background: rgb(var(--da-shadow) / .46);
     opacity: 0;
     transition: opacity .2s ease-in;
 }
@@ -1027,7 +1025,8 @@ body.daily-activity .da-input option {
     opacity: 0;
     transform: translate3d(var(--da-tx, 0px), var(--da-ty, 0px), 0) scale(.04);
     transform-origin: 50% 50%;
-    will-change: transform, opacity, border-radius;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
     transition: transform .45s cubic-bezier(.4, 0, .2, 1),
                 opacity .35s ease,
                 border-radius .45s cubic-bezier(.4, 0, .2, 1);
