@@ -4490,3 +4490,67 @@ class TractorTripExportTest(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn('No trips found', response.content.decode())
+
+
+class DailyActivityRedesignTest(TestCase):
+    """Daily Activity redesign: Period Summary card, grid columns, day drawer."""
+
+    def setUp(self):
+        user_model = get_user_model()
+        self.user = user_model.objects.create_user(
+            username='daily-redesign-tester',
+            password='test-password-123',
+        )
+        self.client.force_login(self.user)
+        self.day = date(2026, 10, 9)
+        self.op = Labour.objects.create(
+            name='Santosh', category='HYVA_DRIVER',
+            is_active=True, status='ACTIVE',
+        )
+        g = LabourTripGroup.objects.create(
+            date=self.day, trip_count=3, rate_per_trip=Decimal('200'),
+            fill_type='HAND', load_type='WHITE_HYVA',
+        )
+        g.labourers.set([self.op])
+        params = {'from_date': '2026-10-09', 'to_date': '2026-10-09'}
+        response = self.client.get(reverse('labour:daily_activity'), params)
+        self.assertEqual(response.status_code, 200)
+        self.html = response.content.decode()
+
+    def test_period_summary_card_present(self):
+        self.assertIn('Period Summary', self.html)
+        self.assertIn('Period payments', self.html)
+        self.assertIn('Net Balance', self.html)
+        self.assertIn('Trips Total', self.html)
+        self.assertIn('Rozi/Bhatta', self.html)
+        self.assertIn('Advance', self.html)
+        # Purana collapsible stats block hat gaya
+        self.assertNotIn('Show Stats', self.html)
+
+    def test_grid_columns_and_rollup(self):
+        self.assertIn('da-grid', self.html)
+        self.assertIn('da-left', self.html)
+        self.assertIn('da-right', self.html)
+        self.assertIn('Day-wise Rollup', self.html)
+        self.assertIn('da-day-row', self.html)
+        self.assertIn('da-day-detail', self.html)
+        # Rollup card header hint + drawer markup
+        self.assertIn('Tap any date row to view daily trip & settlement breakdown', self.html)
+        self.assertIn('da-day-drawer', self.html)
+        self.assertIn('da-drawer-body', self.html)
+        # Net Balance stat placeholder for client-side computation
+        self.assertIn('da-net-balance', self.html)
+        # Purana days_toggle JS hat gaya
+        self.assertNotIn('days_toggle', self.html)
+
+    def test_day_detail_has_no_period_driver_payments(self):
+        self.assertNotIn('Driver Payments (period range)', self.html)
+
+    def test_empty_state(self):
+        response = self.client.get(
+            reverse('labour:daily_activity'),
+            {'from_date': '2026-01-01', 'to_date': '2026-01-02'},
+        )
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertIn('Is period me koi entry nahi hai', html)

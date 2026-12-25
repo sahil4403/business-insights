@@ -64,6 +64,38 @@
     .tl-line { font-size: 11.5px; }
     /* Har trip line ke neeche halki faded underline */
     .tl-line { border-bottom: 1px solid rgba(15, 23, 42, 0.07); padding-bottom: 3px; margin-bottom: 1px; }
+}
+
+/* ---------- Daily Activity redesign (da-*) ---------- */
+.da-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+@media (min-width: 1024px) { .da-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+.da-left, .da-right { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.da-card { background: #fff; border: 1px solid #eef1f6; border-radius: 1.25rem; box-shadow: 0 1px 2px rgba(15,23,42,.04); padding: 1rem; }
+.da-card-title { font-size: 13px; font-weight: 800; color: #0f172a; margin-bottom: .75rem; }
+.da-card-title small { font-weight: 600; color: #94a3b8; }
+.da-stat { display: flex; flex-direction: column; gap: 2px; background: #f8fafc; border: 1px solid #eef1f6; border-radius: .8rem; padding: .6rem .75rem; }
+.da-stat-label { font-size: 10.5px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .04em; }
+.da-stat-count { font-size: 10.5px; color: #94a3b8; }
+.da-stat-value { font-size: 1.15rem; font-weight: 800; color: #0f172a; }
+.da-day-row { cursor: pointer; }
+.da-day-detail { display: none; }
+.da-day-drawer { position: fixed; inset: 0; z-index: 60; display: flex; justify-content: flex-end; }
+.da-day-drawer.hidden { display: none; }
+.da-day-drawer[hidden] { display: none; }
+.da-day-drawer-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.35); }
+.da-day-drawer-panel { position: relative; z-index: 1; width: 100%; max-width: 28rem; height: 100%; background: #fff; box-shadow: -12px 0 32px rgba(15,23,42,.18); display: flex; flex-direction: column; }
+.da-day-drawer-header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid #eef1f6; }
+.da-day-drawer-body { flex: 1; overflow-y: auto; padding: 1rem; }
+html[data-theme="dark"] .da-card,
+html[data-theme="dark"] .da-day-drawer-panel { background: #101a14; border-color: #1e2b23; }
+html[data-theme="dark"] .da-card-title,
+html[data-theme="dark"] .da-stat-label,
+html[data-theme="dark"] .da-stat-count { color: #cbd5e1; }
+html[data-theme="dark"] .da-stat { background: #0f1a15; border-color: #1e2b23; }
+html[data-theme="dark"] .da-stat-value { color: #f1f5f9; }
+@media (max-width: 1023px) {
+  .da-day-drawer-panel { max-width: 100%; }
+}
 </style>
 {% endblock %}
 
@@ -76,14 +108,14 @@
 {% endblock %}
 
 {% block content %}
-<div class="max-w-3xl mx-auto">
+<div class="da-grid">
     <a href="{% url 'labour:list' %}"
        class="hidden md:inline-flex items-center gap-1.5 mb-2 text-[13px] font-bold text-slate-500 hover:text-brand-600 no-underline">← Back to Labour</a>
 
     <div class="act-hero mb-4" data-animate>
         <div class="flex items-start justify-between gap-2">
             <div>
-                <h1>📊 Daily Activity</h1>
+                <h1>Daily Activity</h1>
                 <p>Saari daily transactions — trips, extras, advances, driver pmt, settlement.</p>
             </div>
             <div class="relative shrink-0">
@@ -100,6 +132,7 @@
         </div>
     </div>
 
+    <div class="da-left">
     <!-- Filters -->
     <div class="app-surface p-3 mb-3" data-animate>
         <form method="get" class="space-y-2" id="filter-form">
@@ -131,48 +164,33 @@
         </form>
     </div>
 
-    <!-- Summary stats (Collapsible) -->
-    <details class="mb-3 bg-slate-50/50 border border-slate-200 rounded-xl overflow-hidden group">
-        <summary class="flex items-center justify-between p-3 cursor-pointer select-none">
-            <span class="text-sm text-slate-700 font-bold flex items-center gap-2">
-                📅 {{ data.period_label }}
-            </span>
-            <div class="flex items-center gap-2">
-                <span class="text-[10px] font-bold text-slate-400 bg-white px-2 py-0.5 rounded border border-slate-200 uppercase tracking-wide group-open:hidden">Show Stats</span>
-                <span class="text-[10px] font-bold text-slate-400 bg-white px-2 py-0.5 rounded border border-slate-200 uppercase tracking-wide hidden group-open:inline-block">Hide</span>
-                <span class="text-slate-400 text-xs group-open:rotate-180 transition-transform">▼</span>
+    <!-- Period Summary -->
+    <div class="app-surface p-3 mb-3 da-card">
+        <div class="da-card-title">Period Summary</div>
+        <div class="da-stats">
+            <div class="da-stat">
+                <span class="da-stat-label">Trips Total</span>
+                <span class="da-stat-count">{{ data.trip_count_total }} trips</span>
+                <span class="da-stat-value" id="da-stat-trips" data-value="{{ data.trip_total }}">{% inr_icon %}{{ data.trip_total|inr:0 }}</span>
             </div>
-        </summary>
-        <div class="p-3 pt-0 border-t border-slate-100 bg-white">
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3">
-                <div class="stat-card">
-                    <div class="lb">Trips</div>
-                    <div class="vl">{% inr_icon %}{{ data.trip_total|inr:0 }}</div>
-                    <div class="sub">{{ data.trip_count_total }} trips</div>
-                </div>
-                <div class="stat-card">
-                    <div class="lb">Rozi/Bhatta</div>
-                    <div class="vl">{% inr_icon %}{{ data.extra_total|inr:0 }}</div>
-                </div>
-                <div class="stat-card">
-                    <div class="lb">Advances</div>
-                    <div class="vl">{% inr_icon %}{{ data.advance_total|inr:0 }}</div>
-                </div>
-                <div class="stat-card">
-                    <div class="lb">Driver Pmt</div>
-                    <div class="vl">{% inr_icon %}{{ data.driver_total|inr:0 }}</div>
-                </div>
-                <div class="stat-card">
-                    <div class="lb">Settle Cash</div>
-                    <div class="vl">{% inr_icon %}{{ data.settle_cash|inr:0 }}</div>
-                </div>
-                <div class="stat-card">
-                    <div class="lb">Settle Deduct</div>
-                    <div class="vl">{% inr_icon %}{{ data.settle_deduct|inr:0 }}</div>
-                </div>
+            <div class="da-stat">
+                <span class="da-stat-label">Rozi/Bhatta</span>
+                <span class="da-stat-value" id="da-stat-rozi" data-value="{{ data.extra_total }}">{% inr_icon %}{{ data.extra_total|inr:0 }}</span>
+            </div>
+            <div class="da-stat">
+                <span class="da-stat-label">Advance</span>
+                <span class="da-stat-value" id="da-stat-advance" data-value="{{ data.advance_total }}">{% inr_icon %}{{ data.advance_total|inr:0 }}</span>
+            </div>
+            <div class="da-stat">
+                <span class="da-stat-label">Net Balance</span>
+                <span class="da-stat-value" id="da-net-balance">—</span>
+            </div>
+            <div class="da-stat">
+                <span class="da-stat-label">Period payments</span>
+                <span class="da-stat-value" id="da-stat-period-payments" data-value="{{ data.driver_total }}">{% inr_icon %}{{ data.driver_total|inr:0 }}</span>
             </div>
         </div>
-    </details>
+    </div>
 
     {% if data.trips or data.extras or data.advances or data.driver_pmts or data.settlements or data.has_trip_records or data.has_holidays %}
 
@@ -202,11 +220,14 @@
         </div>
     </details>
     {% endif %}
+    </div>
 
+    <div class="da-right">
     <!-- Day-wise rollup (drill-down) -->
     {% if data.day_list %}
-    <div class="app-surface p-2 md:p-3 mb-3" data-reveal>
-        <div class="font-bold text-slate-800 text-[13px] px-2 py-1 mb-1">Day-wise Rollup <span class="text-[11px] font-medium text-slate-400">(date tap karke details dekho)</span></div>
+    <div class="app-surface p-2 md:p-3 mb-3" data-reveal da-card>
+        <div class="da-card-title">Day-wise Rollup <small>({{ data.day_list|length }} days)</small></div>
+        <div class="text-[11px] text-slate-400 mb-1">Tap any date row to view daily trip & settlement breakdown</div>
         <div class="max-h-[calc(100vh-320px)] overflow-y-auto custom-scrollbar" data-skel-zone>
             <table class="w-full text-[13px]">
                 <thead class="sticky top-0 bg-white shadow-sm z-10">
@@ -218,15 +239,14 @@
             </thead>
             <tbody>
                 {% for row in data.day_list %}
-                <tr class="day-row" onclick="days_toggle(this)">
+                <tr class="da-day-row" data-date="{{ row.date|date:'Y-m-d' }}" onclick="openDayDrawer('{{ row.date|date:'Y-m-d' }}')">
                     <td class="py-2 pl-2 font-semibold text-slate-700">{{ row.date|date:'d M Y' }}</td>
                     <td class="py-2 text-right rv pos">{% inr_icon %}{{ row.trips|inr:0 }}</td>
                     <td class="py-2 text-right rv pos">{% inr_icon %}{{ row.extra|inr:0 }}</td>
                     <td class="py-2 text-right rv neg">{% inr_icon %}{{ row.advance|inr:0 }}</td>
                     <td class="py-2 pr-2 text-right day-chev">›</td>
                 </tr>
-                <tr class="day-detail">
-                    <td colspan="5" class="p-0">
+                <div class="da-day-detail" data-day-date="{{ row.date|date:'Y-m-d' }}" data-day-label="{{ row.date|date:'d M Y' }}" hidden>
                         <div class="day-cols">
                             {% if row.day_holidays %}
                             <div class="dd-block dd-sec">
@@ -349,16 +369,7 @@
                             <div class="dd-block dd-sec"><div class="dd-item"><span class="t text-slate-400">No detailed entries</span></div></div>
                             {% endif %}
                         </div>
-                        {% if data.driver_pmts %}
-                        <div class="dd-block border-t border-slate-100">
-                            <div class="dd-title">Driver Payments (period range)</div>
-                            {% for d in data.driver_pmts %}
-                            <div class="dd-item"><span class="t">🚗 {{ d.labour.name }} · {{ d.period_start|date:'d M' }} → {{ d.period_end|date:'d M' }}</span><span class="rv pos">{% inr_icon %}{{ d.amount|inr:0 }}</span></div>
-                            {% endfor %}
-                        </div>
-                        {% endif %}
-                    </td>
-                </tr>
+                    </div>
                 {% endfor %}
             </tbody>
             <tfoot>
@@ -374,6 +385,7 @@
         </div>
     </div>
     {% endif %}
+    </div>
 
     {% else %}
     <div class="app-surface p-6 text-center">
@@ -384,12 +396,73 @@
     {% endif %}
 </div>
 
+<!-- Day Detail Slide-Over Drawer -->
+<div id="da-day-drawer" class="da-day-drawer" hidden>
+    <div class="da-day-drawer-backdrop" data-da-backdrop></div>
+    <div class="da-day-drawer-panel">
+        <div class="da-day-drawer-header">
+            <h3 id="da-drawer-date">Day</h3>
+            <button type="button" id="da-drawer-close" aria-label="Close day breakdown">×</button>
+        </div>
+        <div id="da-drawer-body" class="da-day-drawer-body"></div>
+    </div>
+</div>
+
 {% endblock %}
 
 {% block scripts %}
 <script>
-function days_toggle(row) {
-    row.classList.toggle('open');
+function openDayDrawer(dateStr) {
+    var detail = document.querySelector('.da-day-detail[data-day-date="' + dateStr + '"]');
+    if (!detail) return;
+    var label = detail.getAttribute('data-day-label') || dateStr;
+    var dateEl = document.getElementById('da-drawer-date');
+    if (dateEl) dateEl.textContent = label;
+    var body = document.getElementById('da-drawer-body');
+    if (body) body.innerHTML = detail.innerHTML;
+    var drawer = document.getElementById('da-day-drawer');
+    if (drawer) drawer.classList.remove('hidden');
 }
+
+function closeDayDrawer() {
+    var drawer = document.getElementById('da-day-drawer');
+    if (drawer) drawer.classList.add('hidden');
+}
+
+/* Net Balance = tripsTotal + rozi - advance - periodPayments (client-side). */
+(function initNetBalance() {
+    var t = document.getElementById('da-stat-trips');
+    var r = document.getElementById('da-stat-rozi');
+    var a = document.getElementById('da-stat-advance');
+    var p = document.getElementById('da-stat-period-payments');
+    var nb = document.getElementById('da-net-balance');
+    if (!t || !r || !a || !p || !nb) return;
+    if (typeof window.inrFormat !== 'function') return;
+    var net = parseFloat(t.dataset.value || '0') + parseFloat(r.dataset.value || '0') -
+              parseFloat(a.dataset.value || '0') - parseFloat(p.dataset.value || '0');
+    nb.innerHTML = (window.inrIcon ? window.inrIcon() : '') + window.inrFormat(net, 0);
+})();
+
+(function initDayDrawer() {
+    var drawer = document.getElementById('da-day-drawer');
+    if (!drawer) return;
+    var closeBtn = document.getElementById('da-drawer-close');
+    var backdrop = document.querySelector('.da-day-drawer-backdrop');
+    if (closeBtn) closeBtn.addEventListener('click', closeDayDrawer);
+    if (backdrop) backdrop.addEventListener('click', closeDayDrawer);
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeDayDrawer();
+    });
+    document.querySelectorAll('tr.da-day-row').forEach(function (tr) {
+        tr.setAttribute('tabindex', '0');
+        tr.setAttribute('role', 'button');
+        tr.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openDayDrawer(tr.getAttribute('data-date'));
+            }
+        });
+    });
+})();
 </script>
 {% endblock %}
