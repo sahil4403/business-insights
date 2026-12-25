@@ -1018,7 +1018,7 @@ body.daily-activity .da-input option {
     width: min(660px, 100%);
     max-height: min(86vh, 880px);
     max-height: min(86dvh, 880px);
-    background: rgb(var(--da-surface-low));
+    background: #EFF3F6;
     color: rgb(var(--da-on-surface));
     border: 1px solid rgb(var(--da-outline-variant) / .7);
     border-radius: 999px;
@@ -1046,6 +1046,11 @@ body.daily-activity .da-input option {
     transition: transform .35s cubic-bezier(.4, 0, 1, 1),
                 opacity .28s ease,
                 border-radius .35s cubic-bezier(.4, 0, 1, 1);
+}
+
+.dark .da-day-drawer-panel,
+[data-theme="dark"] .da-day-drawer-panel {
+    background: rgb(var(--da-surface-low));
 }
 
 @media (max-width: 640px) {
@@ -1207,9 +1212,9 @@ body.daily-activity .da-input option {
 .da-d-tm-head:first-child { margin-top: 0; }
 
 .da-d-strong { font-weight: 600; color: rgb(var(--da-on-surface)); }
-.da-d-nowrap { white-space: nowrap; }
+.da-d-nowrap { white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
 .da-d-r { text-align: right !important; }
-.da-d-pos { color: rgb(var(--da-primary)); }
+.da-d-pos { color: rgb(var(--da-primary)); font-weight: 700; font-variant-numeric: tabular-nums; }
 .da-d-neg,
 .da-d-table td.da-d-neg { color: rgb(var(--da-error)); }
 
@@ -1265,6 +1270,8 @@ body.daily-activity .da-input option {
     padding: 5px 6px 5px 0;
     vertical-align: top;
     color: rgb(var(--da-on-surface));
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
 }
 
 .da-d-table td.da-d-r { padding-right: 0; }
