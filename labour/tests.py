@@ -4543,6 +4543,38 @@ class DailyActivityRedesignTest(TestCase):
         # Purana days_toggle JS hat gaya
         self.assertNotIn('days_toggle', self.html)
 
+    def test_day_details_are_templates(self):
+        # Review fix: per-day detail must be a <template>, not a div in tbody
+        self.assertIn('<template class="da-day-detail"', self.html)
+        self.assertNotIn('<div class="da-day-detail"', self.html)
+
+    def test_drawer_hidden_via_class_not_attribute(self):
+        # Review fix (Critical 1): drawer must start hidden via the
+        # .hidden class; the hidden attribute must not be used.
+        self.assertIn('class="da-day-drawer hidden"', self.html)
+        self.assertNotIn('class="da-day-drawer" hidden', self.html)
+        self.assertNotIn('.da-day-drawer[hidden]', self.html)
+
+    def test_drawer_shows_day_totals(self):
+        # Review fix (Important 3): drawer header has day totals slots
+        self.assertIn('id="da-drawer-trips"', self.html)
+        self.assertIn('id="da-drawer-extra"', self.html)
+        self.assertIn('id="da-drawer-advance"', self.html)
+        # Row carries raw totals for the JS (rendered as raw numbers)
+        self.assertRegex(self.html, r'data-trips="[0-9.]+"')
+        self.assertRegex(self.html, r'data-extra="[0-9.]+"')
+        self.assertRegex(self.html, r'data-advance="[0-9.]+"')
+
+    def test_da_stats_css_and_data_values_raw(self):
+        # .da-stats grid rule must exist
+        self.assertIn('.da-stats', self.html)
+        # data-value must contain a raw number (no Indian comma grouping)
+        import re
+        self.assertRegex(self.html, r'data-value="[0-9.]+"')
+        # Net Balance JS must parse data-value (raw numbers) and format via inrFormat
+        self.assertIn("parseFloat(t.dataset.value || '0')", self.html)
+        self.assertIn("window.inrFormat(net, 0)", self.html)
+
     def test_day_detail_has_no_period_driver_payments(self):
         self.assertNotIn('Driver Payments (period range)', self.html)
 

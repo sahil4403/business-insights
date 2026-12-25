@@ -25,8 +25,6 @@
     .stat-card .vl { font-size: 1.15rem; font-weight: 800; color: #0f172a; }
     .stat-card .sub { font-size: 11px; color: #94a3b8; }
 
-    .day-row { border-bottom: 1px solid rgba(15,23,42,.06); }
-    .day-row:last-child { border-bottom: 0; }
     .rv { font-weight: 700; color: #0f172a; }
     .rv.pos { color: #16665a; }
     .rv.neg { color: #b91c1c; }
@@ -36,13 +34,7 @@
         border-radius: 0.7rem; padding: 0.4rem 0.6rem; font-size: 12px;
     }
 
-    .day-row { cursor: pointer; }
     .day-chev { transition: transform .15s ease; color: #94a3b8; font-size: 12px; }
-    .day-row.open .day-chev { transform: rotate(90deg); }
-    .day-detail { display: none; background: #f8fafc; border-top: 1px dashed #e2e8f0; }
-    /* table-row (block nahi): warna TR table layout se bahar ho jata hai
-       aur detail cell poori width nahi leta — right me khaali jagah dikhti */
-    .day-row.open + .day-detail { display: table-row; }
     .dd-block { padding: 0.5rem 0.75rem; }
     /* Day detail masonry: lambe-chhote blocks gap ke bina bharein */
     .day-cols { columns: 1; }
@@ -64,12 +56,12 @@
     .tl-line { font-size: 11.5px; }
     /* Har trip line ke neeche halki faded underline */
     .tl-line { border-bottom: 1px solid rgba(15, 23, 42, 0.07); padding-bottom: 3px; margin-bottom: 1px; }
-}
 
 /* ---------- Daily Activity redesign (da-*) ---------- */
 .da-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
 @media (min-width: 1024px) { .da-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
 .da-left, .da-right { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.da-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .5rem; }
 .da-card { background: #fff; border: 1px solid #eef1f6; border-radius: 1.25rem; box-shadow: 0 1px 2px rgba(15,23,42,.04); padding: 1rem; }
 .da-card-title { font-size: 13px; font-weight: 800; color: #0f172a; margin-bottom: .75rem; }
 .da-card-title small { font-weight: 600; color: #94a3b8; }
@@ -78,21 +70,27 @@
 .da-stat-count { font-size: 10.5px; color: #94a3b8; }
 .da-stat-value { font-size: 1.15rem; font-weight: 800; color: #0f172a; }
 .da-day-row { cursor: pointer; }
-.da-day-detail { display: none; }
 .da-day-drawer { position: fixed; inset: 0; z-index: 60; display: flex; justify-content: flex-end; }
 .da-day-drawer.hidden { display: none; }
-.da-day-drawer[hidden] { display: none; }
 .da-day-drawer-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.35); }
 .da-day-drawer-panel { position: relative; z-index: 1; width: 100%; max-width: 28rem; height: 100%; background: #fff; box-shadow: -12px 0 32px rgba(15,23,42,.18); display: flex; flex-direction: column; }
 .da-day-drawer-header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid #eef1f6; }
+.da-day-drawer-header-info { display: flex; flex-direction: column; gap: 4px; }
+.da-day-drawer-totals { display: flex; flex-wrap: wrap; gap: 1rem; }
+.da-day-totals-item { font-size: 12px; color: #475569; }
+.da-day-totals-item span:last-child { font-weight: 800; color: #0f172a; }
 .da-day-drawer-body { flex: 1; overflow-y: auto; padding: 1rem; }
 html[data-theme="dark"] .da-card,
 html[data-theme="dark"] .da-day-drawer-panel { background: #101a14; border-color: #1e2b23; }
 html[data-theme="dark"] .da-card-title,
 html[data-theme="dark"] .da-stat-label,
 html[data-theme="dark"] .da-stat-count { color: #cbd5e1; }
-html[data-theme="dark"] .da-stat { background: #0f1a15; border-color: #1e2b23; }
+html[data-theme="dark"] .da-stat { background: #0f1a15; border-color: #1e2b23; color: #cbd5e1; }
 html[data-theme="dark"] .da-stat-value { color: #f1f5f9; }
+html[data-theme="dark"] .da-day-drawer-header { border-bottom-color: #1e2b23; }
+html[data-theme="dark"] .da-day-totals-item, html[data-theme="dark"] .da-day-totals-label { color: #cbd5e1; }
+html[data-theme="dark"] .da-day-totals-item span:last-child { color: #f1f5f9; }
+html[data-theme="dark"] .da-day-drawer-backdrop { background: rgba(0,0,0,.5); }
 @media (max-width: 1023px) {
   .da-day-drawer-panel { max-width: 100%; }
 }
@@ -108,8 +106,7 @@ html[data-theme="dark"] .da-stat-value { color: #f1f5f9; }
 {% endblock %}
 
 {% block content %}
-<div class="da-grid">
-    <a href="{% url 'labour:list' %}"
+<a href="{% url 'labour:list' %}"
        class="hidden md:inline-flex items-center gap-1.5 mb-2 text-[13px] font-bold text-slate-500 hover:text-brand-600 no-underline">← Back to Labour</a>
 
     <div class="act-hero mb-4" data-animate>
@@ -132,6 +129,7 @@ html[data-theme="dark"] .da-stat-value { color: #f1f5f9; }
         </div>
     </div>
 
+<div class="da-grid">
     <div class="da-left">
     <!-- Filters -->
     <div class="app-surface p-3 mb-3" data-animate>
@@ -239,14 +237,14 @@ html[data-theme="dark"] .da-stat-value { color: #f1f5f9; }
             </thead>
             <tbody>
                 {% for row in data.day_list %}
-                <tr class="da-day-row" data-date="{{ row.date|date:'Y-m-d' }}" onclick="openDayDrawer('{{ row.date|date:'Y-m-d' }}')">
+                <tr class="da-day-row" data-date="{{ row.date|date:'Y-m-d' }}" data-trips="{{ row.trips }}" data-extra="{{ row.extra }}" data-advance="{{ row.advance }}" onclick="openDayDrawer('{{ row.date|date:'Y-m-d' }}')">
                     <td class="py-2 pl-2 font-semibold text-slate-700">{{ row.date|date:'d M Y' }}</td>
                     <td class="py-2 text-right rv pos">{% inr_icon %}{{ row.trips|inr:0 }}</td>
                     <td class="py-2 text-right rv pos">{% inr_icon %}{{ row.extra|inr:0 }}</td>
                     <td class="py-2 text-right rv neg">{% inr_icon %}{{ row.advance|inr:0 }}</td>
                     <td class="py-2 pr-2 text-right day-chev">›</td>
                 </tr>
-                <div class="da-day-detail" data-day-date="{{ row.date|date:'Y-m-d' }}" data-day-label="{{ row.date|date:'d M Y' }}" hidden>
+                <template class="da-day-detail" data-day-date="{{ row.date|date:'Y-m-d' }}" data-day-label="{{ row.date|date:'d M Y' }}">
                         <div class="day-cols">
                             {% if row.day_holidays %}
                             <div class="dd-block dd-sec">
@@ -369,7 +367,7 @@ html[data-theme="dark"] .da-stat-value { color: #f1f5f9; }
                             <div class="dd-block dd-sec"><div class="dd-item"><span class="t text-slate-400">No detailed entries</span></div></div>
                             {% endif %}
                         </div>
-                    </div>
+                    </template>
                 {% endfor %}
             </tbody>
             <tfoot>
@@ -397,11 +395,18 @@ html[data-theme="dark"] .da-stat-value { color: #f1f5f9; }
 </div>
 
 <!-- Day Detail Slide-Over Drawer -->
-<div id="da-day-drawer" class="da-day-drawer" hidden>
+<div id="da-day-drawer" class="da-day-drawer hidden">
     <div class="da-day-drawer-backdrop" data-da-backdrop></div>
     <div class="da-day-drawer-panel">
         <div class="da-day-drawer-header">
-            <h3 id="da-drawer-date">Day</h3>
+            <div class="da-day-drawer-header-info">
+                <h3 id="da-drawer-date">Day</h3>
+                <div class="da-day-drawer-totals">
+                    <span class="da-day-totals-item"><span class="da-day-totals-label">Trips</span> <span id="da-drawer-trips">—</span></span>
+                    <span class="da-day-totals-item"><span class="da-day-totals-label">Rozi</span> <span id="da-drawer-extra">—</span></span>
+                    <span class="da-day-totals-item"><span class="da-day-totals-label">Advance</span> <span id="da-drawer-advance">—</span></span>
+                </div>
+            </div>
             <button type="button" id="da-drawer-close" aria-label="Close day breakdown">×</button>
         </div>
         <div id="da-drawer-body" class="da-day-drawer-body"></div>
@@ -412,14 +417,29 @@ html[data-theme="dark"] .da-stat-value { color: #f1f5f9; }
 
 {% block scripts %}
 <script>
+function setDrawerTotal(id, raw) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (typeof window.inrFormat !== 'function') return;
+    var n = parseFloat(raw || '0');
+    if (!isFinite(n)) n = 0;
+    el.innerHTML = (window.inrIcon ? window.inrIcon() : '') + window.inrFormat(n, 0);
+}
+
 function openDayDrawer(dateStr) {
-    var detail = document.querySelector('.da-day-detail[data-day-date="' + dateStr + '"]');
-    if (!detail) return;
-    var label = detail.getAttribute('data-day-label') || dateStr;
+    var tpl = document.querySelector('template.da-day-detail[data-day-date="' + dateStr + '"]');
+    if (!tpl) return;
+    var label = tpl.getAttribute('data-day-label') || dateStr;
+    var row = document.querySelector('tr.da-day-row[data-date="' + dateStr + '"]');
     var dateEl = document.getElementById('da-drawer-date');
     if (dateEl) dateEl.textContent = label;
+    if (row) {
+        setDrawerTotal('da-drawer-trips', row.getAttribute('data-trips'));
+        setDrawerTotal('da-drawer-extra', row.getAttribute('data-extra'));
+        setDrawerTotal('da-drawer-advance', row.getAttribute('data-advance'));
+    }
     var body = document.getElementById('da-drawer-body');
-    if (body) body.innerHTML = detail.innerHTML;
+    if (body && tpl.innerHTML) body.innerHTML = tpl.innerHTML;
     var drawer = document.getElementById('da-day-drawer');
     if (drawer) drawer.classList.remove('hidden');
 }
