@@ -1,418 +1,361 @@
 {% extends 'base.html' %}
 
-{% load money_tags %}
+{% load money_tags static %}
 {% block title %}{{ page_title }}{% endblock %}
 
+{% block body_class %} daily-activity{% endblock %}
+
 {% block head %}
-<style>
-    .act-hero {
-        background: linear-gradient(135deg, #16665a 0%, #0f3d35 100%);
-        border-radius: 1.1rem; padding: 1rem 1.1rem; color: #fff;
-        box-shadow: 0 10px 24px -14px rgba(15,23,42,.5);
-    }
-    .act-hero h1 { font-size: 1.25rem; font-weight: 800; }
-    .act-hero p { font-size: 12px; color: rgba(255,255,255,.8); }
-
-    .stat-card {
-        background: rgba(255,255,255,.72);
-        -webkit-backdrop-filter: blur(14px) saturate(150%);
-        backdrop-filter: blur(14px) saturate(150%);
-        border: 1px solid rgba(255,255,255,.8);
-        border-radius: 0.95rem; padding: 0.7rem 0.85rem;
-        box-shadow: 0 4px 14px -10px rgba(15,23,42,.3);
-    }
-    .stat-card .lb { font-size: 10.5px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .04em; }
-    .stat-card .vl { font-size: 1.15rem; font-weight: 800; color: #0f172a; }
-    .stat-card .sub { font-size: 11px; color: #94a3b8; }
-
-    .rv { font-weight: 700; color: #0f172a; }
-    .rv.pos { color: #16665a; }
-    .rv.neg { color: #b91c1c; }
-
-    .loadchip {
-        background: #eef7f5; border: 1px solid #d5ece6; color: #0f3d35;
-        border-radius: 0.7rem; padding: 0.4rem 0.6rem; font-size: 12px;
-    }
-
-    .day-chev { transition: transform .15s ease; color: #94a3b8; font-size: 12px; }
-    .dd-block { padding: 0.5rem 0.75rem; }
-    /* Day detail masonry: lambe-chhote blocks gap ke bina bharein */
-    .day-cols { columns: 1; }
-    @media (min-width: 768px) { .day-cols { columns: 2; column-gap: 4px; } }
-    .day-cols > .dd-block { break-inside: avoid; margin-bottom: 4px; }
-    .dd-block .dd-title { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 2px; }
-    .dd-item { font-size: 12px; display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; white-space: nowrap; }
-    .dd-item .t { color: #475569; }
-    /* Section card: bordered box; lambi lines ek line me (andar scroll) */
-    .dd-sec { background: #fff; border: 1px solid #eef1f6; border-radius: 0.8rem; padding: 0.55rem 0.75rem; margin-bottom: 4px; overflow-x: auto; }
-    .dd-sec .dd-title { font-size: 11.5px; font-weight: 800; padding-bottom: 4px; margin-bottom: 3px; border-bottom: 1px solid #f1f5f9; }
-    /* Trip material blocks: clear hierarchy + breathing space */
-    .tm-head { margin-top: 8px; margin-bottom: 2px; }
-    .tm-head:first-child { margin-top: 0; }
-    .tm-head .t { font-size: 12px; }
-    .tm-table { margin: 2px 0 10px; }
-    .tm-table:last-child { margin-bottom: 2px; }
-    /* Lambi trip lines ek line me fit hon — zaroorat par halka chhota font */
-    .tl-line { font-size: 11.5px; }
-    /* Har trip line ke neeche halki faded underline */
-    .tl-line { border-bottom: 1px solid rgba(15, 23, 42, 0.07); padding-bottom: 3px; margin-bottom: 1px; }
-
-/* ---------- Daily Activity redesign (da-*) ---------- */
-.da-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
-@media (min-width: 1024px) { .da-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
-.da-left, .da-right { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
-.da-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .5rem; }
-.da-card { background: #fff; border: 1px solid #eef1f6; border-radius: 1.25rem; box-shadow: 0 1px 2px rgba(15,23,42,.04); padding: 1rem; }
-.da-card-title { font-size: 13px; font-weight: 800; color: #0f172a; margin-bottom: .75rem; }
-.da-card-title small { font-weight: 600; color: #94a3b8; }
-.da-stat { display: flex; flex-direction: column; gap: 2px; background: #f8fafc; border: 1px solid #eef1f6; border-radius: .8rem; padding: .6rem .75rem; }
-.da-stat-label { font-size: 10.5px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .04em; }
-.da-stat-count { font-size: 10.5px; color: #94a3b8; }
-.da-stat-value { font-size: 1.15rem; font-weight: 800; color: #0f172a; }
-.da-day-row { cursor: pointer; }
-.da-day-drawer { position: fixed; inset: 0; z-index: 60; display: flex; justify-content: flex-end; }
-.da-day-drawer.hidden { display: none; }
-.da-day-drawer-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.35); }
-.da-day-drawer-panel { position: relative; z-index: 1; width: 100%; max-width: 28rem; height: 100%; background: #fff; box-shadow: -12px 0 32px rgba(15,23,42,.18); display: flex; flex-direction: column; }
-.da-day-drawer-header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid #eef1f6; }
-.da-day-drawer-header-info { display: flex; flex-direction: column; gap: 4px; }
-.da-day-drawer-totals { display: flex; flex-wrap: wrap; gap: 1rem; }
-.da-day-totals-item { font-size: 12px; color: #475569; }
-.da-day-totals-item span:last-child { font-weight: 800; color: #0f172a; }
-.da-day-drawer-body { flex: 1; overflow-y: auto; padding: 1rem; }
-html[data-theme="dark"] .da-card,
-html[data-theme="dark"] .da-day-drawer-panel { background: #101a14; border-color: #1e2b23; }
-html[data-theme="dark"] .da-card-title,
-html[data-theme="dark"] .da-stat-label,
-html[data-theme="dark"] .da-stat-count { color: #cbd5e1; }
-html[data-theme="dark"] .da-stat { background: #0f1a15; border-color: #1e2b23; color: #cbd5e1; }
-html[data-theme="dark"] .da-stat-value { color: #f1f5f9; }
-html[data-theme="dark"] .da-day-drawer-header { border-bottom-color: #1e2b23; }
-html[data-theme="dark"] .da-day-totals-item, html[data-theme="dark"] .da-day-totals-label { color: #cbd5e1; }
-html[data-theme="dark"] .da-day-totals-item span:last-child { color: #f1f5f9; }
-html[data-theme="dark"] .da-day-drawer-backdrop { background: rgba(0,0,0,.5); }
-@media (max-width: 1023px) {
-  .da-day-drawer-panel { max-width: 100%; }
-}
-</style>
+<link rel="stylesheet" href="{% static 'css/daily-activity.css' %}?v=20261225da1">
 {% endblock %}
 
 {% block scrolltopbar %}
-<div class="flex items-center gap-2 px-3 py-2">
-    <a href="{% url 'labour:list' %}"
-       class="shrink-0 h-9 px-3 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold flex items-center gap-1 active:bg-slate-50">← Back</a>
-    <span class="flex-1 truncate font-bold text-sm text-slate-800">Daily Activity</span>
+<div class="da-topbar">
+    <a href="{% url 'labour:list' %}" class="da-topbar-back" aria-label="Back to Labour">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    </a>
+    <span class="da-topbar-title">Daily Activity</span>
 </div>
 {% endblock %}
 
 {% block content %}
-<a href="{% url 'labour:list' %}"
-       class="hidden md:inline-flex items-center gap-1.5 mb-2 text-[13px] font-bold text-slate-500 hover:text-brand-600 no-underline">← Back to Labour</a>
-
-    <div class="act-hero mb-4" data-animate>
-        <div class="flex items-start justify-between gap-2">
-            <div>
-                <h1>Daily Activity</h1>
-                <p>Saari daily transactions — trips, extras, advances, driver pmt, settlement.</p>
-            </div>
-            <div class="relative shrink-0">
-                <details class="group">
-                    <summary class="list-none cursor-pointer bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1 border border-white/30 transition-colors select-none">
-                        Export <span class="text-[10px] opacity-70">▼</span>
-                    </summary>
-                    <div class="absolute right-0 mt-1.5 w-32 bg-white rounded-lg shadow-xl border border-slate-100 overflow-hidden z-20 flex flex-col group-open:animate-in group-open:fade-in group-open:slide-in-from-top-2">
-                        <a href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=excel" class="px-3 py-2 text-sm text-slate-700 font-bold hover:bg-slate-50 border-b border-slate-50 flex items-center gap-2">🔵 Excel</a>
-                        <a href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=csv" class="px-3 py-2 text-sm text-slate-700 font-bold hover:bg-slate-50 flex items-center gap-2">🟢 CSV</a>
-                    </div>
-                </details>
-            </div>
-        </div>
-    </div>
-
-<div class="da-grid">
-    <div class="da-left">
-    <!-- Filters -->
-    <div class="app-surface p-3 mb-3" data-animate>
-        <form method="get" class="space-y-2" id="filter-form">
-            <!-- Date Range Row -->
-            <div class="flex items-center gap-2">
-                <div class="flex-1">
-                    <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-0.5">From</div>
-                    <input type="date" name="from_date" value="{{ from_date|date:'Y-m-d' }}" class="input !py-1.5 !px-2 text-sm w-full">
-                </div>
-                <div class="flex-1">
-                    <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-0.5">To</div>
-                    <input type="date" name="to_date" value="{{ to_date|date:'Y-m-d' }}" class="input !py-1.5 !px-2 text-sm w-full">
-                </div>
-                <div class="self-end shrink-0">
-                    <button type="submit" class="btn btn-primary !py-1.5 !px-3 h-[34px] shadow-sm">GO</button>
-                </div>
-            </div>
-
-            <!-- Month Quick Select Row -->
-            <div class="flex items-center gap-2 pt-1 border-t border-slate-100">
-                <select name="month_preset" id="month-preset-select" class="input !py-1 text-sm flex-1" onchange="if(window.__beginNavSkeleton)window.__beginNavSkeleton(location.href);this.form.submit()">
-                    <option value="">— Select Month —</option>
-                    {% for m in months %}
-                        <option value="{{ forloop.counter }}"{% if request.GET.month_preset == forloop.counter|stringformat:'s' %} selected{% endif %}>{{ m }}</option>
-                    {% endfor %}
-                </select>
-                <a href="{% url 'labour:daily_activity' %}" class="btn btn-ghost !py-1 !px-2 text-xs shrink-0 whitespace-nowrap">This Month</a>
-            </div>
-        </form>
-    </div>
-
-    <!-- Period Summary -->
-    <div class="app-surface p-3 mb-3 da-card">
-        <div class="da-card-title">Period Summary</div>
-        <div class="da-stats">
-            <div class="da-stat">
-                <span class="da-stat-label">Trips Total</span>
-                <span class="da-stat-count">{{ data.trip_count_total }} trips</span>
-                <span class="da-stat-value" id="da-stat-trips" data-value="{{ data.trip_total }}">{% inr_icon %}{{ data.trip_total|inr:0 }}</span>
-            </div>
-            <div class="da-stat">
-                <span class="da-stat-label">Rozi/Bhatta</span>
-                <span class="da-stat-value" id="da-stat-rozi" data-value="{{ data.extra_total }}">{% inr_icon %}{{ data.extra_total|inr:0 }}</span>
-            </div>
-            <div class="da-stat">
-                <span class="da-stat-label">Advance</span>
-                <span class="da-stat-value" id="da-stat-advance" data-value="{{ data.advance_total }}">{% inr_icon %}{{ data.advance_total|inr:0 }}</span>
-            </div>
-            <div class="da-stat">
-                <span class="da-stat-label">Net Balance</span>
-                <span class="da-stat-value" id="da-net-balance">—</span>
-            </div>
-            <div class="da-stat">
-                <span class="da-stat-label">Period payments</span>
-                <span class="da-stat-value" id="da-stat-period-payments" data-value="{{ data.driver_total }}">{% inr_icon %}{{ data.driver_total|inr:0 }}</span>
-            </div>
-        </div>
-    </div>
-
-    {% if data.trips or data.extras or data.advances or data.driver_pmts or data.settlements or data.has_trip_records or data.has_holidays %}
-
-    <!-- Trips by load type -->
-    {% if data.trip_by_type %}
-    <details class="mb-3 bg-slate-50/50 border border-slate-200 rounded-xl overflow-hidden group">
-        <summary class="flex items-center justify-between p-3 cursor-pointer select-none bg-white">
-            <span class="text-xs text-slate-700 font-bold flex items-center gap-2 uppercase tracking-wide">
-                🚚 Trips by Load Type
+<div class="da-page">
+    <header class="da-banner" data-animate>
+        <div class="da-banner-main">
+            <span class="da-banner-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
             </span>
-            <div class="flex items-center gap-2">
-                <span class="text-slate-400 text-xs group-open:rotate-180 transition-transform">▼</span>
+            <div class="da-banner-copy">
+                <h1>Daily Activity</h1>
+                <p class="da-banner-period">{{ data.period_label }}</p>
             </div>
-        </summary>
-        <div class="p-2 pt-0 border-t border-slate-100 bg-white">
-            <table class="w-full text-[12px]">
-                <tbody>
-                    {% for label, info in data.trip_by_type.items %}
-                    <tr class="border-b border-slate-100 last:border-none">
-                        <td class="py-1.5 pl-1 font-bold text-slate-700">{{ label }}</td>
-                        <td class="py-1.5 text-right text-slate-500">{{ info.count }} trip{{ info.count|pluralize }}</td>
-                        <td class="py-1.5 pr-1 text-right font-bold text-brand-700">{% inr_icon %}{{ info.amount|inr:0 }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
         </div>
-    </details>
-    {% endif %}
-    </div>
+        <div class="da-banner-actions">
+            <a href="{% url 'labour:list' %}" class="da-btn da-btn-outline">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                Labour
+            </a>
+            <details class="da-export">
+                <summary class="da-btn da-btn-primary">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Export
+                    <svg class="da-caret" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </summary>
+                <div class="da-export-menu">
+                    <a href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=excel">Excel</a>
+                    <a href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=csv" class="da-export-csv">CSV</a>
+                </div>
+            </details>
+        </div>
+    </header>
 
-    <div class="da-right">
-    <!-- Day-wise rollup (drill-down) -->
-    {% if data.day_list %}
-    <div class="app-surface p-2 md:p-3 mb-3" data-reveal da-card>
-        <div class="da-card-title">Day-wise Rollup <small>({{ data.day_list|length }} days)</small></div>
-        <div class="text-[11px] text-slate-400 mb-1">Tap any date row to view daily trip & settlement breakdown</div>
-        <div class="max-h-[calc(100vh-320px)] overflow-y-auto custom-scrollbar" data-skel-zone>
-            <table class="w-full text-[13px]">
-                <thead class="sticky top-0 bg-white shadow-sm z-10">
-                    <tr class="text-left text-slate-500 text-[11px] uppercase">
-                        <th class="py-1.5 px-2">Date</th><th class="py-1.5 text-right">Trips</th>
-                    <th class="py-1.5 text-right">Rozi/Bhatta</th><th class="py-1.5 text-right">Advance</th>
-                    <th class="py-1.5 text-right"></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for row in data.day_list %}
-                <tr class="da-day-row" data-date="{{ row.date|date:'Y-m-d' }}" data-trips="{{ row.trips }}" data-extra="{{ row.extra }}" data-advance="{{ row.advance }}" onclick="openDayDrawer('{{ row.date|date:'Y-m-d' }}')">
-                    <td class="py-2 pl-2 font-semibold text-slate-700">{{ row.date|date:'d M Y' }}</td>
-                    <td class="py-2 text-right rv pos">{% inr_icon %}{{ row.trips|inr:0 }}</td>
-                    <td class="py-2 text-right rv pos">{% inr_icon %}{{ row.extra|inr:0 }}</td>
-                    <td class="py-2 text-right rv neg">{% inr_icon %}{{ row.advance|inr:0 }}</td>
-                    <td class="py-2 pr-2 text-right day-chev">›</td>
-                </tr>
-                <template class="da-day-detail" data-day-date="{{ row.date|date:'Y-m-d' }}" data-day-label="{{ row.date|date:'d M Y' }}">
-                        <div class="day-cols">
-                            {% if row.day_holidays %}
-                            <div class="dd-block dd-sec">
-                                <div class="dd-title">Holidays ({{ row.day_holidays|length }})</div>
-                                {% for h in row.day_holidays %}
-                                <div class="dd-item">
-                                    <span class="t">
-                                        <span class="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5 mr-1">Holiday</span>
-                                        <span class="font-semibold text-slate-700">{{ h.labour.name }}</span> · {{ h.labour.get_category_display }}{% if h.note %} · {{ h.note }}{% endif %}
-                                    </span>
-                                </div>
+    <div class="da-grid">
+        <div class="da-left">
+            <!-- Filters -->
+            <section class="da-card" data-reveal aria-label="Filters">
+                <form method="get" class="da-filter-form" id="filter-form">
+                    <div class="da-filter-row">
+                        <label class="da-field">
+                            <span class="da-field-label">From</span>
+                            <input type="date" name="from_date" value="{{ from_date|date:'Y-m-d' }}" class="da-input">
+                        </label>
+                        <label class="da-field">
+                            <span class="da-field-label">To</span>
+                            <input type="date" name="to_date" value="{{ to_date|date:'Y-m-d' }}" class="da-input">
+                        </label>
+                        <button type="submit" class="da-btn da-btn-primary da-filter-go">GO</button>
+                    </div>
+                    <div class="da-filter-row da-filter-row-presets">
+                        <label class="da-field">
+                            <span class="da-field-label">Month</span>
+                            <select name="month_preset" id="month-preset-select" class="da-input" onchange="if(window.__beginNavSkeleton)window.__beginNavSkeleton(location.href);this.form.submit()">
+                                <option value="">Select Month</option>
+                                {% for m in months %}
+                                    <option value="{{ forloop.counter }}"{% if request.GET.month_preset == forloop.counter|stringformat:'s' %} selected{% endif %}>{{ m }}</option>
                                 {% endfor %}
-                            </div>
-                            {% endif %}
-                            {% if row.loadings %}
-                            <div class="dd-block dd-sec">
-                                <div class="dd-title">Loading ({{ row.loadings|length }})</div>
-                                {% for ld in row.loadings %}
-                                <div class="dd-item"><span class="t">{% if 'jcb' in ld.label|lower and ld.end_reading and ld.start_reading %}{{ ld.end_reading|floatformat:1 }} - {{ ld.start_reading|floatformat:1 }} = {{ ld.total_hours|floatformat:1 }} hrs{% else %}{{ ld.count }} {{ ld.label }}{% endif %} | {{ ld.worker }}</span></div>
-                                {% endfor %}
-                            </div>
-                            {% endif %}
-                            {% if row.trip_materials or row.hyva_loadings %}
-                            <div class="dd-block dd-sec">
-                                <div class="dd-title">Trips</div>
-                                {% for tm in row.trip_materials %}
-                                <div class="dd-item tm-head"><span class="t font-bold">{{ tm.material }} ({{ tm.total }} trip{{ tm.total|pluralize }})</span></div>
-                                <table class="w-full text-[12px] tm-table">
-                                    <thead><tr class="text-left text-slate-400 text-[10px] uppercase"><th class="py-1">Driver</th><th class="py-1">Vehicle</th><th class="py-1">Trips</th><th class="py-1">Destination</th><th class="py-1">Customer</th></tr></thead>
-                                    <tbody>
-                                        {% for dr in tm.drivers %}
-                                        {% for ln in dr.lines %}
-                                        <tr class="border-t border-slate-100">
-                                            {% if forloop.first %}<td class="py-1.5 pr-2 font-semibold whitespace-nowrap" rowspan="{{ dr.lines|length }}">{{ dr.name }} ({{ dr.total }})</td>{% endif %}
-                                            <td class="py-1.5 font-semibold whitespace-nowrap">{{ ln.vehicle|default:"—" }}</td><td class="py-1.5 font-semibold">{% if 'jcb' in ln.vehicle|lower and ln.end_reading and ln.start_reading %}{{ ln.total_hours|floatformat:1 }} hrs{% else %}{{ ln.count }}{% endif %}</td><td class="py-1.5">{{ ln.destination|default:"—" }}</td><td class="py-1.5">{{ ln.customer|default:"—" }}</td>
-                                        </tr>
-                                        {% endfor %}
-                                        {% endfor %}
-                                        {% for ln in tm.unassigned %}
-                                        <tr class="border-t border-slate-100"><td class="py-1.5 pr-2 font-semibold">—</td><td class="py-1.5 font-semibold whitespace-nowrap">{{ ln.vehicle|default:"—" }}</td><td class="py-1.5 font-semibold">{% if 'jcb' in ln.vehicle|lower and ln.end_reading and ln.start_reading %}{{ ln.total_hours|floatformat:1 }} hrs{% else %}{{ ln.count }}{% endif %}</td><td class="py-1.5">{{ ln.destination|default:"—" }}</td><td class="py-1.5">{{ ln.customer|default:"—" }}</td></tr>
-                                        {% endfor %}
-                                    </tbody>
-                                </table>
-                                {% endfor %}
-                                {% for hm in row.hyva_materials %}
-                                <div class="dd-item tm-head"><span class="t font-bold">{{ hm.label }} ({{ hm.total }})</span></div>
-                                <table class="w-full text-[12px] tm-table">
-                                    <thead><tr class="text-left text-slate-400 text-[10px] uppercase"><th class="py-0.5">Sr</th><th class="py-0.5">Trips</th><th class="py-0.5">Driver</th></tr></thead>
-                                    <tbody>
-                                        {% for dr in hm.drivers %}
-                                        <tr class="border-t border-slate-100"><td class="py-0.5">{{ forloop.counter }})</td><td class="py-0.5 font-semibold">{{ dr.total }}</td><td class="py-0.5 font-semibold">{{ dr.name }}</td></tr>
-                                        {% endfor %}
-                                    </tbody>
-                                </table>
-                                {% endfor %}
-                            </div>
-                            {% endif %}
-                            {% if row.tractor_lines or row.tractor_records %}
-                            <div class="dd-block dd-sec">
-                                <div class="dd-title">Tractor Trips</div>
-                                {% for tr in row.tractor_lines %}
-                                <div class="dd-item"><span class="t">{{ tr.count }} Trip{{ tr.count|pluralize }} {{ tr.fill }}{% if tr.location %} | {{ tr.location }}{% endif %}{% if tr.drivers %} | {% for d in tr.drivers %}{% if not forloop.first %}, {% endif %}{% if d.1 %}{{ d.1 }} {% endif %}{{ d.0 }}{% endfor %}{% endif %}</span></div>
-                                {% endfor %}
-{% for tl in row.tractor_records %}
-                                 <div class="dd-item tl-line"><span class="t">{% if 'jcb' in tl.vehicle|lower and tl.total_hours %}{{ tl.total_hours|floatformat:1 }} hrs{% else %}{{ tl.trips }} {{ tl.material }}{% endif %}{% if tl.vehicle %} | {{ tl.vehicle }}{% endif %}{% if tl.destination %} | {{ tl.destination }}{% endif %}{% if tl.customer %} | {{ tl.customer }}{% endif %}{% if tl.drivers or tl.plain_drivers %} | {% for d in tl.drivers %}{% if not forloop.first %}, {% endif %}{% if d.1 %}{{ d.1 }} {% endif %}{{ d.0 }}{% endfor %}{% if tl.plain_drivers %}{% if tl.drivers %}, {% endif %}{{ tl.plain_drivers|join:", " }}{% endif %}{% endif %}</span></div>
-                                 {% endfor %}
-                            </div>
-                            {% endif %}
-                            {% if row.rozi_tables.mistri %}
-                            <div class="dd-block dd-sec">
-                                <div class="dd-title">Rozi — Mistri</div>
-                                <table class="w-full text-[12px]">
-                                    <thead><tr class="text-left text-slate-400 text-[10px] uppercase"><th class="py-0.5">Sr</th><th class="py-0.5">Name</th><th class="py-0.5 text-right">Rozi</th><th class="py-0.5 text-right">Advance</th></tr></thead>
-                                    <tbody>
-                                        {% for r in row.rozi_tables.mistri %}
-                                        {% if r.gap_before %}<tr aria-hidden="true"><td colspan="4" class="p-0" style="height:0.5rem;"></td></tr>{% endif %}
-                                        <tr class="border-t border-slate-100"><td class="py-0.5">{{ r.sr }})</td><td class="py-0.5 font-semibold">{{ r.name }}</td><td class="py-0.5 text-right">{% inr_icon %}{{ r.rozi|inr:0 }}</td><td class="py-0.5 text-right">{% inr_icon %}{{ r.advance|inr:0 }}</td></tr>
-                                        {% endfor %}
-                                    </tbody>
-                                </table>
-                            </div>
-                            {% endif %}
-                            {% if row.rozi_tables.tractor %}
-                            <div class="dd-block dd-sec">
-                                <div class="dd-title">Rozi — Tractor Labour</div>
-                                <table class="w-full text-[12px]">
-                                    <thead><tr class="text-left text-slate-400 text-[10px] uppercase"><th class="py-0.5">Sr</th><th class="py-0.5">Name</th><th class="py-0.5 text-right">Rozi</th><th class="py-0.5 text-right">Advance</th></tr></thead>
-                                    <tbody>
-                                        {% for r in row.rozi_tables.tractor %}
-                                        {% if r.gap_before %}<tr aria-hidden="true"><td colspan="4" class="p-0" style="height:0.5rem;"></td></tr>{% endif %}
-                                        <tr class="border-t border-slate-100"><td class="py-0.5">{{ r.sr }})</td><td class="py-0.5 font-semibold">{{ r.name }}</td><td class="py-0.5 text-right">{% inr_icon %}{{ r.rozi|inr:0 }}</td><td class="py-0.5 text-right">{% inr_icon %}{{ r.advance|inr:0 }}</td></tr>
-                                        {% endfor %}
-                                    </tbody>
-                                </table>
-                            </div>
-                            {% endif %}
-                            {% if row.rozi_tables.hyva_jcb %}
-                            <div class="dd-block dd-sec">
-                                <div class="dd-title">Rozi — Hyva Driver &amp; JCB Operator</div>
-                                <table class="w-full text-[12px]">
-                                    <thead><tr class="text-left text-slate-400 text-[10px] uppercase"><th class="py-0.5">Sr</th><th class="py-0.5">Name</th><th class="py-0.5 text-right">Rozi</th><th class="py-0.5 text-right">Advance</th></tr></thead>
-                                    <tbody>
-                                        {% for r in row.rozi_tables.hyva_jcb %}
-                                        {% if r.gap_before %}<tr aria-hidden="true"><td colspan="4" class="p-0" style="height:0.5rem;"></td></tr>{% endif %}
-                                        <tr class="border-t border-slate-100"><td class="py-0.5">{{ r.sr }})</td><td class="py-0.5 font-semibold">{{ r.name }}</td><td class="py-0.5 text-right">{% inr_icon %}{{ r.rozi|inr:0 }}</td><td class="py-0.5 text-right">{% inr_icon %}{{ r.advance|inr:0 }}</td></tr>
-                                        {% endfor %}
-                                    </tbody>
-                                </table>
-                            </div>
-                            {% endif %}
-                            {% if row.day_settlements %}
-                            <div class="dd-block dd-sec">
-                                <div class="dd-title">Settlements ({{ row.day_settlements|length }})</div>
-                                {% for s in row.day_settlements %}
-                                <div class="dd-item"><span class="t">🤝 {{ s.labour.name }} · Cash {% inr_icon %}{{ s.cash_paid|inr:0 }}</span><span class="rv pos">{% inr_icon %}{{ s.total_salary|inr:0 }}</span></div>
-                                {% endfor %}
-                            </div>
-                            {% endif %}
-                            {% if not row.day_holidays and not row.loadings and not row.hyva_loadings and not row.trip_lines and not row.tractor_lines and not row.rozi_tables.mistri and not row.rozi_tables.tractor and not row.rozi_tables.hyva_jcb and not row.day_settlements %}
-                            <div class="dd-block dd-sec"><div class="dd-item"><span class="t text-slate-400">No detailed entries</span></div></div>
-                            {% endif %}
+                            </select>
+                        </label>
+                        <a href="{% url 'labour:daily_activity' %}" class="da-btn da-btn-outline">This Month</a>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Period Summary -->
+            <section class="da-card" data-reveal aria-label="Period Summary">
+                <div class="da-card-head">
+                    <h2 class="da-card-title">Period Summary</h2>
+                </div>
+                <div class="da-stats">
+                    <div class="da-stat da-stat--trips">
+                        <div class="da-stat-top">
+                            <span class="da-stat-label">Trips Total</span>
+                            <span class="da-stat-count">{{ data.trip_count_total }} trip{{ data.trip_count_total|pluralize }}</span>
                         </div>
-                    </template>
-                {% endfor %}
-            </tbody>
-            <tfoot>
-                <tr class="border-t border-slate-200">
-                    <td class="py-2 pl-2 font-bold text-slate-800">TOTAL</td>
-                    <td class="py-2 text-right font-bold text-slate-800">{% inr_icon %}{{ data.grand_trips|inr:0 }}</td>
-                    <td class="py-2 text-right font-bold text-slate-800">{% inr_icon %}{{ data.grand_extra|inr:0 }}</td>
-                    <td class="py-2 text-right font-bold text-slate-800">{% inr_icon %}{{ data.grand_advance|inr:0 }}</td>
-                    <td class="py-2 pr-2"></td>
-                </tr>
-            </tfoot>
-        </table>
+                        <span class="da-stat-value" id="da-stat-trips" data-value="{{ data.trip_total }}">{% inr_icon %}{{ data.trip_total|inr:0 }}</span>
+                    </div>
+                    <div class="da-stat da-stat--rozi">
+                        <div class="da-stat-top">
+                            <span class="da-stat-label">Rozi/Bhatta</span>
+                        </div>
+                        <span class="da-stat-value" id="da-stat-rozi" data-value="{{ data.extra_total }}">{% inr_icon %}{{ data.extra_total|inr:0 }}</span>
+                    </div>
+                    <div class="da-stat da-stat--advance">
+                        <div class="da-stat-top">
+                            <span class="da-stat-label">Advance</span>
+                        </div>
+                        <span class="da-stat-value" id="da-stat-advance" data-value="{{ data.advance_total }}">{% inr_icon %}{{ data.advance_total|inr:0 }}</span>
+                    </div>
+                    <div class="da-stat">
+                        <div class="da-stat-top">
+                            <span class="da-stat-label">Period payments</span>
+                        </div>
+                        <span class="da-stat-value" id="da-stat-period-payments" data-value="{{ data.driver_total }}">{% inr_icon %}{{ data.driver_total|inr:0 }}</span>
+                    </div>
+                    <div class="da-stat da-stat--net">
+                        <div class="da-stat-top">
+                            <span class="da-stat-label">Net Balance</span>
+                        </div>
+                        <span class="da-stat-value" id="da-net-balance">—</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Trips by Load Type -->
+            {% if data.trip_by_type %}
+            <section class="da-card" data-reveal aria-label="Trips by Load Type">
+                <div class="da-card-head">
+                    <h2 class="da-card-title">Trips by Load Type</h2>
+                </div>
+                <table class="da-loadtype-table">
+                    <tbody>
+                        {% for label, info in data.trip_by_type.items %}
+                        <tr>
+                            <td class="da-loadtype-name">{{ label }}</td>
+                            <td class="da-loadtype-count">{{ info.count }} trip{{ info.count|pluralize }}</td>
+                            <td class="da-loadtype-amount">{% inr_icon %}{{ info.amount|inr:0 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+            {% endif %}
+        </div>
+
+        <div class="da-right">
+            <!-- Day-wise rollup (drill-down) -->
+            {% if data.day_list %}
+            <section class="da-card" data-reveal aria-label="Day-wise Rollup">
+                <div class="da-card-head">
+                    <h2 class="da-card-title">Day-wise Rollup</h2>
+                    <span class="da-count-chip">{{ data.day_list|length }} day{{ data.day_list|length|pluralize }}</span>
+                </div>
+                <div class="da-rollup-scroll" data-skel-zone>
+                    <table class="da-rollup-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Trips</th>
+                                <th>Rozi/Bhatta</th>
+                                <th>Advance</th>
+                                <th><span class="sr-only">View day</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in data.day_list %}
+                            <tr class="da-day-row" data-date="{{ row.date|date:'Y-m-d' }}" data-trips="{{ row.trips }}" data-extra="{{ row.extra }}" data-advance="{{ row.advance }}" onclick="openDayDrawer('{{ row.date|date:'Y-m-d' }}')">
+                                <td class="da-td-date">{{ row.date|date:'d M Y' }}</td>
+                                <td class="da-td-num da-pos">{% inr_icon %}{{ row.trips|inr:0 }}</td>
+                                <td class="da-td-num da-pos">{% inr_icon %}{{ row.extra|inr:0 }}</td>
+                                <td class="da-td-num da-neg">{% inr_icon %}{{ row.advance|inr:0 }}</td>
+                                <td class="da-td-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></td>
+                            </tr>
+                            <template class="da-day-detail" data-day-date="{{ row.date|date:'Y-m-d' }}" data-day-label="{{ row.date|date:'d M Y' }}">
+                                <div class="da-day-cols">
+                                    {% if row.day_holidays %}
+                                    <div class="da-d-block da-d-sec">
+                                        <div class="da-d-title">Holidays ({{ row.day_holidays|length }})</div>
+                                        {% for h in row.day_holidays %}
+                                        <div class="da-d-item">
+                                            <span class="da-d-t">
+                                                <span class="da-d-tag da-d-tag-warning">Holiday</span>
+                                                <span class="da-d-strong">{{ h.labour.name }}</span> · {{ h.labour.get_category_display }}{% if h.note %} · {{ h.note }}{% endif %}
+                                            </span>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                    {% if row.loadings %}
+                                    <div class="da-d-block da-d-sec">
+                                        <div class="da-d-title">Loading ({{ row.loadings|length }})</div>
+                                        {% for ld in row.loadings %}
+                                        <div class="da-d-item"><span class="da-d-t">{% if 'jcb' in ld.label|lower and ld.end_reading and ld.start_reading %}{{ ld.end_reading|floatformat:1 }} - {{ ld.start_reading|floatformat:1 }} = {{ ld.total_hours|floatformat:1 }} hrs{% else %}{{ ld.count }} {{ ld.label }}{% endif %} | {{ ld.worker }}</span></div>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                    {% if row.trip_materials or row.hyva_loadings %}
+                                    <div class="da-d-block da-d-sec">
+                                        <div class="da-d-title">Trips</div>
+                                        {% for tm in row.trip_materials %}
+                                        <div class="da-d-item da-d-tm-head"><span class="da-d-t da-d-strong">{{ tm.material }} ({{ tm.total }} trip{{ tm.total|pluralize }})</span></div>
+                                        <table class="da-d-table">
+                                            <thead><tr><th>Driver</th><th>Vehicle</th><th>Trips</th><th>Destination</th><th>Customer</th></tr></thead>
+                                            <tbody>
+                                                {% for dr in tm.drivers %}
+                                                {% for ln in dr.lines %}
+                                                <tr>
+                                                    {% if forloop.first %}<td class="da-d-strong da-d-nowrap" rowspan="{{ dr.lines|length }}">{{ dr.name }} ({{ dr.total }})</td>{% endif %}
+                                                    <td class="da-d-strong da-d-nowrap">{{ ln.vehicle|default:"—" }}</td>
+                                                    <td class="da-d-strong">{% if 'jcb' in ln.vehicle|lower and ln.end_reading and ln.start_reading %}{{ ln.total_hours|floatformat:1 }} hrs{% else %}{{ ln.count }}{% endif %}</td>
+                                                    <td>{{ ln.destination|default:"—" }}</td>
+                                                    <td>{{ ln.customer|default:"—" }}</td>
+                                                </tr>
+                                                {% endfor %}
+                                                {% endfor %}
+                                                {% for ln in tm.unassigned %}
+                                                <tr>
+                                                    <td class="da-d-strong">—</td>
+                                                    <td class="da-d-strong da-d-nowrap">{{ ln.vehicle|default:"—" }}</td>
+                                                    <td class="da-d-strong">{% if 'jcb' in ln.vehicle|lower and ln.end_reading and ln.start_reading %}{{ ln.total_hours|floatformat:1 }} hrs{% else %}{{ ln.count }}{% endif %}</td>
+                                                    <td>{{ ln.destination|default:"—" }}</td>
+                                                    <td>{{ ln.customer|default:"—" }}</td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                        {% endfor %}
+                                        {% for hm in row.hyva_materials %}
+                                        <div class="da-d-item da-d-tm-head"><span class="da-d-t da-d-strong">{{ hm.label }} ({{ hm.total }})</span></div>
+                                        <table class="da-d-table">
+                                            <thead><tr><th>Sr</th><th>Trips</th><th>Driver</th></tr></thead>
+                                            <tbody>
+                                                {% for dr in hm.drivers %}
+                                                <tr><td>{{ forloop.counter }})</td><td class="da-d-strong">{{ dr.total }}</td><td class="da-d-strong">{{ dr.name }}</td></tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                    {% if row.tractor_lines or row.tractor_records %}
+                                    <div class="da-d-block da-d-sec">
+                                        <div class="da-d-title">Tractor Trips</div>
+                                        {% for tr in row.tractor_lines %}
+                                        <div class="da-d-item"><span class="da-d-t">{{ tr.count }} Trip{{ tr.count|pluralize }} {{ tr.fill }}{% if tr.location %} | {{ tr.location }}{% endif %}{% if tr.drivers %} | {% for d in tr.drivers %}{% if not forloop.first %}, {% endif %}{% if d.1 %}{{ d.1 }} {% endif %}{{ d.0 }}{% endfor %}{% endif %}</span></div>
+                                        {% endfor %}
+                                        {% for tl in row.tractor_records %}
+                                        <div class="da-d-item da-d-line"><span class="da-d-t">{% if 'jcb' in tl.vehicle|lower and tl.total_hours %}{{ tl.total_hours|floatformat:1 }} hrs{% else %}{{ tl.trips }} {{ tl.material }}{% endif %}{% if tl.vehicle %} | {{ tl.vehicle }}{% endif %}{% if tl.destination %} | {{ tl.destination }}{% endif %}{% if tl.customer %} | {{ tl.customer }}{% endif %}{% if tl.drivers or tl.plain_drivers %} | {% for d in tl.drivers %}{% if not forloop.first %}, {% endif %}{% if d.1 %}{{ d.1 }} {% endif %}{{ d.0 }}{% endfor %}{% if tl.plain_drivers %}{% if tl.drivers %}, {% endif %}{{ tl.plain_drivers|join:", " }}{% endif %}{% endif %}</span></div>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                    {% if row.rozi_tables.mistri %}
+                                    <div class="da-d-block da-d-sec">
+                                        <div class="da-d-title">Rozi — Mistri</div>
+                                        <table class="da-d-table">
+                                            <thead><tr><th>Sr</th><th>Name</th><th class="da-d-r">Rozi</th><th class="da-d-r">Advance</th></tr></thead>
+                                            <tbody>
+                                                {% for r in row.rozi_tables.mistri %}
+                                                {% if r.gap_before %}<tr aria-hidden="true" class="da-d-gap"><td colspan="4"></td></tr>{% endif %}
+                                                <tr><td>{{ r.sr }})</td><td class="da-d-strong">{{ r.name }}</td><td class="da-d-r">{% inr_icon %}{{ r.rozi|inr:0 }}</td><td class="da-d-r">{% inr_icon %}{{ r.advance|inr:0 }}</td></tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    {% endif %}
+                                    {% if row.rozi_tables.tractor %}
+                                    <div class="da-d-block da-d-sec">
+                                        <div class="da-d-title">Rozi — Tractor Labour</div>
+                                        <table class="da-d-table">
+                                            <thead><tr><th>Sr</th><th>Name</th><th class="da-d-r">Rozi</th><th class="da-d-r">Advance</th></tr></thead>
+                                            <tbody>
+                                                {% for r in row.rozi_tables.tractor %}
+                                                {% if r.gap_before %}<tr aria-hidden="true" class="da-d-gap"><td colspan="4"></td></tr>{% endif %}
+                                                <tr><td>{{ r.sr }})</td><td class="da-d-strong">{{ r.name }}</td><td class="da-d-r">{% inr_icon %}{{ r.rozi|inr:0 }}</td><td class="da-d-r">{% inr_icon %}{{ r.advance|inr:0 }}</td></tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    {% endif %}
+                                    {% if row.rozi_tables.hyva_jcb %}
+                                    <div class="da-d-block da-d-sec">
+                                        <div class="da-d-title">Rozi — Hyva Driver &amp; JCB Operator</div>
+                                        <table class="da-d-table">
+                                            <thead><tr><th>Sr</th><th>Name</th><th class="da-d-r">Rozi</th><th class="da-d-r">Advance</th></tr></thead>
+                                            <tbody>
+                                                {% for r in row.rozi_tables.hyva_jcb %}
+                                                {% if r.gap_before %}<tr aria-hidden="true" class="da-d-gap"><td colspan="4"></td></tr>{% endif %}
+                                                <tr><td>{{ r.sr }})</td><td class="da-d-strong">{{ r.name }}</td><td class="da-d-r">{% inr_icon %}{{ r.rozi|inr:0 }}</td><td class="da-d-r">{% inr_icon %}{{ r.advance|inr:0 }}</td></tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    {% endif %}
+                                    {% if row.day_settlements %}
+                                    <div class="da-d-block da-d-sec">
+                                        <div class="da-d-title">Settlements ({{ row.day_settlements|length }})</div>
+                                        {% for s in row.day_settlements %}
+                                        <div class="da-d-item">
+                                            <span class="da-d-t">{{ s.labour.name }} · Cash {% inr_icon %}{{ s.cash_paid|inr:0 }}</span>
+                                            <span class="da-d-pos da-d-nowrap">{% inr_icon %}{{ s.total_salary|inr:0 }}</span>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                    {% if not row.day_holidays and not row.loadings and not row.hyva_loadings and not row.trip_materials and not row.hyva_materials and not row.tractor_lines and not row.tractor_records and not row.rozi_tables.mistri and not row.rozi_tables.tractor and not row.rozi_tables.hyva_jcb and not row.day_settlements %}
+                                    <div class="da-d-block da-d-sec"><div class="da-d-item"><span class="da-d-t">No detailed entries</span></div></div>
+                                    {% endif %}
+                                </div>
+                            </template>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td>TOTAL</td>
+                                <td class="da-td-num">{% inr_icon %}{{ data.grand_trips|inr:0 }}</td>
+                                <td class="da-td-num">{% inr_icon %}{{ data.grand_extra|inr:0 }}</td>
+                                <td class="da-td-num">{% inr_icon %}{{ data.grand_advance|inr:0 }}</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </section>
+            {% else %}
+            <section class="da-card" data-reveal aria-label="No entries">
+                <div class="da-empty">
+                    <span class="da-empty-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="16" x2="15" y2="16"/></svg>
+                    </span>
+                    <p class="da-empty-text">Is period me koi entry nahi hai</p>
+                </div>
+            </section>
+            {% endif %}
         </div>
     </div>
-    {% endif %}
-    </div>
-
-    {% else %}
-    <div class="app-surface p-6 text-center">
-        <div class="text-3xl mb-2">🗓️</div>
-        <div class="font-bold text-slate-700">Is period me koi entry nahi hai</div>
-        <div class="text-sm text-slate-500">Trips, extras, advances, driver payment ya settlement add karke yahan dekh sakte ho.</div>
-    </div>
-    {% endif %}
 </div>
+{% endblock %}
 
-<!-- Day Detail Slide-Over Drawer -->
+<!-- Day Detail Slide-Over Drawer (outside #app-shell so it overlays nav/bar) -->
+{% block modals %}
 <div id="da-day-drawer" class="da-day-drawer hidden">
     <div class="da-day-drawer-backdrop" data-da-backdrop></div>
-    <div class="da-day-drawer-panel">
+    <div class="da-day-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="da-drawer-date">
         <div class="da-day-drawer-header">
-            <div class="da-day-drawer-header-info">
-                <h3 id="da-drawer-date">Day</h3>
+            <div class="da-day-drawer-heading">
+                <span class="da-day-drawer-eyebrow">Day detail</span>
+                <h2 id="da-drawer-date">Day</h2>
                 <div class="da-day-drawer-totals">
-                    <span class="da-day-totals-item"><span class="da-day-totals-label">Trips</span> <span id="da-drawer-trips">—</span></span>
-                    <span class="da-day-totals-item"><span class="da-day-totals-label">Rozi</span> <span id="da-drawer-extra">—</span></span>
-                    <span class="da-day-totals-item"><span class="da-day-totals-label">Advance</span> <span id="da-drawer-advance">—</span></span>
+                    <span class="da-day-total"><span class="da-day-totals-label">Trips</span> <span class="da-day-total-val" id="da-drawer-trips">—</span></span>
+                    <span class="da-day-total"><span class="da-day-totals-label">Rozi</span> <span class="da-day-total-val" id="da-drawer-extra">—</span></span>
+                    <span class="da-day-total"><span class="da-day-totals-label">Advance</span> <span class="da-day-total-val" id="da-drawer-advance">—</span></span>
                 </div>
             </div>
-            <button type="button" id="da-drawer-close" aria-label="Close day breakdown">×</button>
+            <button type="button" id="da-drawer-close" class="da-drawer-close" aria-label="Close day breakdown">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
         </div>
         <div id="da-drawer-body" class="da-day-drawer-body"></div>
     </div>
 </div>
-
 {% endblock %}
 
 {% block scripts %}

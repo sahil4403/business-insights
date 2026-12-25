@@ -4534,8 +4534,8 @@ class DailyActivityRedesignTest(TestCase):
         self.assertIn('Day-wise Rollup', self.html)
         self.assertIn('da-day-row', self.html)
         self.assertIn('da-day-detail', self.html)
-        # Rollup card header hint + drawer markup
-        self.assertIn('Tap any date row to view daily trip & settlement breakdown', self.html)
+        # Rollup card header + drawer markup (helper hint copy trimmed)
+        self.assertNotIn('Tap any date row to view daily trip & settlement breakdown', self.html)
         self.assertIn('da-day-drawer', self.html)
         self.assertIn('da-drawer-body', self.html)
         # Net Balance stat placeholder for client-side computation
@@ -4566,8 +4566,9 @@ class DailyActivityRedesignTest(TestCase):
         self.assertRegex(self.html, r'data-advance="[0-9.]+"')
 
     def test_da_stats_css_and_data_values_raw(self):
-        # .da-stats grid rule must exist
-        self.assertIn('.da-stats', self.html)
+        # Tokenized page stylesheet + body scope class must be wired in
+        self.assertIn('daily-activity.css', self.html)
+        self.assertIn('daily-activity', self.html)
         # data-value must contain a raw number (no Indian comma grouping)
         import re
         self.assertRegex(self.html, r'data-value="[0-9.]+"')
