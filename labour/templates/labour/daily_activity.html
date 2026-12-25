@@ -6,7 +6,7 @@
 {% block body_class %} daily-activity{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="{% static 'css/daily-activity.css' %}?v=20261225da8">
+<link rel="stylesheet" href="{% static 'css/daily-activity.css' %}?v=20261225da9">
 {% endblock %}
 
 {% block scrolltopbar %}
@@ -338,7 +338,6 @@
 {% block modals %}
 <div id="da-day-drawer" class="da-day-drawer hidden">
     <div class="da-day-drawer-backdrop" data-da-backdrop></div>
-    <canvas id="da-genie-canvas" class="da-genie-canvas" aria-hidden="true"></canvas>
     <div class="da-day-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="da-drawer-date">
         <div class="da-day-drawer-header">
             <div class="da-day-drawer-heading">
@@ -372,221 +371,24 @@ function setDrawerTotal(id, raw) {
 
 var drawerCloseTimer = null;
 var lastDrawerTrigger = null;
-var daGenieFontCss = null;
-var daGenieFontPromise = null;
-var daGenieAnim = 0;
 
-function daEaseInOut(t) {
-    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-}
-function daEaseOut(t) { return 1 - Math.pow(1 - t, 3); }
-function daClamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-
-function daGenieFonts() {
-    if (daGenieFontCss) return Promise.resolve(daGenieFontCss);
-    if (daGenieFontPromise) return daGenieFontPromise;
-    daGenieFontPromise = (async function () {
-        try {
-            var link = document.querySelector('link[href*="fonts.googleapis.com/css2"]');
-            if (!link) { daGenieFontCss = ''; return ''; }
-            var cssText = await (await fetch(link.href)).text();
-            var blocks = cssText.match(/\/\* latin \*\/\s*@font-face\s*\{[^}]+\}/g) || [];
-            var cache = new Map();
-            var out = '';
-            for (var i = 0; i < blocks.length; i++) {
-                var m = blocks[i].match(/url\((https:[^)]+)\)/);
-                if (!m) continue;
-                var dataUrl = cache.get(m[1]);
-                if (!dataUrl) {
-                    var buf = await (await fetch(m[1])).arrayBuffer();
-                    var bytes = new Uint8Array(buf);
-                    var bin = '';
-                    for (var j = 0; j < bytes.length; j += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(j, j + 0x8000));
-                    dataUrl = 'data:font/woff2;base64,' + btoa(bin);
-                    cache.set(m[1], dataUrl);
-                }
-                out += blocks[i].replace(m[1], dataUrl) + '\n';
-            }
-            daGenieFontCss = out;
-            return out;
-        } catch (e) {
-            daGenieFontCss = '';
-            return '';
-        }
-    })();
-    return daGenieFontPromise;
-}
-
-function daInlineStyles(src, dst) {
-    var cs = getComputedStyle(src);
-    var css = '';
-    for (var i = 0; i < cs.length; i++) {
-        var p = cs[i];
-        if (p === 'transform' || p === 'translate' || p === 'rotate' || p === 'scale' || p === 'visibility' || p === 'will-change' || p.indexOf('transition') === 0 || p.indexOf('animation') === 0) continue;
-        css += p + ':' + cs.getPropertyValue(p) + ';';
-    }
-    dst.style.cssText = css;
-    var sc = src.children;
-    var dc = dst.children;
-    for (var k = 0; k < sc.length && k < dc.length; k++) daInlineStyles(sc[k], dc[k]);
-}
-
-async function daSnapshotPanel(panel) {
-    var rect = panel.getBoundingClientRect();
-    var W = Math.round(rect.width);
-    var H = Math.round(rect.height);
-    if (W < 10 || H < 10) throw new Error('panel too small');
-    // Use cached embedded fonts if already ready; never block open on network.
-    var fontCss = daGenieFontCss || '';
-    var clone = panel.cloneNode(true);
-    daInlineStyles(panel, clone);
-    clone.style.margin = '0';
-    clone.style.position = 'static';
-    clone.style.left = 'auto';
-    clone.style.top = 'auto';
-    clone.style.opacity = '1';
-    clone.style.transform = 'none';
-    clone.style.visibility = 'visible';
-    clone.style.width = W + 'px';
-    clone.style.height = H + 'px';
-    clone.style.maxHeight = 'none';
-    clone.style.overflow = 'hidden';
-    if (fontCss) {
-        var styleEl = document.createElement('style');
-        styleEl.textContent = fontCss;
-        clone.insertBefore(styleEl, clone.firstChild);
-    }
-    var cloneStr = new XMLSerializer().serializeToString(clone);
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">' +
-        '<foreignObject x="0" y="0" width="100%" height="100%">' + cloneStr + '</foreignObject></svg>';
-    var url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-    var img = new Image();
-    await new Promise(function (res, rej) {
-        var t = setTimeout(function () { rej(new Error('snapshot timeout')); }, 1200);
-        img.onload = function () { clearTimeout(t); res(); };
-        img.onerror = function () { clearTimeout(t); rej(new Error('snapshot load failed')); };
-        img.src = url;
-    });
-    return { img: img, w: W, h: H, rect: rect };
-}
-
-function daDrawGenie(ctx, img, rect, targetX, targetY, progress, direction) {
-    // progress: 0 = collapsed at target row, 1 = full dialog at rect
-    var W = rect.width;
-    var H = rect.height;
-    var p = daClamp(progress, 0.001, 1);
-    var slices = Math.max(140, Math.floor(H / 2));
-    var sliceH = H / slices;
-    var vh = (window.innerHeight || document.documentElement.clientHeight);
-    var targetIsBelow = targetY > (rect.top + H / 2);
-    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-
-    // Soft shadow that follows the warp.
-    ctx.save();
-    ctx.globalAlpha = 0.10 * p;
-    ctx.fillStyle = '#000';
-    ctx.filter = 'blur(20px)';
-    var shEase = daEaseInOut(p);
-    var shW = W * (0.25 + 0.75 * shEase);
-    var shY = rect.top + (1 - shEase) * (targetY - (rect.top + H * 0.5));
-    ctx.fillRect(rect.left + (W - shW) / 2, shY + 10, shW, Math.max(24, H * (0.15 + 0.85 * shEase)));
-    ctx.filter = 'none';
-    ctx.restore();
-
-    for (var i = 0; i < slices; i++) {
-        // t: 0 at edge farthest from target, 1 at edge nearest target
-        var rawT = i / (slices - 1);
-        var t = targetIsBelow ? rawT : (1 - rawT);
-        var srcY = i * sliceH;
-        var srcH = sliceH + 1.0;
-
-        // Lead edge (nearest target) moves first; far edge lags -> S-curve funnel.
-        var lead = Math.pow(t, 1.6);
-        var lag = 0.42 * (1 - lead);
-        var local = daClamp((p - lag) / (1 - lag), 0, 1);
-        // smoothstep for silky motion
-        var le = local * local * (3 - 2 * local);
-        le = le * le * (3 - 2 * le);
-
-        var dstW = W * (0.06 + 0.94 * le);
-        var funnel = Math.pow(1 - le, 1.25);
-        var rowOffset = (targetX - (rect.left + W / 2)) * funnel * (0.20 + 0.80 * Math.pow(t, 1.1));
-
-        var yFull = rect.top + srcY;
-        var yCollapsed = targetY - sliceH / 2;
-        // vertical travel: edge nearest target reaches target earlier
-        var yTravel = Math.pow(1 - le, 0.95);
-        var dstY = yFull * le + yCollapsed * yTravel + (targetY - (rect.top + H / 2)) * yTravel * 0.10 * (1 - t);
-
-        var dstX = rect.left + (W - dstW) / 2 + rowOffset;
-        var dstH = Math.max(0.75, sliceH * (0.18 + 0.82 * le) + 0.75);
-        var alpha = daClamp(0.08 + le * 1.02, 0, 1);
-        if (dstW < 0.8 || alpha <= 0.01) continue;
-        ctx.globalAlpha = alpha;
-        ctx.drawImage(img, 0, srcY, W, srcH, dstX, dstY, dstW, dstH);
-    }
-    ctx.globalAlpha = 1;
-}
-
-function daAnimateGenie(canvas, img, rect, targetX, targetY, opening, done) {
-    if (daGenieAnim) cancelAnimationFrame(daGenieAnim);
-    var ctx = canvas.getContext('2d');
-    var dpr = window.devicePixelRatio || 1;
+function setGenieOrigin(drawer, row) {
+    var panel = drawer ? drawer.querySelector('.da-day-drawer-panel') : null;
+    if (!panel) return;
     var vw = window.innerWidth || document.documentElement.clientWidth;
     var vh = window.innerHeight || document.documentElement.clientHeight;
-    canvas.width = Math.floor(vw * dpr);
-    canvas.height = Math.floor(vh * dpr);
-    canvas.style.width = vw + 'px';
-    canvas.style.height = vh + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    canvas.style.display = 'block';
-    var duration = opening ? 560 : 460;
-    var start = performance.now();
-    function frame(now) {
-        var t = daClamp((now - start) / duration, 0, 1);
-        var p = opening ? daEaseOut(t) : (1 - daEaseInOut(t));
-        // Make opening feel like macOS: starts fast from row, settles smoothly into place.
-        if (opening) {
-            p = 1 - Math.pow(1 - t, 4); // easeOutQuart for overall travel
-        } else {
-            p = 1 - daEaseInOut(t); // smooth suck-in
-        }
-        daDrawGenie(ctx, img, rect, targetX, targetY, p, opening ? 'open' : 'close');
-        if (t < 1) {
-            daGenieAnim = requestAnimationFrame(frame);
-        } else {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            canvas.style.display = 'none';
-            daGenieAnim = 0;
-            done();
-        }
-    }
-    daGenieAnim = requestAnimationFrame(frame);
-}
-
-function daGetTargetPoint(row) {
-    var vw = window.innerWidth || document.documentElement.clientWidth;
-    var vh = window.innerHeight || document.documentElement.clientHeight;
-    var x = vw / 2;
-    var y = vh;
+    var cx = vw / 2;
+    var cy = vh / 2;
     if (row && row.getBoundingClientRect) {
         var r = row.getBoundingClientRect();
-        x = r.left + r.width / 2;
-        y = r.top + r.height / 2;
+        cx = r.left + r.width / 2;
+        cy = r.top + r.height / 2;
     }
-    return { x: x, y: y };
+    panel.style.setProperty('--da-tx', Math.round(cx - vw / 2) + 'px');
+    panel.style.setProperty('--da-ty', Math.round(cy - vh / 2) + 'px');
 }
 
-function daFinishOpen(drawer) {
-    drawer.classList.remove('is-animating');
-    drawer.classList.add('is-open');
-    var closeBtn = document.getElementById('da-drawer-close');
-    if (closeBtn) {
-        try { closeBtn.focus({ preventScroll: true }); } catch (e) { closeBtn.focus(); }
-    }
-}
-
-async function openDayDrawer(dateStr) {
+function openDayDrawer(dateStr) {
     var tpl = document.querySelector('template.da-day-detail[data-day-date="' + dateStr + '"]');
     if (!tpl) return;
     var label = tpl.getAttribute('data-day-label') || dateStr;
@@ -602,104 +404,40 @@ async function openDayDrawer(dateStr) {
     if (body && tpl.innerHTML) body.innerHTML = tpl.innerHTML;
     var drawer = document.getElementById('da-day-drawer');
     if (!drawer) return;
-    var panel = drawer.querySelector('.da-day-drawer-panel');
-    var canvas = document.getElementById('da-genie-canvas');
     lastDrawerTrigger = row || document.activeElement;
     if (drawerCloseTimer) { clearTimeout(drawerCloseTimer); drawerCloseTimer = null; }
-    if (daGenieAnim) { cancelAnimationFrame(daGenieAnim); daGenieAnim = 0; if (canvas) { canvas.style.display = 'none'; } }
-    drawer.classList.remove('hidden', 'is-closing');
-    drawer.classList.add('is-open'); // keep semantic state for tests/esc logic
+    drawer.classList.remove('hidden', 'is-closing', 'is-entering');
+    setGenieOrigin(drawer, row);
     if (body) body.scrollTop = 0;
-
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || !panel || !canvas) {
-        drawer.classList.remove('is-animating');
-        daFinishOpen(drawer);
-        return;
-    }
-
-    // Make panel measurable but invisible for snapshot.
-    drawer.classList.add('is-animating');
-    panel.style.visibility = 'hidden';
-    panel.style.opacity = '0';
-    panel.style.transform = 'none';
-    panel.style.transition = 'none';
-    void panel.offsetHeight;
-
-    var target = daGetTargetPoint(row);
-    // Warm font cache in background for next open; never block this one.
-    if (!daGenieFontCss && !daGenieFontPromise) { daGenieFonts().catch(function(){}); }
-    try {
-        if (document.fonts && document.fonts.ready) {
-            try { await Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 120); })]); } catch (e) {}
-        }
-        var snap = await daSnapshotPanel(panel);
-        panel.style.visibility = '';
-        panel.style.opacity = '';
-        panel.style.transform = '';
-        panel.style.transition = '';
-        await new Promise(function (resolve) {
-            daAnimateGenie(canvas, snap.img, snap.rect, target.x, target.y, true, resolve);
-        });
-        daFinishOpen(drawer);
-    } catch (e) {
-        panel.style.visibility = '';
-        panel.style.opacity = '';
-        panel.style.transform = '';
-        panel.style.transition = '';
-        if (canvas) canvas.style.display = 'none';
-        drawer.classList.remove('is-animating');
-        daFinishOpen(drawer);
+    void drawer.offsetWidth;
+    drawer.classList.add('is-open', 'is-entering');
+    var closeBtn = document.getElementById('da-drawer-close');
+    if (closeBtn) {
+        try { closeBtn.focus({ preventScroll: true }); } catch (e) { closeBtn.focus(); }
     }
 }
 
 function closeDayDrawer() {
     var drawer = document.getElementById('da-day-drawer');
     if (!drawer || drawer.classList.contains('hidden') || !drawer.classList.contains('is-open')) return;
-    var panel = drawer.querySelector('.da-day-drawer-panel');
-    var canvas = document.getElementById('da-genie-canvas');
+    drawer.classList.remove('is-open', 'is-entering');
     var trigger = lastDrawerTrigger;
-    var target = daGetTargetPoint(trigger);
     lastDrawerTrigger = null;
+    setGenieOrigin(drawer, trigger);
+    drawer.classList.add('is-closing');
     if (trigger && typeof trigger.focus === 'function') {
         try { trigger.focus({ preventScroll: true }); } catch (e) { trigger.focus(); }
     }
-
     var finish = function () {
-        if (daGenieAnim) { cancelAnimationFrame(daGenieAnim); daGenieAnim = 0; }
-        if (canvas) { canvas.style.display = 'none'; canvas.getContext && canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height); }
-        drawer.classList.remove('is-open', 'is-closing', 'is-animating');
+        if (drawer.classList.contains('is-open')) return;
         drawer.classList.add('hidden');
-        if (panel) { panel.style.visibility = ''; panel.style.opacity = ''; panel.style.transform = ''; panel.style.transition = ''; }
+        drawer.classList.remove('is-closing');
         drawerCloseTimer = null;
     };
-
+    if (drawerCloseTimer) clearTimeout(drawerCloseTimer);
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || !panel || !canvas) {
-        drawer.classList.remove('is-open');
-        finish();
-        return;
-    }
-
-    var rect = panel.getBoundingClientRect();
-    drawer.classList.add('is-animating');
-    // snapshot current visible panel, then animate out
-    (async function () {
-        try {
-            var snap = await daSnapshotPanel(panel);
-            panel.style.visibility = 'hidden';
-            panel.style.opacity = '0';
-            drawer.classList.remove('is-open');
-            drawer.classList.add('is-closing');
-            await new Promise(function (resolve) {
-                daAnimateGenie(canvas, snap.img, snap.rect || rect, target.x, target.y, false, resolve);
-            });
-            finish();
-        } catch (e) {
-            drawer.classList.remove('is-open');
-            finish();
-        }
-    })();
+    if (reduce) { finish(); return; }
+    drawerCloseTimer = setTimeout(finish, 540);
 }
 
 /* Net Balance = tripsTotal + rozi - advance - periodPayments (client-side). */
