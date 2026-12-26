@@ -149,16 +149,16 @@
                 <article id="m-date-panel" class="hm-w-full hm-rounded-xl hm-bg-light-surface-container-lowest/90 hm-backdrop-blur-md hm-p-lg hm-border hm-border-light-outline-variant/60 hm-shadow-[0_18px_36px_-14px_rgba(27,26,42,0.14),inset_0_1px_0_rgba(255,255,255,0.95)]">
                     <form method="get" action="{% url 'core:dashboard' %}" id="m-dashboard-filter-form" class="hm-flex hm-flex-col hm-gap-md">
                         <div class="hm-grid hm-grid-cols-2 hm-gap-sm">
-                            <label class="hm-flex hm-flex-col hm-gap-xs hm-w-full">
+                            <label class="hm-flex hm-flex-col hm-gap-xs hm-w-full hm-min-w-0">
                                 <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">From Date</span>
-                                <div class="hm-relative hm-flex hm-items-center">
+                                <div class="hm-relative hm-flex hm-items-center hm-w-full hm-min-w-0">
                                     <svg class="hm-w-4 hm-h-4 hm-text-light-on-surface-variant hm-absolute hm-left-3 hm-pointer-events-none" aria-hidden="true"><use href="#i-calendar"/></svg>
                                     <input id="m-from-date" name="from_date" type="date" value="{{ from_date }}" class="hm-w-full hm-h-12 hm-rounded-md hm-bg-light-surface-container-low hm-border hm-border-light-outline-variant hm-pl-9 hm-pr-md hm-font-mono hm-text-light-on-surface hm-shadow-[inset_0_2px_4px_rgba(27,26,42,0.05)]">
                                 </div>
                             </label>
-                            <label class="hm-flex hm-flex-col hm-gap-xs hm-w-full">
+                            <label class="hm-flex hm-flex-col hm-gap-xs hm-w-full hm-min-w-0">
                                 <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">To Date</span>
-                                <div class="hm-relative hm-flex hm-items-center">
+                                <div class="hm-relative hm-flex hm-items-center hm-w-full hm-min-w-0">
                                     <svg class="hm-w-4 hm-h-4 hm-text-light-on-surface-variant hm-absolute hm-left-3 hm-pointer-events-none" aria-hidden="true"><use href="#i-calendar"/></svg>
                                     <input id="m-to-date" name="to_date" type="date" value="{{ to_date }}" class="hm-w-full hm-h-12 hm-rounded-md hm-bg-light-surface-container-low hm-border hm-border-light-outline-variant hm-pl-9 hm-pr-md hm-font-mono hm-text-light-on-surface hm-shadow-[inset_0_2px_4px_rgba(27,26,42,0.05)]">
                                 </div>

@@ -122,6 +122,20 @@
         });
     }
 
+    // All tab: with no applied filter it just closes the panel and slides
+    // the pill back (no reload); with a filter it stays a real link to clear it.
+    if (rangeAll) {
+        rangeAll.addEventListener('click', function (e) {
+            if (hasAppliedFilter) return;
+            e.preventDefault();
+            if (isDatePanelOpen()) {
+                setDatePanel(false);
+            } else {
+                setRangeActive(rangeAll);
+            }
+        });
+    }
+
     // Segmented control indicator: initial placement, font load and resize re-measure
     if (rangeSwitch && rangeIndicator) {
         moveRangeIndicator(activeRangeBtn(), true);
@@ -134,6 +148,13 @@
                     moveRangeIndicator(activeRangeBtn(), true);
                 }
             });
+        }
+        if (typeof ResizeObserver !== 'undefined') {
+            var rangeResizeObserver = new ResizeObserver(function () {
+                moveRangeIndicator(activeRangeBtn(), true);
+            });
+            rangeResizeObserver.observe(rangeSwitch);
+            rangeBtns.forEach(function (b) { rangeResizeObserver.observe(b); });
         }
         window.addEventListener('resize', function () {
             moveRangeIndicator(activeRangeBtn(), true);

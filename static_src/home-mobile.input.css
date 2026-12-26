@@ -203,7 +203,7 @@ html[data-theme="dark"] {
     opacity: 0;
     pointer-events: none;
     will-change: transform, width, height;
-    transition: transform 420ms var(--apple-spring), width 420ms var(--apple-spring), height 420ms var(--apple-spring), opacity 160ms ease, background-color 200ms ease, box-shadow 200ms ease;
+    transition: transform 280ms var(--apple-spring), width 280ms var(--apple-spring), height 280ms var(--apple-spring), opacity 160ms ease, background-color 200ms ease, box-shadow 200ms ease;
 }
 
 #homeMobile .range-switch.is-ready .range-indicator {
@@ -264,24 +264,68 @@ html[data-theme="dark"] {
     color: rgb(var(--hm-light-on-tertiary-container));
 }
 
-/* Hide native date input indicator on small screens (icon is decorative; input stays native) */
+/* iOS Safari-safe date inputs: hard explicit sizing (WebKit collapses
+   appearance:none date inputs without explicit height/min-height/padding) */
 #homeMobile input[type="date"] {
     -webkit-appearance: none;
     appearance: none;
     display: block;
+    box-sizing: border-box;
     width: 100%;
+    max-width: 100%;
     min-width: 0;
+    -webkit-min-logical-width: 0;
+    height: 48px;
+    min-height: 44px;
+    padding: 0 12px 0 36px;
+    margin: 0;
+    font-size: 16px !important; /* >=16px stops iOS focus zoom */
+    line-height: 1.2;
     text-align: left;
     /* global app/liquid-glass rules force white bg + 16px !important; override for light/dark tokens */
     background-color: rgb(var(--hm-light-surface-container-low)) !important;
     color: rgb(var(--hm-light-on-surface)) !important;
-    border-color: rgb(var(--hm-light-outline-variant)) !important;
+    -webkit-text-fill-color: currentColor;
+    border: 1px solid rgb(var(--hm-light-outline-variant)) !important;
+    border-radius: 14px;
 }
 
 #homeMobile input[type="date"]::-webkit-date-and-time-value {
     text-align: left;
+    min-height: 1.2em;
+    margin: 0;
+    padding: 0;
 }
 
+#homeMobile input[type="date"]::-webkit-datetime-edit {
+    padding: 0;
+}
+
+/* Decorative calendar icon must never intercept taps on the input */
+#homeMobile #m-date-panel svg {
+    pointer-events: none;
+}
+
+/* Grid children must be allowed to shrink below intrinsic input width */
+#homeMobile #m-dashboard-filter-form .hm-grid > * {
+    min-width: 0;
+}
+
+/* Apply / Clear buttons: strip iOS native button chrome */
+#homeMobile #m-dashboard-filter-form button {
+    -webkit-appearance: none;
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 44px;
+    line-height: 1.2;
+    padding: 0 12px;
+    margin: 0;
+}
+
+/* Hide native date input indicator on small screens (icon is decorative; input stays native) */
 #homeMobile input[type="date"]::-webkit-calendar-picker-indicator {
     opacity: 0;
     position: absolute;
@@ -291,7 +335,14 @@ html[data-theme="dark"] {
     cursor: pointer;
 }
 
-/* Keep fixed bottom nav clear of iOS home indicator */
+/* Keep fixed bottom nav clear of iOS home indicator + reserve content space */
+#homeMobile {
+    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+}
+
 #homeMobile .hm-bottom-nav-wrap {
     padding-bottom: env(safe-area-inset-bottom, 0px);
+    background-color: rgb(var(--hm-light-background) / 0.92);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
 }
