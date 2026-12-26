@@ -5,7 +5,7 @@ from master_data.models import PaymentMethod
 from trips.models import Trip
 from vehicles.models import Vehicle
 from decimal import Decimal
-from core.money import format_inr, EXCEL_INR_FORMAT_2, EXCEL_INR_FORMAT_0, EXCEL_NUMBER_FORMAT_2, EXCEL_NUMBER_FORMAT_0
+from core.money import format_inr
 
 from django.core.validators import MinValueValidator
 

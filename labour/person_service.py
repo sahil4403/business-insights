@@ -5,7 +5,6 @@ here. Views, forms, templates and PDF/Excel exports must use these helpers so
 the same advance is never counted twice and never silently overwritten.
 """
 from decimal import Decimal
-from core.money import format_inr, EXCEL_INR_FORMAT_2, EXCEL_INR_FORMAT_0, EXCEL_NUMBER_FORMAT_2, EXCEL_NUMBER_FORMAT_0
 
 from django.db import transaction
 from django.db.models import Sum

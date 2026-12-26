@@ -207,12 +207,10 @@ def run_backup(upload_enabled=True, keep_days=KEEP_DAILY_DAYS):
     shutil.copyfile(daily_path, tmp)
     tmp.replace(latest_path)
 
-    created_month = False
     if not monthly_path.exists():
         tmp = monthly_path.with_suffix('.tmp')
         shutil.copyfile(daily_path, tmp)
         tmp.replace(monthly_path)
-        created_month = True
 
     removed = prune_daily(today, keep_days)
     if removed:

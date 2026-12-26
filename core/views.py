@@ -1,7 +1,7 @@
 import csv
 import os
 from decimal import Decimal
-from core.money import format_inr, EXCEL_INR_FORMAT_2, EXCEL_INR_FORMAT_0, EXCEL_NUMBER_FORMAT_2, EXCEL_NUMBER_FORMAT_0
+from core.money import format_inr, EXCEL_INR_FORMAT_2
 from django.conf import settings
 
 from openpyxl import Workbook
@@ -2421,8 +2421,6 @@ def payment_report(request):
 
 
 from django.http import JsonResponse
-from django.views.decorators.http import require_POST
-from customers.models import Customer
 from master_data.models import CustomerType
 
 @require_POST

@@ -9,7 +9,7 @@ All views require login. Mobile-first styling. Date filters use the same
 from collections import Counter, defaultdict
 from datetime import date
 from decimal import Decimal, InvalidOperation
-from core.money import format_inr, EXCEL_INR_FORMAT_2, EXCEL_INR_FORMAT_0, EXCEL_NUMBER_FORMAT_2, EXCEL_NUMBER_FORMAT_0
+from core.money import format_inr, EXCEL_INR_FORMAT_2
 import re
 
 from django.contrib import messages
@@ -229,8 +229,6 @@ def _rozi_rate_for(labour, day_type):
 
 @login_required(login_url='/login/')
 def labour_list(request):
-    category_filter = request.GET.get('category', '')
-
     labours_qs = Labour.objects.filter(is_active=True).exclude(is_vendor=True).exclude(is_one_day=True).order_by('name')
 
     # Pre-compute outstanding per labour (linked person ka shared figure)
@@ -299,14 +297,6 @@ def labour_list(request):
         {'code': c['code'], 'label': c['label'], 'count': c['count']}
         for c in categories
     ]
-    active_category = category_filter or ''
-    active_category_label = ''
-    if active_category:
-        for code, label in Labour.CATEGORY_CHOICES:
-            if code == active_category:
-                active_category_label = label
-                break
-
     # -----------------------------------
     # EXPORTS — labour summary (list)
     # -----------------------------------
@@ -326,7 +316,6 @@ def labour_list(request):
         from reportlab.platypus import SimpleDocTemplate, Table
         from reportlab.lib import colors
         from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-        from reportlab.lib.units import mm
         from reportlab.platypus import Paragraph
 
         font_name = get_registered_font()
@@ -1774,7 +1763,6 @@ def trip_group_delete(request, group_id):
     except LabourTripGroup.DoesNotExist:
         messages.info(request, 'Ye entry pehle se delete ho chuki hai.')
         return redirect('labour:list')
-    first_labour = group.labourers.order_by('id').first()
     messages.warning(request, f"Trip entry deleted · {group.date:%d-%b-%Y} · {format_inr(group.total_amount)} (entry paise ab split nahi honge).")
     group.delete()
     referer = request.META.get('HTTP_REFERER')
@@ -3326,8 +3314,6 @@ def labour_summary(request):
     if export == 'pdf':
         return _labour_summary_pdf(data)
 
-    category_label = request.GET.get('category', '')
-
     return render(request, 'labour/labour_summary.html', {
         'data': data,
         'from_date': period_start,
@@ -3434,7 +3420,7 @@ def _labour_summary_excel(data):
 
 def _labour_summary_pdf(data):
     from reportlab.lib.pagesizes import A4
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, KeepTogether
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, KeepTogether
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.lib import colors
     from reportlab.lib.units import mm
@@ -3762,7 +3748,6 @@ def _attach_daily_detail_sections(data, labour_groups, period_start, period_end)
     from trips.models import Trip
 
     # Apni internal jagah (order nahi): wahan "Stock", driver nahi.
-    INTERNAL_PLACES = {'stock', 'kosara'}
     # Vehicle shabd (Hyva/Halfton/...) material ka naam nahi badalte:
     # "Halfton White" aur "White Sand" ek hi maal hai. Canonical key se
     # group/merge karo taaki same maal do blocks me na bate.
@@ -4128,9 +4113,6 @@ def _attach_daily_detail_sections(data, labour_groups, period_start, period_end)
             jcb_end = None
             jcb_hours = None
             if is_jcb:
-                for _t in trac:
-                    if _t in tbuckets and tbuckets[_t if False else key] is b:
-                        pass
                 # Find JCB trip in this bucket
                 for _t in trac:
                     _mat = (getattr(_t.material, 'name', '') or '').strip() or '—'
@@ -4397,7 +4379,7 @@ def _period_label(start, end):
 
 
 def _daily_activity_excel(data, filename='daily_activity.xlsx'):
-    from openpyxl.styles import PatternFill as _PF, Font as _F, Alignment as _A
+    from openpyxl.styles import PatternFill as _PF, Font as _F
 
     wb = Workbook()
     ws = wb.active
@@ -4406,7 +4388,6 @@ def _daily_activity_excel(data, filename='daily_activity.xlsx'):
     header_fill = _PF(start_color='16665A', end_color='16665A', fill_type='solid')
     header_font = _F(color='FFFFFF', bold=True)
     bold = _F(bold=True)
-    total_fill = _PF(start_color='EEF7F5', end_color='EEF7F5', fill_type='solid')
 
     ws.cell(row=1, column=1, value='DAILY ACTIVITY').font = _F(bold=True, size=13)
     ws.cell(row=2, column=1, value='Period').font = bold
@@ -5326,7 +5307,6 @@ def _category_summary(st):
     """Load-type wise (Category | Trips | Amount) + grand trips/amount."""
     labour = st['labour']
     summary = []
-    seen = set()
     grand_trips = 0
     grand_amount = Decimal('0')
     for g in st.get('trip_groups') or []:
@@ -5440,7 +5420,6 @@ def _summary_flowables(st, labour, styles, font_name):
     Har section KeepTogether me: jagah na ho to poora section next page
     par shift hoga, beech me katke nahi.
     """
-    from reportlab.lib import colors
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.lib.units import mm
     from reportlab.platypus import KeepTogether, PageBreak, Paragraph, Spacer, Table, TableStyle

@@ -1,5 +1,5 @@
 from decimal import Decimal
-from core.money import format_inr, EXCEL_INR_FORMAT_2, EXCEL_INR_FORMAT_0, EXCEL_NUMBER_FORMAT_2, EXCEL_NUMBER_FORMAT_0
+from core.money import format_inr
 from django.db import models
 from django.utils import timezone
 
@@ -311,6 +311,7 @@ class Trip(models.Model):
 
     def __str__(self):
         customer_name = self.customer.name if self.customer else 'Internal Stock'
+        return f"{self.trip_code} - {customer_name}"
 
     @property
     def calculated_trips(self):
@@ -324,7 +325,6 @@ class Trip(models.Model):
         # For weight materials (TON, etc.), default to 1 trip per record
         # Could extend with vehicle capacity config later
         return 1
-        return f"{self.trip_code} - {customer_name}"
 
 class TripPayment(models.Model):
     trip = models.ForeignKey(
