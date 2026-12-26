@@ -59,24 +59,84 @@
     };
 
     /* ---------- Date range panel (real GET form) ---------- */
+    var filterSection = document.getElementById('m-date-filter-section');
+    var hasAppliedFilter = !!(filterSection && filterSection.getAttribute('data-has-filter') === 'true');
+    var rangeSwitch = document.getElementById('m-range-switch');
+    var rangeIndicator = document.getElementById('m-range-indicator');
+    var rangeAll = document.getElementById('m-range-all');
     var rangeBtn = document.getElementById('m-btn-range');
+    var rangeBtns = root.querySelectorAll('.range-btn');
+    var datePanelWrap = document.getElementById('m-date-panel-wrap');
     var datePanel = document.getElementById('m-date-panel');
     var fromInput = document.getElementById('m-from-date');
     var clearBtn = document.getElementById('m-btn-clear-dates');
 
+    function isDatePanelOpen() {
+        return !!(datePanelWrap && datePanelWrap.classList.contains('is-open'));
+    }
+
+    function activeRangeBtn() {
+        return root.querySelector('.range-btn[aria-pressed="true"]') || rangeAll;
+    }
+
+    function moveRangeIndicator(btn, instant) {
+        if (!rangeSwitch || !rangeIndicator || !btn) return;
+        if (instant) rangeIndicator.style.transition = 'none';
+        rangeIndicator.style.width = btn.offsetWidth + 'px';
+        rangeIndicator.style.height = btn.offsetHeight + 'px';
+        rangeIndicator.style.transform = 'translate3d(' + btn.offsetLeft + 'px,' + btn.offsetTop + 'px,0)';
+        if (instant) {
+            // force style flush before restoring the CSS transition
+            void rangeIndicator.offsetWidth;
+            rangeIndicator.style.transition = '';
+        }
+    }
+
+    function setRangeActive(btn) {
+        if (!btn) return;
+        rangeBtns.forEach(function (b) {
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        });
+        moveRangeIndicator(btn, false);
+    }
+
     function setDatePanel(open) {
-        if (!datePanel || !rangeBtn) return;
-        datePanel.hidden = !open;
+        if (!datePanel || !rangeBtn || !datePanelWrap) return;
+        datePanelWrap.classList.toggle('is-open', open);
+        datePanel.inert = !open;
+        datePanel.setAttribute('aria-hidden', open ? 'false' : 'true');
         rangeBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        setRangeActive(open || hasAppliedFilter ? rangeBtn : rangeAll);
         if (open && fromInput) {
             // panel visible hone ke baad focus (keyboard users ke liye)
             setTimeout(function () { fromInput.focus(); }, 0);
         }
     }
 
-    if (rangeBtn && datePanel) {
+    if (rangeBtn && datePanel && datePanelWrap) {
+        var initialOpen = isDatePanelOpen();
+        datePanel.inert = !initialOpen;
+        datePanel.setAttribute('aria-hidden', initialOpen ? 'false' : 'true');
         rangeBtn.addEventListener('click', function () {
-            setDatePanel(datePanel.hidden);
+            setDatePanel(!isDatePanelOpen());
+        });
+    }
+
+    // Segmented control indicator: initial placement, font load and resize re-measure
+    if (rangeSwitch && rangeIndicator) {
+        moveRangeIndicator(activeRangeBtn(), true);
+        requestAnimationFrame(function () {
+            rangeSwitch.classList.add('is-ready');
+        });
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(function () {
+                if (isDatePanelOpen() || !hasAppliedFilter) {
+                    moveRangeIndicator(activeRangeBtn(), true);
+                }
+            });
+        }
+        window.addEventListener('resize', function () {
+            moveRangeIndicator(activeRangeBtn(), true);
         });
     }
 

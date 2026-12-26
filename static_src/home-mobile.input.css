@@ -180,16 +180,42 @@ html[data-theme="dark"] {
 @media (prefers-reduced-motion: reduce) {
     #homeMobile .apple-press,
     #homeMobile .genie-backdrop,
-    #homeMobile .genie-panel {
+    #homeMobile .genie-panel,
+    #homeMobile .range-indicator,
+    #homeMobile .date-panel-wrap {
         transition: none !important;
     }
 }
 
-/* Segmented filter state (JS sets aria-pressed) */
+/* Segmented filter state (JS sets aria-pressed + slides the indicator) */
+#homeMobile .range-switch {
+    isolation: isolate;
+}
+
+#homeMobile .range-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    border-radius: 9999px;
+    background-color: rgb(var(--hm-light-secondary));
+    box-shadow: 0 4px 12px -2px rgba(0, 104, 116, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, width, height;
+    transition: transform 420ms var(--apple-spring), width 420ms var(--apple-spring), height 420ms var(--apple-spring), opacity 160ms ease, background-color 200ms ease, box-shadow 200ms ease;
+}
+
+#homeMobile .range-switch.is-ready .range-indicator {
+    opacity: 1;
+}
+
 #homeMobile .range-btn {
+    position: relative;
+    z-index: 1;
     background-color: transparent;
     color: rgb(var(--hm-light-on-surface-variant));
-    transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1), color 150ms cubic-bezier(0.2, 0, 0, 1);
+    transition: color 200ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 #homeMobile .range-btn:hover {
@@ -197,9 +223,34 @@ html[data-theme="dark"] {
 }
 
 #homeMobile .range-btn[aria-pressed="true"] {
-    background-color: rgb(var(--hm-light-secondary));
     color: rgb(var(--hm-light-on-secondary));
-    box-shadow: 0 4px 12px -2px rgba(0, 104, 116, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+#homeMobile .range-btn[aria-pressed="true"]:hover {
+    color: rgb(var(--hm-light-on-secondary));
+}
+
+/* Date panel smooth slide open/close */
+#homeMobile .date-panel-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-top: -8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: grid-template-rows 380ms var(--apple-spring), margin-top 380ms var(--apple-spring), opacity 240ms ease;
+    will-change: grid-template-rows, opacity;
+}
+
+#homeMobile .date-panel-wrap.is-open {
+    grid-template-rows: 1fr;
+    margin-top: 0;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+#homeMobile .date-panel-clip {
+    min-height: 0;
+    overflow: hidden;
 }
 
 /* Genie icon wrap colour by panel kind */
@@ -217,6 +268,18 @@ html[data-theme="dark"] {
 #homeMobile input[type="date"] {
     -webkit-appearance: none;
     appearance: none;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+    /* global app/liquid-glass rules force white bg + 16px !important; override for light/dark tokens */
+    background-color: rgb(var(--hm-light-surface-container-low)) !important;
+    color: rgb(var(--hm-light-on-surface)) !important;
+    border-color: rgb(var(--hm-light-outline-variant)) !important;
+}
+
+#homeMobile input[type="date"]::-webkit-date-and-time-value {
+    text-align: left;
 }
 
 #homeMobile input[type="date"]::-webkit-calendar-picker-indicator {

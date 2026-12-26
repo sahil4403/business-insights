@@ -132,9 +132,10 @@
             </section>
 
             <!-- Date Range Filter (real GET / with from_date & to_date) -->
-            <section aria-label="Date range filter" class="hm-flex hm-flex-col hm-gap-sm">
-                <div class="hm-inline-flex hm-items-center hm-gap-xs hm-p-xs hm-rounded-full hm-bg-light-surface-container-high/80 hm-border hm-border-light-outline-variant/60 hm-self-start hm-shadow-[inset_0_2px_4px_rgba(27,26,42,0.06)]">
-                    <a href="{% url 'core:dashboard' %}" class="range-btn apple-press hm-inline-flex hm-items-center hm-gap-xs hm-px-lg hm-py-xs hm-rounded-full hm-font-label hm-text-label-md hm-no-underline" aria-pressed="{% if not from_date and not to_date %}true{% else %}false{% endif %}">
+            <section id="m-date-filter-section" data-has-filter="{% if from_date or to_date %}true{% else %}false{% endif %}" aria-label="Date range filter" class="hm-flex hm-flex-col hm-gap-sm">
+                <div id="m-range-switch" class="range-switch hm-relative hm-inline-flex hm-items-center hm-gap-xs hm-p-xs hm-rounded-full hm-bg-light-surface-container-high/80 hm-border hm-border-light-outline-variant/60 hm-self-start hm-shadow-[inset_0_2px_4px_rgba(27,26,42,0.06)]">
+                    <span id="m-range-indicator" class="range-indicator" aria-hidden="true"></span>
+                    <a id="m-range-all" href="{% url 'core:dashboard' %}" class="range-btn apple-press hm-inline-flex hm-items-center hm-gap-xs hm-px-lg hm-py-xs hm-rounded-full hm-font-label hm-text-label-md hm-no-underline" aria-pressed="{% if not from_date and not to_date %}true{% else %}false{% endif %}">
                         <span>All</span>
                     </a>
                     <button id="m-btn-range" type="button" aria-expanded="{% if from_date or to_date %}true{% else %}false{% endif %}" aria-controls="m-date-panel" class="range-btn apple-press hm-inline-flex hm-items-center hm-gap-xs hm-px-lg hm-py-xs hm-rounded-full hm-font-label hm-text-label-md hm-cursor-pointer" aria-pressed="{% if from_date or to_date %}true{% else %}false{% endif %}">
@@ -143,34 +144,38 @@
                     </button>
                 </div>
 
-                <article id="m-date-panel" {% if not from_date and not to_date %}hidden{% endif %} class="hm-w-full hm-rounded-xl hm-bg-light-surface-container-lowest/90 hm-backdrop-blur-md hm-p-lg hm-border hm-border-light-outline-variant/60 hm-shadow-[0_18px_36px_-14px_rgba(27,26,42,0.14),inset_0_1px_0_rgba(255,255,255,0.95)]">
+                <div id="m-date-panel-wrap" class="date-panel-wrap{% if from_date or to_date %} is-open{% endif %}">
+                <div class="date-panel-clip">
+                <article id="m-date-panel" class="hm-w-full hm-rounded-xl hm-bg-light-surface-container-lowest/90 hm-backdrop-blur-md hm-p-lg hm-border hm-border-light-outline-variant/60 hm-shadow-[0_18px_36px_-14px_rgba(27,26,42,0.14),inset_0_1px_0_rgba(255,255,255,0.95)]">
                     <form method="get" action="{% url 'core:dashboard' %}" id="m-dashboard-filter-form" class="hm-flex hm-flex-col hm-gap-md">
                         <div class="hm-grid hm-grid-cols-2 hm-gap-sm">
                             <label class="hm-flex hm-flex-col hm-gap-xs hm-w-full">
                                 <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">From Date</span>
                                 <div class="hm-relative hm-flex hm-items-center">
                                     <svg class="hm-w-4 hm-h-4 hm-text-light-on-surface-variant hm-absolute hm-left-3 hm-pointer-events-none" aria-hidden="true"><use href="#i-calendar"/></svg>
-                                    <input id="m-from-date" name="from_date" type="date" value="{{ from_date }}" class="hm-w-full hm-rounded-md hm-bg-light-surface-container-low hm-border hm-border-light-outline-variant hm-pl-9 hm-pr-sm hm-py-sm hm-font-mono hm-text-label-md hm-text-light-on-surface hm-shadow-[inset_0_2px_4px_rgba(27,26,42,0.05)]">
+                                    <input id="m-from-date" name="from_date" type="date" value="{{ from_date }}" class="hm-w-full hm-h-12 hm-rounded-md hm-bg-light-surface-container-low hm-border hm-border-light-outline-variant hm-pl-9 hm-pr-md hm-font-mono hm-text-light-on-surface hm-shadow-[inset_0_2px_4px_rgba(27,26,42,0.05)]">
                                 </div>
                             </label>
                             <label class="hm-flex hm-flex-col hm-gap-xs hm-w-full">
                                 <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">To Date</span>
                                 <div class="hm-relative hm-flex hm-items-center">
                                     <svg class="hm-w-4 hm-h-4 hm-text-light-on-surface-variant hm-absolute hm-left-3 hm-pointer-events-none" aria-hidden="true"><use href="#i-calendar"/></svg>
-                                    <input id="m-to-date" name="to_date" type="date" value="{{ to_date }}" class="hm-w-full hm-rounded-md hm-bg-light-surface-container-low hm-border hm-border-light-outline-variant hm-pl-9 hm-pr-sm hm-py-sm hm-font-mono hm-text-label-md hm-text-light-on-surface hm-shadow-[inset_0_2px_4px_rgba(27,26,42,0.05)]">
+                                    <input id="m-to-date" name="to_date" type="date" value="{{ to_date }}" class="hm-w-full hm-h-12 hm-rounded-md hm-bg-light-surface-container-low hm-border hm-border-light-outline-variant hm-pl-9 hm-pr-md hm-font-mono hm-text-light-on-surface hm-shadow-[inset_0_2px_4px_rgba(27,26,42,0.05)]">
                                 </div>
                             </label>
                         </div>
                         <div class="hm-grid hm-grid-cols-2 hm-gap-sm">
-                            <button type="submit" class="apple-press hm-w-full hm-inline-flex hm-items-center hm-justify-center hm-gap-xs hm-px-md hm-py-sm hm-rounded-md hm-bg-light-primary hm-text-light-on-primary hm-font-label hm-text-label-md hm-border-0 hm-cursor-pointer hm-shadow-[0_8px_18px_-4px_rgba(147,44,0,0.4),inset_0_1px_0_rgba(255,255,255,0.28)]">
+                            <button type="submit" class="apple-press hm-w-full hm-h-12 hm-inline-flex hm-items-center hm-justify-center hm-gap-xs hm-px-md hm-rounded-md hm-bg-light-primary hm-text-light-on-primary hm-font-label hm-text-label-md hm-border-0 hm-cursor-pointer hm-shadow-[0_8px_18px_-4px_rgba(147,44,0,0.4),inset_0_1px_0_rgba(255,255,255,0.28)]">
                                 <span>Apply</span>
                             </button>
-                            <button id="m-btn-clear-dates" type="button" data-clear-url="{% url 'core:dashboard' %}" class="apple-press hm-w-full hm-inline-flex hm-items-center hm-justify-center hm-gap-xs hm-px-md hm-py-sm hm-rounded-md hm-bg-light-surface-container-lowest hm-text-light-on-surface hm-border hm-border-light-outline-variant hm-font-label hm-text-label-md hm-cursor-pointer hm-shadow-[0_4px_10px_-2px_rgba(27,26,42,0.08),inset_0_1px_0_rgba(255,255,255,0.9)]">
+                            <button id="m-btn-clear-dates" type="button" data-clear-url="{% url 'core:dashboard' %}" class="apple-press hm-w-full hm-h-12 hm-inline-flex hm-items-center hm-justify-center hm-gap-xs hm-px-md hm-rounded-md hm-bg-light-surface-container-lowest hm-text-light-on-surface hm-border hm-border-light-outline-variant hm-font-label hm-text-label-md hm-cursor-pointer hm-shadow-[0_4px_10px_-2px_rgba(27,26,42,0.08),inset_0_1px_0_rgba(255,255,255,0.9)]">
                                 <span>Clear</span>
                             </button>
                         </div>
                     </form>
                 </article>
+                </div>
+                </div>
             </section>
 
             <!-- Date-filtered Trip Records (existing view data) -->
@@ -412,7 +417,7 @@
                 </a>
                 <a href="{% url 'core:vehicle_report' %}" class="hm-flex hm-flex-col hm-items-center hm-justify-center hm-gap-0.5 hm-py-xs hm-rounded-xl hm-text-light-on-surface-variant hm-font-label hm-no-underline">
                     <svg class="hm-w-5 hm-h-5" aria-hidden="true"><use href="#hm-i-car"/></svg>
-                    <span class="hm-text-label-sm">Fleet</span>
+                    <span class="hm-text-label-sm">Vehicles</span>
                 </a>
             </div>
         </nav>
