@@ -1,0 +1,474 @@
+{% load money_tags %}
+<!-- ============================================================
+     MOBILE HOME (<768px only) — converted from design mockup
+     No CDN, local fonts, SVG sprite icons, real Django URLs/data.
+     ============================================================ -->
+
+<!-- Extra local SVG symbols used only by this mobile home -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="hm-i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+    <symbol id="hm-i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></symbol>
+    <symbol id="hm-i-badge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-1.5 1.5-2 3-2s2.5.5 3 2"/><path d="M14 9h4M14 13h4"/></symbol>
+    <symbol id="hm-i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="hm-i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+    <symbol id="hm-i-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol>
+</svg>
+
+<div id="homeMobile" class="home-mobile-shell hm-min-h-screen hm-bg-light-background hm-text-light-on-surface hm-font-body hm-pb-24">
+    <div class="hm-min-h-screen hm-flex hm-flex-col">
+
+        <!-- Compact Translucent Mobile Top Bar -->
+        <header class="hm-sticky hm-top-0 hm-z-30 hm-px-md hm-pt-md">
+            <div class="hm-rounded-xl hm-bg-light-surface-container-lowest/90 hm-backdrop-blur-md hm-border hm-border-light-outline-variant/60 hm-shadow-[0_10px_28px_-10px_rgba(27,26,42,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] hm-px-sm hm-py-sm hm-flex hm-items-center hm-justify-between hm-gap-xs">
+                <!-- Brand Mark -->
+                <a href="{% url 'core:dashboard' %}" class="hm-flex hm-items-center hm-gap-sm hm-min-w-0 hm-no-underline">
+                    <div class="hm-w-9 hm-h-9 hm-shrink-0 hm-rounded-md hm-bg-gradient-to-br hm-from-light-secondary hm-to-light-tertiary hm-text-light-on-secondary hm-flex hm-items-center hm-justify-center hm-shadow-[0_6px_14px_-4px_rgba(0,104,116,0.45),inset_0_1px_1px_rgba(255,255,255,0.4)]">
+                        <svg class="hm-w-5 hm-h-5" aria-hidden="true"><use href="#i-logo"/></svg>
+                    </div>
+                    <div class="hm-flex hm-flex-col hm-min-w-0">
+                        <span class="hm-font-headline hm-text-title-md hm-text-light-on-surface hm-leading-tight hm-truncate">Shri Raj</span>
+                        <span class="hm-font-mono hm-text-[10px] hm-leading-4 hm-font-bold hm-tracking-[0.08em] hm-uppercase hm-text-light-on-surface-variant hm-truncate">Materials Supplier</span>
+                    </div>
+                </a>
+
+                <!-- Compact Utility Actions -->
+                <div class="hm-flex hm-items-center hm-gap-0.5 hm-shrink-0">
+                    <button type="button" onclick="__toggleTheme()" title="Dark mode on/off" aria-label="Toggle dark mode" class="theme-toggle-btn apple-press hm-inline-flex hm-items-center hm-justify-center hm-w-8 hm-h-8 hm-rounded-full hm-bg-light-surface-container-lowest hm-text-light-on-surface-variant hm-border hm-border-light-outline-variant hm-shadow-[0_3px_8px_-2px_rgba(27,26,42,0.08),inset_0_1px_0_rgba(255,255,255,0.9)]">
+                        <svg class="theme-icon-moon hm-w-4 hm-h-4" aria-hidden="true"><use href="#hm-i-moon"/></svg>
+                        <svg class="theme-icon-sun hm-w-4 hm-h-4" aria-hidden="true"><use href="#hm-i-sun"/></svg>
+                    </button>
+                    {% if user.is_superuser %}
+                    <a href="{% url 'staff_manage' %}" aria-label="Staff" class="apple-press hm-inline-flex hm-items-center hm-justify-center hm-w-8 hm-h-8 hm-rounded-full hm-bg-light-surface-container-lowest hm-text-light-on-surface-variant hm-border hm-border-light-outline-variant hm-shadow-[0_3px_8px_-2px_rgba(27,26,42,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] hm-no-underline">
+                        <svg class="hm-w-4 hm-h-4" aria-hidden="true"><use href="#hm-i-badge"/></svg>
+                    </a>
+                    {% endif %}
+                    {% if not request.is_viewer %}
+                    <a href="{% url 'core:admin_reauth' %}" target="_blank" rel="noopener" aria-label="Admin settings" class="apple-press hm-inline-flex hm-items-center hm-justify-center hm-w-8 hm-h-8 hm-rounded-full hm-bg-light-surface-container-lowest hm-text-light-on-surface-variant hm-border hm-border-light-outline-variant hm-shadow-[0_3px_8px_-2px_rgba(27,26,42,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] hm-no-underline">
+                        <svg class="hm-w-4 hm-h-4" aria-hidden="true"><use href="#i-settings"/></svg>
+                    </a>
+                    {% endif %}
+                    <form method="post" action="{% url 'authentication:logout' %}" class="hm-m-0 hm-p-0 hm-flex">{% csrf_token %}
+                        <button type="submit" aria-label="Logout" class="apple-press hm-inline-flex hm-items-center hm-justify-center hm-w-8 hm-h-8 hm-rounded-full hm-bg-light-error-container/70 hm-text-light-on-error-container hm-border-0 hm-cursor-pointer">
+                            <svg class="hm-w-4 hm-h-4" aria-hidden="true"><use href="#i-logout"/></svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Mobile Operations Workspace -->
+        <main class="hm-flex-1 hm-w-full hm-px-md hm-py-lg hm-flex hm-flex-col hm-gap-xl">
+
+            <!-- Vehicle Document Expiry Alerts (real data) -->
+            {% if expiry_alerts %}
+            <section id="mExpiryAlertsBanner" class="hm-rounded-2xl hm-border hm-border-light-secondary-container hm-bg-light-secondary-container hm-p-md hm-flex hm-flex-col hm-gap-sm" aria-label="Vehicle document alerts">
+                <div class="hm-flex hm-items-center hm-gap-sm">
+                    <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-secondary-container">Vehicle Document Alerts</span>
+                    <span class="hm-inline-flex hm-items-center hm-justify-center hm-px-sm hm-py-0.5 hm-rounded-full hm-bg-light-surface-container-lowest hm-text-light-on-secondary-container hm-font-mono hm-text-[11px] hm-font-bold">{{ expiry_alerts|length }}</span>
+                    <button type="button" onclick="mDismissExpiryAlerts()" title="Aaj ke liye hatao" aria-label="Dismiss vehicle document alerts" class="hm-ml-auto hm-w-7 hm-h-7 hm-rounded-full hm-bg-light-surface-container-lowest hm-text-light-on-secondary-container hm-border hm-border-light-outline-variant hm-text-[12px] hm-font-bold hm-flex hm-items-center hm-justify-center hm-cursor-pointer">
+                        <svg class="hm-w-3.5 hm-h-3.5" aria-hidden="true"><use href="#i-x"/></svg>
+                    </button>
+                </div>
+                <div class="hm-flex hm-flex-col hm-gap-sm">
+                    {% for a in expiry_alerts %}
+                    <a href="{% url 'vehicles:documents' a.vehicle_id %}" class="hm-flex hm-items-center hm-gap-3 hm-p-3 hm-rounded-xl hm-border hm-no-underline {% if a.urgency == 'expired' %}hm-border-light-error hm-bg-light-error-container/50{% elif a.urgency == 'critical' %}hm-border-light-secondary hm-bg-light-surface-container-lowest{% elif a.urgency == 'warning' %}hm-border-light-outline-variant hm-bg-light-surface-container-lowest{% else %}hm-border-light-outline-variant hm-bg-light-surface-container-lowest{% endif %}">
+                        <span class="hm-flex-1 hm-min-w-0">
+                            <span class="hm-block hm-font-bold hm-text-[13px] hm-text-light-on-surface">{{ a.vehicle }} — {{ a.doc_type }}</span>
+                            <span class="hm-block hm-text-[11px] hm-font-semibold hm-text-light-on-surface-variant">
+                                {% if a.urgency == 'expired' %}EXPIRE ho chuka ({{ a.expiry_date }}){% elif a.days_left == 0 %}AAJ expire ho raha hai!{% else %}{{ a.days_left }} din bache — expiry {{ a.expiry_date }}{% endif %}
+                            </span>
+                        </span>
+                        <svg class="hm-w-4 hm-h-4 hm-shrink-0 hm-text-light-on-surface-variant" aria-hidden="true"><use href="#hm-i-chevron-right"/></svg>
+                    </a>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            <!-- Elevated Command Hero -->
+            <section aria-labelledby="m-page-title" class="hm-flex hm-flex-col hm-gap-md">
+                <div class="hm-flex hm-flex-wrap hm-items-center hm-gap-xs">
+                    {% if not request.is_viewer %}
+                    <button id="btn-admin-genie-mobile" type="button" aria-haspopup="dialog" aria-expanded="false"
+                            data-genie-kind="admin"
+                            data-genie-title="{% if is_admin_user %}Admin Mode{% else %}Staff Mode{% endif %}"
+                            data-genie-eyebrow="{% if is_admin_user %}Verified Session{% else %}Staff Session{% endif %}"
+                            data-genie-icon="#i-shield"
+                            data-genie-metrics="tpl-genie-admin"
+                            data-genie-cta="{% url 'core:admin_reauth' %}"
+                            data-genie-cta-label="Open Admin Console"
+                            data-genie-cta-target="_blank"
+                            class="apple-press hm-inline-flex hm-items-center hm-gap-xs hm-px-md hm-py-xs hm-rounded-full hm-bg-light-secondary-container hm-text-light-on-secondary-container hm-border hm-border-light-secondary/20 hm-shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] hm-cursor-pointer">
+                        <svg class="hm-w-3.5 hm-h-3.5" aria-hidden="true"><use href="#i-shield"/></svg>
+                        <span class="hm-font-label hm-text-label-md">{% if is_admin_user %}Admin Mode{% else %}Staff Mode{% endif %}</span>
+                    </button>
+                    {% endif %}
+
+                    <button id="btn-daily-genie-mobile" type="button" aria-haspopup="dialog" aria-expanded="false"
+                            data-genie-kind="daily"
+                            data-genie-title="Daily Activity"
+                            data-genie-eyebrow="Operations Pulse"
+                            data-genie-icon="#i-chart"
+                            data-genie-metrics="tpl-genie-daily"
+                            data-genie-cta="{% url 'labour:daily_activity' %}"
+                            data-genie-cta-label="Open Daily Activity"
+                            class="apple-press hm-inline-flex hm-items-center hm-gap-xs hm-px-md hm-py-xs hm-rounded-full hm-bg-light-tertiary-container hm-text-light-on-tertiary-container hm-border hm-border-light-tertiary/20 hm-shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] hm-cursor-pointer">
+                        <svg class="hm-w-3.5 hm-h-3.5" aria-hidden="true"><use href="#i-chart"/></svg>
+                        <span class="hm-font-label hm-text-label-md">Daily Activity</span>
+                    </button>
+                </div>
+
+                <div class="hm-flex hm-flex-col hm-gap-xs">
+                    <h1 id="m-page-title" class="hm-font-headline hm-text-headline-md hm-text-light-on-surface hm-text-balance">Shri Raj Construction &amp; Building Materials Supplier</h1>
+                    <p class="hm-font-body hm-text-body-md hm-text-light-on-surface-variant hm-text-pretty">Welcome back! Let's manage today's transport logistics operations.</p>
+                </div>
+
+                {% if not request.is_viewer %}
+                <a href="{% url 'trips:create' %}" class="apple-press hm-w-full hm-inline-flex hm-items-center hm-justify-center hm-gap-sm hm-px-xl hm-py-md hm-rounded-full hm-bg-light-primary hm-text-light-on-primary hm-font-label hm-text-label-lg hm-no-underline hm-shadow-[0_12px_28px_-6px_rgba(147,44,0,0.42),inset_0_1px_0_rgba(255,255,255,0.32)]">
+                    <svg class="hm-w-5 hm-h-5" aria-hidden="true"><use href="#i-plus"/></svg>
+                    <span>New Trip</span>
+                </a>
+                {% endif %}
+            </section>
+
+            <!-- Date Range Filter (real GET / with from_date & to_date) -->
+            <section aria-label="Date range filter" class="hm-flex hm-flex-col hm-gap-sm">
+                <div class="hm-inline-flex hm-items-center hm-gap-xs hm-p-xs hm-rounded-full hm-bg-light-surface-container-high/80 hm-border hm-border-light-outline-variant/60 hm-self-start hm-shadow-[inset_0_2px_4px_rgba(27,26,42,0.06)]">
+                    <a href="{% url 'core:dashboard' %}" class="range-btn apple-press hm-inline-flex hm-items-center hm-gap-xs hm-px-lg hm-py-xs hm-rounded-full hm-font-label hm-text-label-md hm-no-underline" aria-pressed="{% if not from_date and not to_date %}true{% else %}false{% endif %}">
+                        <span>All</span>
+                    </a>
+                    <button id="m-btn-range" type="button" aria-expanded="{% if from_date or to_date %}true{% else %}false{% endif %}" aria-controls="m-date-panel" class="range-btn apple-press hm-inline-flex hm-items-center hm-gap-xs hm-px-lg hm-py-xs hm-rounded-full hm-font-label hm-text-label-md hm-cursor-pointer" aria-pressed="{% if from_date or to_date %}true{% else %}false{% endif %}">
+                        <svg class="hm-w-4 hm-h-4" aria-hidden="true"><use href="#i-calendar"/></svg>
+                        <span>Date range</span>
+                    </button>
+                </div>
+
+                <article id="m-date-panel" {% if not from_date and not to_date %}hidden{% endif %} class="hm-w-full hm-rounded-xl hm-bg-light-surface-container-lowest/90 hm-backdrop-blur-md hm-p-lg hm-border hm-border-light-outline-variant/60 hm-shadow-[0_18px_36px_-14px_rgba(27,26,42,0.14),inset_0_1px_0_rgba(255,255,255,0.95)]">
+                    <form method="get" action="{% url 'core:dashboard' %}" id="m-dashboard-filter-form" class="hm-flex hm-flex-col hm-gap-md">
+                        <div class="hm-grid hm-grid-cols-2 hm-gap-sm">
+                            <label class="hm-flex hm-flex-col hm-gap-xs hm-w-full">
+                                <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">From Date</span>
+                                <div class="hm-relative hm-flex hm-items-center">
+                                    <svg class="hm-w-4 hm-h-4 hm-text-light-on-surface-variant hm-absolute hm-left-3 hm-pointer-events-none" aria-hidden="true"><use href="#i-calendar"/></svg>
+                                    <input id="m-from-date" name="from_date" type="date" value="{{ from_date }}" class="hm-w-full hm-rounded-md hm-bg-light-surface-container-low hm-border hm-border-light-outline-variant hm-pl-9 hm-pr-sm hm-py-sm hm-font-mono hm-text-label-md hm-text-light-on-surface hm-shadow-[inset_0_2px_4px_rgba(27,26,42,0.05)]">
+                                </div>
+                            </label>
+                            <label class="hm-flex hm-flex-col hm-gap-xs hm-w-full">
+                                <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">To Date</span>
+                                <div class="hm-relative hm-flex hm-items-center">
+                                    <svg class="hm-w-4 hm-h-4 hm-text-light-on-surface-variant hm-absolute hm-left-3 hm-pointer-events-none" aria-hidden="true"><use href="#i-calendar"/></svg>
+                                    <input id="m-to-date" name="to_date" type="date" value="{{ to_date }}" class="hm-w-full hm-rounded-md hm-bg-light-surface-container-low hm-border hm-border-light-outline-variant hm-pl-9 hm-pr-sm hm-py-sm hm-font-mono hm-text-label-md hm-text-light-on-surface hm-shadow-[inset_0_2px_4px_rgba(27,26,42,0.05)]">
+                                </div>
+                            </label>
+                        </div>
+                        <div class="hm-grid hm-grid-cols-2 hm-gap-sm">
+                            <button type="submit" class="apple-press hm-w-full hm-inline-flex hm-items-center hm-justify-center hm-gap-xs hm-px-md hm-py-sm hm-rounded-md hm-bg-light-primary hm-text-light-on-primary hm-font-label hm-text-label-md hm-border-0 hm-cursor-pointer hm-shadow-[0_8px_18px_-4px_rgba(147,44,0,0.4),inset_0_1px_0_rgba(255,255,255,0.28)]">
+                                <span>Apply</span>
+                            </button>
+                            <button id="m-btn-clear-dates" type="button" data-clear-url="{% url 'core:dashboard' %}" class="apple-press hm-w-full hm-inline-flex hm-items-center hm-justify-center hm-gap-xs hm-px-md hm-py-sm hm-rounded-md hm-bg-light-surface-container-lowest hm-text-light-on-surface hm-border hm-border-light-outline-variant hm-font-label hm-text-label-md hm-cursor-pointer hm-shadow-[0_4px_10px_-2px_rgba(27,26,42,0.08),inset_0_1px_0_rgba(255,255,255,0.9)]">
+                                <span>Clear</span>
+                            </button>
+                        </div>
+                    </form>
+                </article>
+            </section>
+
+            <!-- Date-filtered Trip Records (existing view data) -->
+            {% if from_date or to_date %}
+            <section aria-labelledby="m-trip-records-heading" class="hm-flex hm-flex-col hm-gap-sm">
+                <div class="hm-flex hm-items-center hm-justify-between hm-gap-sm">
+                    <h2 id="m-trip-records-heading" class="hm-font-headline hm-text-title-md hm-text-light-on-surface">
+                        Trip Records <span class="hm-font-body hm-text-[11px] hm-font-medium hm-text-light-on-surface-variant">(Filtered Results)</span>
+                    </h2>
+                    {% if not request.is_viewer %}
+                    <a href="{% url 'trips:create' %}" class="hm-inline-flex hm-items-center hm-gap-1 hm-px-md hm-py-xs hm-rounded-full hm-bg-light-primary hm-text-light-on-primary hm-font-label hm-text-label-md hm-no-underline hm-whitespace-nowrap">
+                        <svg class="hm-w-4 hm-h-4" aria-hidden="true"><use href="#i-plus"/></svg>Add New Trip
+                    </a>
+                    {% endif %}
+                </div>
+                {% if trips_truncated %}
+                <div class="hm-flex hm-items-center hm-justify-between hm-gap-2 hm-px-md hm-py-2 hm-rounded-xl hm-bg-light-secondary-container hm-text-light-on-secondary-container hm-text-[12px] hm-font-semibold">
+                    <span>Latest 100 trips dikh rahe hain.</span>
+                    <a href="{% url 'trips:list' %}" class="hm-font-bold hm-whitespace-nowrap hm-text-light-on-secondary-container">View all trips →</a>
+                </div>
+                {% endif %}
+                <div id="mDashTripScroll" class="hm-rounded-xl hm-bg-light-surface-container-lowest/95 hm-border hm-border-light-outline-variant/60 hm-overflow-y-auto hm-overscroll-contain hm-max-h-[60vh]" data-skel-zone data-skel-list="a[data-trip-row]">
+                    {% for trip in trips %}
+                    <a href="{% url 'trips:detail' trip.id %}" data-trip-row class="hm-block hm-trip-row hm-px-md hm-py-md hm-border-b hm-border-light-outline-variant/40 hm-no-underline">
+                        <div class="hm-flex hm-items-start hm-justify-between hm-gap-3">
+                            <div class="hm-min-w-0 hm-flex-1">
+                                <div class="hm-flex hm-items-center hm-justify-between hm-gap-2">
+                                    <span class="hm-text-[14px] hm-font-bold hm-text-light-on-surface hm-truncate">
+                                        {% if trip.transaction_type == 'INTERNAL_STOCK' %}Internal Stock{% elif trip.transaction_type == 'VENDOR_SUPPLY' %}Inward Sale{% else %}{{ trip.customer.name }}{% endif %}
+                                    </span>
+                                    <span class="hm-shrink-0 hm-text-[11px] hm-font-semibold hm-font-mono hm-text-light-on-surface-variant">{{ trip.trip_date|date:"d-M-Y" }}</span>
+                                </div>
+                                <div class="hm-flex hm-items-center hm-gap-1 hm-text-[12px] hm-text-light-on-surface-variant hm-mt-1 hm-truncate">
+                                    {% if trip.destination %}
+                                    <svg class="hm-w-3.5 hm-h-3.5 hm-shrink-0" aria-hidden="true"><use href="#i-map-pin"/></svg>{{ trip.destination }}
+                                    {% endif %}
+                                    {% if trip.vehicle %}
+                                    <span class="hm-inline-flex hm-items-center hm-gap-0.5">{% if trip.destination %} · {% endif %}{{ trip.vehicle.registration_number }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="hm-text-[12px] hm-text-light-on-surface-variant hm-mt-0.5 hm-truncate">{{ trip.material.name }} · Qty {{ trip.quantity }}</div>
+                                {% if trip.get_driver_breakdown %}
+                                <div class="hm-flex hm-items-center hm-gap-1 hm-mt-1.5 hm-flex-wrap">
+                                    {% for item in trip.get_driver_breakdown %}
+                                    <span class="hm-px-1.5 hm-py-0.5 hm-rounded hm-bg-light-tertiary-container hm-text-light-on-tertiary-container hm-text-[10px] hm-font-semibold">{{ item.driver.name }}{% if item.count %} ({{ item.count }}){% endif %}</span>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="hm-shrink-0 hm-text-right">
+                                <div class="hm-text-[15px] hm-font-bold hm-text-light-primary hm-whitespace-nowrap">{% inr_icon %}{{ trip.total_amount|inr:2 }}</div>
+                                {% if trip.transaction_type == 'INTERNAL_STOCK' %}
+                                <span class="hm-inline-flex hm-mt-1 hm-px-2 hm-py-0.5 hm-rounded-full hm-text-[10px] hm-font-bold hm-bg-light-surface-container-high hm-text-light-on-surface-variant">Internal</span>
+                                {% elif trip.transaction_type == 'VENDOR_SUPPLY' %}
+                                <span class="hm-inline-flex hm-mt-1 hm-px-2 hm-py-0.5 hm-rounded-full hm-text-[10px] hm-font-bold hm-bg-light-surface-container-high hm-text-light-on-surface-variant">Inward</span>
+                                {% elif trip.calculated_payment_status == 'PAID' %}
+                                <span class="hm-inline-flex hm-mt-1 hm-px-2 hm-py-0.5 hm-rounded-full hm-text-[10px] hm-font-bold hm-bg-success/10 hm-text-success">Paid</span>
+                                {% elif trip.calculated_payment_status == 'PARTIAL' %}
+                                <span class="hm-inline-flex hm-mt-1 hm-px-2 hm-py-0.5 hm-rounded-full hm-text-[10px] hm-font-bold hm-bg-warning/10 hm-text-warning">Partial</span>
+                                {% else %}
+                                <span class="hm-inline-flex hm-mt-1 hm-px-2 hm-py-0.5 hm-rounded-full hm-text-[10px] hm-font-bold hm-bg-light-error-container hm-text-light-on-error-container">Unpaid</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </a>
+                    {% empty %}
+                    <div class="hm-text-center hm-py-12 hm-text-light-on-surface-variant hm-text-sm">
+                        <svg class="hm-w-8 hm-h-8 hm-mx-auto hm-mb-2" aria-hidden="true"><use href="#i-truck"/></svg>
+                        No trip records found for this date range.
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            <!-- Quick Access by Transport Type -->
+            <section aria-labelledby="m-transport-heading" class="hm-flex hm-flex-col hm-gap-md">
+                <h2 id="m-transport-heading" class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">Quick Access by Transport Type</h2>
+                <div class="hm-grid hm-grid-cols-2 hm-gap-md hm-items-stretch">
+
+                    <!-- Hyva -->
+                    <a href="{% url 'trips:list' %}?category=hyva{% if from_date %}&amp;from_date={{ from_date|urlencode }}{% endif %}{% if to_date %}&amp;to_date={{ to_date|urlencode }}{% endif %}" class="hm-deck-card hm-h-full hm-rounded-xl hm-bg-light-surface-container-lowest/95 hm-p-lg hm-border hm-border-light-outline-variant/60 hm-shadow-[0_14px_28px_-12px_rgba(37,99,235,0.2),inset_0_1px_0_rgba(255,255,255,0.95)] hm-transition-transform hm-duration-card-lift hm-ease-card-lift hm-flex hm-flex-col hm-items-center hm-text-center hm-gap-md hm-no-underline">
+                        <div class="hm-w-16 hm-h-16 hm-rounded-xl hm-bg-gradient-to-br hm-from-accent-cobalt hm-to-light-tertiary hm-text-light-on-tertiary hm-flex hm-items-center hm-justify-center hm-shadow-[0_10px_20px_-6px_rgba(37,99,235,0.5),inset_0_2px_2px_rgba(255,255,255,0.45)]">
+                            <svg viewBox="0 0 64 48" class="hm-w-12 hm-h-9" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <ellipse cx="32" cy="42" rx="25" ry="2.5" fill="currentColor" fill-opacity="0.22"></ellipse>
+                                <path d="M10 15C14 9 25 8 33 13L10 17Z" fill="currentColor" fill-opacity="0.45"></path>
+                                <path d="M6 15L35 11L37 29H9L6 15Z" fill="currentColor" fill-opacity="0.95"></path>
+                                <path d="M13 15V27M20 14V27M27 13V27" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round"></path>
+                                <path d="M27 29L33 20" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path>
+                                <path d="M39 16H49.5C51.2 16 52.7 17 53.4 18.5L56 24V32H39V16Z" fill="currentColor"></path>
+                                <path d="M42 18.5H49L52.2 24H42V18.5Z" fill="currentColor" fill-opacity="0.3"></path>
+                                <rect x="8" y="30" width="49" height="3.5" rx="1.5" fill="currentColor" fill-opacity="0.85"></rect>
+                                <circle cx="16" cy="36" r="5" fill="currentColor"></circle>
+                                <circle cx="16" cy="36" r="2.2" fill="currentColor" fill-opacity="0.32"></circle>
+                                <circle cx="28" cy="36" r="5" fill="currentColor"></circle>
+                                <circle cx="28" cy="36" r="2.2" fill="currentColor" fill-opacity="0.32"></circle>
+                                <circle cx="48" cy="36" r="5" fill="currentColor"></circle>
+                                <circle cx="48" cy="36" r="2.2" fill="currentColor" fill-opacity="0.32"></circle>
+                            </svg>
+                        </div>
+                        <div class="hm-flex hm-flex-col hm-items-center hm-gap-xs">
+                            <h3 class="hm-font-headline hm-text-title-md hm-text-light-on-surface">Hyva</h3>
+                            <p class="hm-font-body hm-text-body-md hm-text-light-on-surface-variant hm-text-pretty">View and manage Hyva dumper truck trips</p>
+                        </div>
+                    </a>
+
+                    <!-- Tractor -->
+                    <a href="{% url 'trips:list' %}?category=tractor{% if from_date %}&amp;from_date={{ from_date|urlencode }}{% endif %}{% if to_date %}&amp;to_date={{ to_date|urlencode }}{% endif %}" class="hm-deck-card hm-h-full hm-rounded-xl hm-bg-light-surface-container-lowest/95 hm-p-lg hm-border hm-border-light-outline-variant/60 hm-shadow-[0_14px_28px_-12px_rgba(5,150,105,0.2),inset_0_1px_0_rgba(255,255,255,0.95)] hm-transition-transform hm-duration-card-lift hm-ease-card-lift hm-flex hm-flex-col hm-items-center hm-text-center hm-gap-md hm-no-underline">
+                        <div class="hm-w-16 hm-h-16 hm-rounded-xl hm-bg-gradient-to-br hm-from-accent-emerald hm-to-light-secondary hm-text-light-on-secondary hm-flex hm-items-center hm-justify-center hm-shadow-[0_10px_20px_-6px_rgba(5,150,105,0.5),inset_0_2px_2px_rgba(255,255,255,0.45)]">
+                            <svg viewBox="0 0 64 48" class="hm-w-12 hm-h-9" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <ellipse cx="32" cy="42" rx="26" ry="2.5" fill="currentColor" fill-opacity="0.22"></ellipse>
+                                <path d="M6 19C10 14 21 14 25 19H6Z" fill="currentColor" fill-opacity="0.45"></path>
+                                <rect x="5" y="19" width="21" height="11" rx="1.5" fill="currentColor" fill-opacity="0.92"></rect>
+                                <path d="M12 19V30M19 19V30" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.5"></path>
+                                <path d="M26 28H33" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+                                <path d="M35 20H54C55.5 20 56.5 21 56.5 22.5V29H35V20Z" fill="currentColor"></path>
+                                <path d="M50 12V20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+                                <path d="M34 14H41L43 20H34V14Z" fill="currentColor" fill-opacity="0.45"></path>
+                                <path d="M42 15L45 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                                <circle cx="15.5" cy="35" r="4.8" fill="currentColor"></circle>
+                                <circle cx="15.5" cy="35" r="2" fill="currentColor" fill-opacity="0.32"></circle>
+                                <circle cx="37" cy="32.5" r="7.5" fill="currentColor"></circle>
+                                <circle cx="37" cy="32.5" r="3.4" fill="currentColor" fill-opacity="0.32"></circle>
+                                <circle cx="53.5" cy="35.2" r="4.6" fill="currentColor"></circle>
+                                <circle cx="53.5" cy="35.2" r="1.8" fill="currentColor" fill-opacity="0.32"></circle>
+                            </svg>
+                        </div>
+                        <div class="hm-flex hm-flex-col hm-items-center hm-gap-xs">
+                            <h3 class="hm-font-headline hm-text-title-md hm-text-light-on-surface">Tractor</h3>
+                            <p class="hm-font-body hm-text-body-md hm-text-light-on-surface-variant hm-text-pretty">View and manage Tractor-trolley trips</p>
+                        </div>
+                    </a>
+
+                    <!-- Halfton -->
+                    <a href="{% url 'trips:list' %}?category=halfton{% if from_date %}&amp;from_date={{ from_date|urlencode }}{% endif %}{% if to_date %}&amp;to_date={{ to_date|urlencode }}{% endif %}" class="hm-deck-card hm-h-full hm-rounded-xl hm-bg-light-surface-container-lowest/95 hm-p-lg hm-border hm-border-light-outline-variant/60 hm-shadow-[0_14px_28px_-12px_rgba(124,58,237,0.2),inset_0_1px_0_rgba(255,255,255,0.95)] hm-transition-transform hm-duration-card-lift hm-ease-card-lift hm-flex hm-flex-col hm-items-center hm-text-center hm-gap-md hm-no-underline">
+                        <div class="hm-w-16 hm-h-16 hm-rounded-xl hm-bg-gradient-to-br hm-from-accent-violet hm-to-light-tertiary hm-text-light-on-tertiary hm-flex hm-items-center hm-justify-center hm-shadow-[0_10px_20px_-6px_rgba(124,58,237,0.5),inset_0_2px_2px_rgba(255,255,255,0.45)]">
+                            <svg viewBox="0 0 64 48" class="hm-w-12 hm-h-9" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <ellipse cx="32" cy="42" rx="24" ry="2.5" fill="currentColor" fill-opacity="0.22"></ellipse>
+                                <rect x="10" y="17" width="19" height="5" rx="1.5" fill="currentColor" fill-opacity="0.5"></rect>
+                                <rect x="8" y="21" width="24" height="10" rx="1.5" fill="currentColor" fill-opacity="0.92"></rect>
+                                <path d="M16 21V31M24 21V31" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.5"></path>
+                                <path d="M33 14H45.5C47 14 48.3 14.8 49.2 16L54.5 23V31H33V14Z" fill="currentColor"></path>
+                                <path d="M36 16.5H45L49.5 22.5H36V16.5Z" fill="currentColor" fill-opacity="0.3"></path>
+                                <rect x="7" y="30" width="49" height="3.2" rx="1.5" fill="currentColor" fill-opacity="0.88"></rect>
+                                <circle cx="18" cy="35.5" r="5" fill="currentColor"></circle>
+                                <circle cx="18" cy="35.5" r="2.2" fill="currentColor" fill-opacity="0.32"></circle>
+                                <circle cx="46" cy="35.5" r="5" fill="currentColor"></circle>
+                                <circle cx="46" cy="35.5" r="2.2" fill="currentColor" fill-opacity="0.32"></circle>
+                            </svg>
+                        </div>
+                        <div class="hm-flex hm-flex-col hm-items-center hm-gap-xs">
+                            <h3 class="hm-font-headline hm-text-title-md hm-text-light-on-surface">Halfton</h3>
+                            <p class="hm-font-body hm-text-body-md hm-text-light-on-surface-variant hm-text-pretty">View and manage Half-ton light truck trips</p>
+                        </div>
+                    </a>
+
+                    <!-- JCB -->
+                    <a href="{% url 'trips:list' %}?category=jcb{% if from_date %}&amp;from_date={{ from_date|urlencode }}{% endif %}{% if to_date %}&amp;to_date={{ to_date|urlencode }}{% endif %}" class="hm-deck-card hm-h-full hm-rounded-xl hm-bg-light-surface-container-lowest/95 hm-p-lg hm-border hm-border-light-outline-variant/60 hm-shadow-[0_14px_28px_-12px_rgba(217,119,6,0.22),inset_0_1px_0_rgba(255,255,255,0.95)] hm-transition-transform hm-duration-card-lift hm-ease-card-lift hm-flex hm-flex-col hm-items-center hm-text-center hm-gap-md hm-no-underline">
+                        <div class="hm-w-16 hm-h-16 hm-rounded-xl hm-bg-gradient-to-br hm-from-accent-amber hm-to-light-primary hm-text-light-on-primary hm-flex hm-items-center hm-justify-center hm-shadow-[0_10px_20px_-6px_rgba(217,119,6,0.5),inset_0_2px_2px_rgba(255,255,255,0.45)]">
+                            <svg viewBox="0 0 64 48" class="hm-w-12 hm-h-9" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <ellipse cx="32" cy="42" rx="26" ry="2.5" fill="currentColor" fill-opacity="0.22"></ellipse>
+                                <path d="M23 26L14 11L7 22L10 28" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                <path d="M5 27L12 26L11 33L6 32Z" fill="currentColor"></path>
+                                <path d="M23 13H36L38 25H21L23 13Z" fill="currentColor"></path>
+                                <path d="M25 15.5H34L35.2 22.5H23.8L25 15.5Z" fill="currentColor" fill-opacity="0.3"></path>
+                                <rect x="36" y="20" width="11" height="8" rx="1.5" fill="currentColor" fill-opacity="0.92"></rect>
+                                <path d="M36 24L49 20L52 29" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+                                <path d="M49 28H59L56 36H48L49 28Z" fill="currentColor"></path>
+                                <circle cx="26" cy="33.5" r="6.8" fill="currentColor"></circle>
+                                <circle cx="26" cy="33.5" r="3" fill="currentColor" fill-opacity="0.32"></circle>
+                                <circle cx="42" cy="35" r="5" fill="currentColor"></circle>
+                                <circle cx="42" cy="35" r="2.1" fill="currentColor" fill-opacity="0.32"></circle>
+                            </svg>
+                        </div>
+                        <div class="hm-flex hm-flex-col hm-items-center hm-gap-xs">
+                            <h3 class="hm-font-headline hm-text-title-md hm-text-light-on-surface">JCB</h3>
+                            <p class="hm-font-body hm-text-body-md hm-text-light-on-surface-variant hm-text-pretty">View and manage JCB excavator operations</p>
+                        </div>
+                    </a>
+
+                    <!-- Labour (Full-Width Horizontal Card) -->
+                    <a href="{% url 'labour:list' %}" class="hm-deck-card hm-col-span-2 hm-rounded-xl hm-bg-light-surface-container-lowest/95 hm-p-lg hm-border hm-border-light-outline-variant/60 hm-shadow-[0_14px_28px_-12px_rgba(220,38,38,0.2),inset_0_1px_0_rgba(255,255,255,0.95)] hm-transition-transform hm-duration-card-lift hm-ease-card-lift hm-flex hm-items-center hm-gap-lg hm-no-underline">
+                        <div class="hm-w-16 hm-h-16 hm-shrink-0 hm-rounded-xl hm-bg-gradient-to-br hm-from-accent-crimson hm-to-light-primary-container hm-text-light-on-primary hm-flex hm-items-center hm-justify-center hm-shadow-[0_10px_20px_-6px_rgba(220,38,38,0.5),inset_0_2px_2px_rgba(255,255,255,0.45)]">
+                            <svg viewBox="0 0 64 48" class="hm-w-12 hm-h-9" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <ellipse cx="32" cy="42" rx="22" ry="2.5" fill="currentColor" fill-opacity="0.22"></ellipse>
+                                <path d="M36 16C36 12.5 39 10 42.5 10C46 10 49 12.5 49 16H36Z" fill="currentColor" fill-opacity="0.72"></path>
+                                <rect x="34.5" y="15.5" width="16" height="2" rx="1" fill="currentColor" fill-opacity="0.85"></rect>
+                                <circle cx="42.5" cy="20.5" r="3.8" fill="currentColor" fill-opacity="0.75"></circle>
+                                <path d="M34 38C34 30.5 37.5 26 42.5 26C47.5 26 51 30.5 51 38H34Z" fill="currentColor" fill-opacity="0.75"></path>
+                                <path d="M16 15C16 10.5 19.8 7.5 24.5 7.5C29.2 7.5 33 10.5 33 15H16Z" fill="currentColor"></path>
+                                <path d="M24.5 7.5V15" stroke="currentColor" stroke-opacity="0.3" stroke-width="2"></path>
+                                <rect x="14" y="14.5" width="21" height="2.4" rx="1.2" fill="currentColor"></rect>
+                                <circle cx="24.5" cy="20.5" r="4.5" fill="currentColor"></circle>
+                                <path d="M13 39C13 30.2 18 26 24.5 26C31 26 36 30.2 36 39H13Z" fill="currentColor"></path>
+                                <path d="M19.5 27V39M29.5 27V39" stroke="currentColor" stroke-opacity="0.35" stroke-width="2.2"></path>
+                                <path d="M53 16V35" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+                                <path d="M50 34H56L54.5 40H51.5L50 34Z" fill="currentColor"></path>
+                            </svg>
+                        </div>
+                        <div class="hm-flex-1 hm-flex hm-flex-col hm-gap-xs hm-min-w-0">
+                            <div class="hm-flex hm-items-center hm-gap-sm">
+                                <h3 class="hm-font-headline hm-text-title-md hm-text-light-on-surface">Labour</h3>
+                                {% if labour_count is not None %}
+                                <span role="status" class="hm-inline-flex hm-items-center hm-justify-center hm-px-sm hm-py-xs hm-rounded-full hm-bg-light-surface-container-high hm-text-light-on-surface hm-border hm-border-light-outline-variant/60 hm-font-mono hm-tabular-nums">
+                                    <span class="hm-text-label-sm">{{ labour_count }}</span>
+                                </span>
+                                {% endif %}
+                            </div>
+                            <p class="hm-font-body hm-text-body-md hm-text-light-on-surface-variant hm-text-pretty">Trip entries &amp; settlements</p>
+                        </div>
+                        <svg class="hm-w-5 hm-h-5 hm-text-light-on-surface-variant hm-shrink-0" aria-hidden="true"><use href="#hm-i-chevron-right"/></svg>
+                    </a>
+                </div>
+            </section>
+        </main>
+
+        <!-- Fixed 6-Item Mobile Bottom Navigation -->
+        <nav aria-label="Mobile navigation" class="hm-fixed hm-bottom-0 hm-inset-x-0 hm-z-40 hm-px-sm hm-pt-xs hm-bottom-nav-wrap hm-pointer-events-none">
+            <div class="hm-max-w-md hm-mx-auto hm-rounded-2xl hm-bg-light-surface-container-lowest/95 hm-backdrop-blur-md hm-border hm-border-light-outline-variant/70 hm-shadow-[0_12px_32px_-8px_rgba(27,26,42,0.18),inset_0_1px_0_rgba(255,255,255,0.95)] hm-px-xs hm-py-xs hm-grid hm-grid-cols-6 hm-gap-xs hm-pointer-events-auto">
+                <a href="{% url 'core:dashboard' %}" aria-current="page" class="hm-flex hm-flex-col hm-items-center hm-justify-center hm-gap-0.5 hm-py-xs hm-rounded-xl hm-bg-light-surface-container-high hm-text-light-primary hm-font-label hm-no-underline">
+                    <svg class="hm-w-5 hm-h-5" aria-hidden="true"><use href="#i-home"/></svg>
+                    <span class="hm-text-label-sm">Home</span>
+                </a>
+                <a href="{% url 'core:customer_report' %}" class="hm-flex hm-flex-col hm-items-center hm-justify-center hm-gap-0.5 hm-py-xs hm-rounded-xl hm-text-light-on-surface-variant hm-font-label hm-no-underline">
+                    <svg class="hm-w-5 hm-h-5" aria-hidden="true"><use href="#i-users"/></svg>
+                    <span class="hm-text-label-sm">Clients</span>
+                </a>
+                <a href="{% url 'trips:list' %}" class="hm-flex hm-flex-col hm-items-center hm-justify-center hm-gap-0.5 hm-py-xs hm-rounded-xl hm-text-light-on-surface-variant hm-font-label hm-no-underline">
+                    <svg class="hm-w-5 hm-h-5" aria-hidden="true"><use href="#i-truck"/></svg>
+                    <span class="hm-text-label-sm">Trips</span>
+                </a>
+                <a href="{% url 'labour:list' %}" class="hm-flex hm-flex-col hm-items-center hm-justify-center hm-gap-0.5 hm-py-xs hm-rounded-xl hm-text-light-on-surface-variant hm-font-label hm-no-underline">
+                    <svg class="hm-w-5 hm-h-5" aria-hidden="true"><use href="#i-hard-hat"/></svg>
+                    <span class="hm-text-label-sm">Labour</span>
+                </a>
+                <a href="{% url 'core:payment_report' %}" class="hm-flex hm-flex-col hm-items-center hm-justify-center hm-gap-0.5 hm-py-xs hm-rounded-xl hm-text-light-on-surface-variant hm-font-label hm-no-underline">
+                    <svg class="hm-w-5 hm-h-5" aria-hidden="true"><use href="#i-wallet"/></svg>
+                    <span class="hm-text-label-sm">Pay</span>
+                </a>
+                <a href="{% url 'core:vehicle_report' %}" class="hm-flex hm-flex-col hm-items-center hm-justify-center hm-gap-0.5 hm-py-xs hm-rounded-xl hm-text-light-on-surface-variant hm-font-label hm-no-underline">
+                    <svg class="hm-w-5 hm-h-5" aria-hidden="true"><use href="#hm-i-car"/></svg>
+                    <span class="hm-text-label-sm">Fleet</span>
+                </a>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Genie Effect Sheet (Admin / Staff Mode & Daily Activity) -->
+    <div id="genie-modal" hidden role="dialog" aria-modal="true" aria-labelledby="genie-title" class="hm-fixed hm-inset-0 hm-z-50 hm-flex hm-items-center hm-justify-center hm-p-md">
+        <div id="genie-backdrop" class="genie-backdrop hm-fixed hm-inset-0 hm-bg-light-on-surface/35 hm-backdrop-blur-sm"></div>
+        <article id="genie-panel" class="genie-panel hm-relative hm-z-10 hm-w-full hm-max-w-sm hm-rounded-2xl hm-bg-light-surface-container-lowest hm-border hm-border-light-outline-variant/70 hm-shadow-[0_28px_60px_-14px_rgba(27,26,42,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] hm-p-xl hm-flex hm-flex-col hm-gap-lg">
+            <div class="hm-flex hm-items-start hm-justify-between hm-gap-md">
+                <div class="hm-flex hm-items-center hm-gap-sm">
+                    <div id="genie-icon-wrap" data-kind="daily" class="hm-w-10 hm-h-10 hm-rounded-xl hm-flex hm-items-center hm-justify-center">
+                        <svg id="genie-icon" class="hm-w-5 hm-h-5" aria-hidden="true"><use href="#i-chart"/></svg>
+                    </div>
+                    <div class="hm-flex hm-flex-col">
+                        <span id="genie-eyebrow" class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">Operations Pulse</span>
+                        <h2 id="genie-title" class="hm-font-headline hm-text-title-lg hm-text-light-on-surface">Daily Activity</h2>
+                    </div>
+                </div>
+                <button id="btn-genie-close" type="button" aria-label="Close panel" class="apple-press hm-w-8 hm-h-8 hm-rounded-full hm-bg-light-surface-container-low hm-text-light-on-surface-variant hm-flex hm-items-center hm-justify-center hm-border hm-border-light-outline-variant/60 hm-cursor-pointer">
+                    <svg class="hm-w-4 hm-h-4" aria-hidden="true"><use href="#i-x"/></svg>
+                </button>
+            </div>
+
+            <div id="genie-body" class="hm-grid hm-grid-cols-2 hm-gap-sm"></div>
+
+            <a id="genie-cta" href="{% url 'labour:daily_activity' %}" class="apple-press hm-w-full hm-inline-flex hm-items-center hm-justify-center hm-gap-xs hm-px-lg hm-py-sm hm-rounded-full hm-bg-light-primary hm-text-light-on-primary hm-font-label hm-text-label-md hm-no-underline hm-shadow-[0_10px_24px_-6px_rgba(18,53,36,0.4)]">
+                <span id="genie-cta-label">Open Daily Activity</span>
+                <svg class="hm-w-4 hm-h-4" aria-hidden="true"><use href="#hm-i-arrow-right"/></svg>
+            </a>
+        </article>
+    </div>
+
+    <!-- Genie metric templates (server-rendered real data) -->
+    <template id="tpl-genie-daily">
+        <div class="hm-rounded-xl hm-bg-light-surface-container-low hm-p-md hm-border hm-border-light-outline-variant/50 hm-flex hm-flex-col hm-gap-xs">
+            <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">Total Trips</span>
+            <span class="hm-font-mono hm-text-title-md hm-text-light-on-surface hm-tabular-nums">{{ total_trips }}</span>
+        </div>
+        <div class="hm-rounded-xl hm-bg-light-surface-container-low hm-p-md hm-border hm-border-light-outline-variant/50 hm-flex hm-flex-col hm-gap-xs">
+            <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">Billing</span>
+            <span class="hm-font-mono hm-text-title-md hm-text-light-on-surface hm-tabular-nums">{% inr_icon %}{{ total_revenue|inr:2 }}</span>
+        </div>
+        <div class="hm-rounded-xl hm-bg-light-surface-container-low hm-p-md hm-border hm-border-light-outline-variant/50 hm-flex hm-flex-col hm-gap-xs">
+            <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">Vehicles</span>
+            <span class="hm-font-mono hm-text-title-md hm-text-light-on-surface hm-tabular-nums">{{ vehicle_analytics|length }}</span>
+        </div>
+        <div class="hm-rounded-xl hm-bg-light-surface-container-low hm-p-md hm-border hm-border-light-outline-variant/50 hm-flex hm-flex-col hm-gap-xs">
+            <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">Labour</span>
+            <span class="hm-font-mono hm-text-title-md hm-text-light-on-surface hm-tabular-nums">{{ labour_count }}</span>
+        </div>
+    </template>
+    <template id="tpl-genie-admin">
+        <div class="hm-col-span-2 hm-rounded-xl hm-bg-light-surface-container-low hm-p-md hm-border hm-border-light-outline-variant/50 hm-flex hm-flex-col hm-gap-xs">
+            <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">Role</span>
+            <span class="hm-font-mono hm-text-title-md hm-text-light-on-surface">{% if is_admin_user %}Owner{% else %}Staff{% endif %}</span>
+        </div>
+    </template>
+</div>

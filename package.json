@@ -3,7 +3,8 @@
     "tailwindcss": "^3.4.17"
   },
   "scripts": {
-    "build": "tailwindcss -i ./static_src/tailwind.input.css -o ./static/css/app.css --minify"
+    "build": "tailwindcss -i ./static_src/tailwind.input.css -o ./static/css/app.css --minify",
+    "build:mobile": "tailwindcss -c ./tailwind.mobile.config.js -i ./static_src/home-mobile.input.css -o ./static/css/home-mobile.css --minify"
   },
   "dependencies": {
     "motion": "^13.1.1"

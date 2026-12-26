@@ -5,10 +5,11 @@
 
 {% block title %}Business Dashboard{% endblock %}
 
-{% block body_class %} home-desktop{% endblock %}
+{% block body_class %} home-desktop home-mobile-page{% endblock %}
 
 {% block head %}
 <link rel="stylesheet" href="{% static 'css/home-desktop.css' %}?v=20261224home1">
+<link rel="stylesheet" href="{% static 'css/home-mobile.css' %}?v=20261227mobile1">
 {% endblock %}
 
 {% block scrolltopbar %}
@@ -25,6 +26,9 @@
 
 {% block content %}
 
+{% include 'core/_dashboard_mobile.html' %}
+
+<div class="home-desktop-shell">
 <style>
 /* Mobile: filtered trip list ko bottom-nav ke peechhe jaane se bachao.
    (Tailwind compiled hai — arbitrary classes yahan kaam nahi karti.) */
@@ -109,23 +113,6 @@
             {% endif %}
                 <a href="{% url 'labour:daily_activity' %}" class="home-activity-link app-chip !h-7 !px-2.5 text-[11px] no-underline"><span class="home-activity-emoji" aria-hidden="true">📊</span><svg class="icon-sm home-activity-icon" aria-hidden="true"><use href="#i-trend-up"/></svg>Daily Activity</a>
             </div>
-        </div>
-        <div class="md:hidden flex items-center gap-2 shrink-0">
-            <button type="button" onclick="__toggleTheme()" title="Dark mode on/off" aria-label="Toggle dark mode" class="theme-toggle-btn h-10 w-10 rounded-xl bg-slate-800 text-white flex items-center justify-center transition active:scale-[0.95]" style="cursor:pointer;border:0;">
-                <svg class="icon-md theme-icon-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-                <svg class="icon-md theme-icon-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-            </button>
-            {% if user.is_superuser %}
-            <a href="/staff/" class="h-10 w-10 rounded-xl bg-brand-50 text-brand-600 border border-brand-100 flex items-center justify-center transition active:scale-[0.95]" title="Staff" aria-label="Staff">
-                <svg class="icon-md" aria-hidden="true"><use href="#i-users"/></svg>
-            </a>
-            {% endif %}
-            <a href="{% url 'core:admin_reauth' %}" target="_blank" class="h-10 w-10 rounded-xl bg-slate-800 text-white flex items-center justify-center transition active:scale-[0.95]" title="Admin" aria-label="Admin">
-                <svg class="icon-md" aria-hidden="true"><use href="#i-settings"/></svg>
-            </a>
-            <form method="post" action="{% url 'authentication:logout' %}" style="display:contents;">{% csrf_token %}<button type="submit" class="h-10 w-10 rounded-xl bg-red-50 text-red-600 border border-red-200 flex items-center justify-center transition active:scale-[0.95]" style="cursor:pointer;" title="Logout" aria-label="Logout">
-                <svg class="icon-md" aria-hidden="true"><use href="#i-logout"/></svg>
-            </button></form>
         </div>
         {% if not request.is_viewer %}
         <a href="{% url 'trips:create' %}" class="home-hero-new" data-home-pulse>
@@ -493,6 +480,7 @@
 {% endif %}
 
 </div><!-- /#homeFrame -->
+</div><!-- /.home-desktop-shell -->
 
 {% endblock %}
 
@@ -585,4 +573,5 @@ function clearDashboardFilter() {
     }
 </script>
 <script src="{% static 'js/home-desktop.js' %}?v=20261224home1"></script>
+<script src="{% static 'js/home-mobile.js' %}?v=20261227mobile1"></script>
 {% endblock %}

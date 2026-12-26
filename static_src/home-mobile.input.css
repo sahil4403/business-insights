@@ -1,0 +1,234 @@
+@tailwind utilities;
+
+/* ============================================================
+   MOBILE HOME — 375px-first design (scoped, no CDN)
+   Tokens: light palette default, dark palette on [data-theme="dark"]
+   ============================================================ */
+
+@font-face {
+    font-family: "Hanken Grotesk";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("../fonts/hanken-grotesk-latin-var.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "PT Mono";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/pt-mono-latin-400.woff2") format("woff2");
+}
+
+:root {
+    --hm-success: 21 128 61;
+    --hm-on-success: 255 255 255;
+    --hm-warning: 180 83 9;
+    --hm-on-warning: 255 255 255;
+    --hm-accent-cobalt: 29 78 216;
+    --hm-accent-emerald: 4 120 87;
+    --hm-accent-violet: 109 40 217;
+    --hm-accent-amber: 180 83 9;
+    --hm-accent-crimson: 185 28 28;
+
+    --hm-light-primary: 18 53 36;
+    --hm-light-on-primary: 255 255 255;
+    --hm-light-primary-container: 30 77 54;
+    --hm-light-on-primary-container: 211 250 224;
+    --hm-light-secondary: 129 85 11;
+    --hm-light-on-secondary: 255 255 255;
+    --hm-light-secondary-container: 255 238 220;
+    --hm-light-on-secondary-container: 99 63 0;
+    --hm-light-tertiary: 31 78 95;
+    --hm-light-on-tertiary: 255 255 255;
+    --hm-light-tertiary-container: 223 244 255;
+    --hm-light-on-tertiary-container: 0 53 69;
+    --hm-light-error: 186 26 26;
+    --hm-light-on-error: 255 255 255;
+    --hm-light-error-container: 255 218 214;
+    --hm-light-on-error-container: 147 0 10;
+    --hm-light-background: 239 243 246;
+    --hm-light-on-background: 29 28 21;
+    --hm-light-surface: 239 243 246;
+    --hm-light-surface-dim: 223 213 192;
+    --hm-light-surface-bright: 255 253 248;
+    --hm-light-surface-container-lowest: 255 253 248;
+    --hm-light-surface-container-low: 250 245 235;
+    --hm-light-surface-container: 237 227 206;
+    --hm-light-surface-container-high: 230 219 196;
+    --hm-light-surface-container-highest: 223 211 185;
+    --hm-light-on-surface: 29 28 21;
+    --hm-light-on-surface-variant: 73 71 63;
+    --hm-light-outline: 114 121 115;
+    --hm-light-outline-variant: 203 193 172;
+    --hm-light-inverse-surface: 18 53 36;
+    --hm-light-inverse-on-surface: 243 234 216;
+}
+
+html[data-theme="dark"] {
+    --hm-light-primary: 169 207 183;
+    --hm-light-on-primary: 18 53 36;
+    --hm-light-primary-container: 30 77 54;
+    --hm-light-on-primary-container: 211 250 224;
+    --hm-light-secondary: 246 188 107;
+    --hm-light-on-secondary: 69 43 0;
+    --hm-light-secondary-container: 99 63 0;
+    --hm-light-on-secondary-container: 255 238 220;
+    --hm-light-tertiary: 160 205 225;
+    --hm-light-on-tertiary: 0 53 69;
+    --hm-light-tertiary-container: 31 78 95;
+    --hm-light-on-tertiary-container: 223 244 255;
+    --hm-light-error: 255 180 171;
+    --hm-light-on-error: 105 0 5;
+    --hm-light-error-container: 147 0 10;
+    --hm-light-on-error-container: 255 218 214;
+    --hm-light-background: 14 26 20;
+    --hm-light-on-background: 243 234 216;
+    --hm-light-surface: 14 26 20;
+    --hm-light-surface-dim: 9 18 13;
+    --hm-light-surface-bright: 32 51 41;
+    --hm-light-surface-container-lowest: 9 18 13;
+    --hm-light-surface-container-low: 20 38 29;
+    --hm-light-surface-container: 25 46 36;
+    --hm-light-surface-container-high: 34 59 47;
+    --hm-light-surface-container-highest: 43 72 58;
+    --hm-light-on-surface: 243 234 216;
+    --hm-light-on-surface-variant: 200 193 180;
+    --hm-light-outline: 139 146 140;
+    --hm-light-outline-variant: 55 77 65;
+    --hm-light-inverse-surface: 243 234 216;
+    --hm-light-inverse-on-surface: 18 53 36;
+}
+
+.home-mobile-shell {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    body.home-mobile-page {
+        background-color: rgb(var(--hm-light-background)) !important;
+        color: rgb(var(--hm-light-on-background)) !important;
+    }
+
+    body.home-mobile-page .lq-bar,
+    body.home-mobile-page #scroll-topbar {
+        display: none !important;
+    }
+
+    body.home-mobile-page #app-shell {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    body.home-mobile-page .home-desktop-shell {
+        display: none !important;
+    }
+
+    body.home-mobile-page .home-mobile-shell {
+        display: block;
+    }
+}
+
+/* ---------- #homeMobile scoped motion / genie / controls ---------- */
+#homeMobile {
+    --apple-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --apple-genie: cubic-bezier(0.16, 1, 0.3, 1);
+    font-family: "Hanken Grotesk", sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+#homeMobile [hidden] {
+    display: none !important;
+}
+
+#homeMobile .apple-press {
+    will-change: transform;
+    transform: translateZ(0);
+    transition: transform 280ms var(--apple-spring), box-shadow 280ms var(--apple-spring), background-color 200ms ease, opacity 200ms ease;
+}
+
+#homeMobile .apple-press:active {
+    transform: scale(0.955) translateZ(0);
+    transition-duration: 90ms;
+}
+
+#homeMobile .genie-backdrop {
+    opacity: 0;
+    transition: opacity 320ms var(--apple-spring);
+    will-change: opacity;
+}
+
+#homeMobile .genie-backdrop.is-open {
+    opacity: 1;
+}
+
+#homeMobile .genie-panel {
+    will-change: transform, opacity;
+    transform-origin: var(--genie-origin-x, 50%) var(--genie-origin-y, 0%);
+    transform: translate3d(var(--genie-dx, 0px), var(--genie-dy, -40px), 0) scaleX(0.14) scaleY(0.06);
+    opacity: 0;
+    transition: transform 460ms var(--apple-genie), opacity 260ms ease;
+}
+
+#homeMobile .genie-panel.is-open {
+    transform: translate3d(0, 0, 0) scaleX(1) scaleY(1);
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #homeMobile .apple-press,
+    #homeMobile .genie-backdrop,
+    #homeMobile .genie-panel {
+        transition: none !important;
+    }
+}
+
+/* Segmented filter state (JS sets aria-pressed) */
+#homeMobile .range-btn {
+    background-color: transparent;
+    color: rgb(var(--hm-light-on-surface-variant));
+    transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1), color 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+#homeMobile .range-btn:hover {
+    color: rgb(var(--hm-light-on-surface));
+}
+
+#homeMobile .range-btn[aria-pressed="true"] {
+    background-color: rgb(var(--hm-light-secondary));
+    color: rgb(var(--hm-light-on-secondary));
+    box-shadow: 0 4px 12px -2px rgba(0, 104, 116, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* Genie icon wrap colour by panel kind */
+#homeMobile #genie-icon-wrap[data-kind="admin"] {
+    background-color: rgb(var(--hm-light-secondary-container));
+    color: rgb(var(--hm-light-on-secondary-container));
+}
+
+#homeMobile #genie-icon-wrap[data-kind="daily"] {
+    background-color: rgb(var(--hm-light-tertiary-container));
+    color: rgb(var(--hm-light-on-tertiary-container));
+}
+
+/* Hide native date input indicator on small screens (icon is decorative; input stays native) */
+#homeMobile input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+#homeMobile input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: 0;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+
+/* Keep fixed bottom nav clear of iOS home indicator */
+#homeMobile .hm-bottom-nav-wrap {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
