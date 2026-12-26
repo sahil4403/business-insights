@@ -14,11 +14,11 @@
     <symbol id="hm-i-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol>
 </svg>
 
-<div id="homeMobile" class="home-mobile-shell hm-min-h-screen hm-bg-light-background hm-text-light-on-surface hm-font-body hm-pb-24">
-    <div class="hm-min-h-screen hm-flex hm-flex-col">
+<div id="homeMobile" class="home-mobile-shell hm-bg-light-background hm-text-light-on-surface hm-font-body">
+    <div id="mShell" class="hm-flex hm-flex-col">
 
         <!-- Compact Translucent Mobile Top Bar -->
-        <header class="hm-sticky hm-top-0 hm-z-30 hm-px-md hm-pt-md">
+        <header id="mHeader" class="hm-sticky hm-top-0 hm-z-30 hm-px-md hm-pt-md">
             <div class="hm-rounded-xl hm-bg-light-surface-container-lowest/90 hm-backdrop-blur-md hm-border hm-border-light-outline-variant/60 hm-shadow-[0_10px_28px_-10px_rgba(27,26,42,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] hm-px-sm hm-py-sm hm-flex hm-items-center hm-justify-between hm-gap-xs">
                 <!-- Brand Mark -->
                 <a href="{% url 'core:dashboard' %}" class="hm-flex hm-items-center hm-gap-sm hm-min-w-0 hm-no-underline">
@@ -57,7 +57,8 @@
         </header>
 
         <!-- Main Mobile Operations Workspace -->
-        <main class="hm-flex-1 hm-w-full hm-px-md hm-py-lg hm-flex hm-flex-col hm-gap-xl">
+        <main id="mScroll" class="hm-w-full">
+        <div id="mScrollInner" class="m-scroll-inner">
 
             <!-- Vehicle Document Expiry Alerts (real data) -->
             {% if expiry_alerts %}
@@ -178,8 +179,8 @@
                 </div>
             </section>
 
-            <!-- Date-filtered Trip Records (existing view data) -->
-            {% if from_date or to_date %}
+            <!-- Date-filtered Trip Records (only when there are real rows) -->
+            {% if from_date or to_date %}{% if trips %}
             <section aria-labelledby="m-trip-records-heading" class="hm-flex hm-flex-col hm-gap-sm">
                 <div class="hm-flex hm-items-center hm-justify-between hm-gap-sm">
                     <h2 id="m-trip-records-heading" class="hm-font-headline hm-text-title-md hm-text-light-on-surface">
@@ -241,15 +242,10 @@
                             </div>
                         </div>
                     </a>
-                    {% empty %}
-                    <div class="hm-text-center hm-py-12 hm-text-light-on-surface-variant hm-text-sm">
-                        <svg class="hm-w-8 hm-h-8 hm-mx-auto hm-mb-2" aria-hidden="true"><use href="#i-truck"/></svg>
-                        No trip records found for this date range.
-                    </div>
                     {% endfor %}
                 </div>
             </section>
-            {% endif %}
+            {% endif %}{% endif %}
 
             <!-- Quick Access by Transport Type -->
             <section aria-labelledby="m-transport-heading" class="hm-flex hm-flex-col hm-gap-md">
@@ -357,7 +353,7 @@
                     </a>
 
                     <!-- Labour (Full-Width Horizontal Card) -->
-                    <a href="{% url 'labour:list' %}" class="hm-deck-card hm-col-span-2 hm-rounded-xl hm-bg-light-surface-container-lowest/95 hm-p-lg hm-border hm-border-light-outline-variant/60 hm-shadow-[0_14px_28px_-12px_rgba(220,38,38,0.2),inset_0_1px_0_rgba(255,255,255,0.95)] hm-transition-transform hm-duration-card-lift hm-ease-card-lift hm-flex hm-items-center hm-gap-lg hm-no-underline">
+                    <a id="m-labour-card" href="{% url 'labour:list' %}" class="hm-deck-card hm-col-span-2 hm-rounded-xl hm-bg-light-surface-container-lowest/95 hm-p-lg hm-border hm-border-light-outline-variant/60 hm-shadow-[0_14px_28px_-12px_rgba(220,38,38,0.2),inset_0_1px_0_rgba(255,255,255,0.95)] hm-transition-transform hm-duration-card-lift hm-ease-card-lift hm-flex hm-items-center hm-gap-lg hm-no-underline">
                         <div class="hm-w-16 hm-h-16 hm-shrink-0 hm-rounded-xl hm-bg-gradient-to-br hm-from-accent-crimson hm-to-light-primary-container hm-text-light-on-primary hm-flex hm-items-center hm-justify-center hm-shadow-[0_10px_20px_-6px_rgba(220,38,38,0.5),inset_0_2px_2px_rgba(255,255,255,0.45)]">
                             <svg viewBox="0 0 64 48" class="hm-w-12 hm-h-9" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                                 <ellipse cx="32" cy="42" rx="22" ry="2.5" fill="currentColor" fill-opacity="0.22"></ellipse>
@@ -390,6 +386,7 @@
                     </a>
                 </div>
             </section>
+        </div>
         </main>
 
         <!-- Fixed 6-Item Mobile Bottom Navigation -->

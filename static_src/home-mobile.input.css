@@ -106,9 +106,18 @@ html[data-theme="dark"] {
 }
 
 @media (max-width: 767px) {
+    html:has(body.home-mobile-page) {
+        height: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
+    }
+
     body.home-mobile-page {
         background-color: rgb(var(--hm-light-background)) !important;
         color: rgb(var(--hm-light-on-background)) !important;
+        height: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
     }
 
     body.home-mobile-page .lq-bar,
@@ -126,8 +135,19 @@ html[data-theme="dark"] {
         display: none !important;
     }
 
+    /* Mobile shell = fixed full-height column: header + scroll area + fixed nav.
+       No document-level scroll, so no blank page scroll below Labour. */
     body.home-mobile-page .home-mobile-shell {
-        display: block;
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+        overscroll-behavior: none;
     }
 }
 
@@ -335,14 +355,75 @@ html[data-theme="dark"] {
     cursor: pointer;
 }
 
-/* Keep fixed bottom nav clear of iOS home indicator + reserve content space */
-#homeMobile {
-    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
-}
-
+/* Fixed bottom nav: background extends into iOS safe area; content reserves
+   nav height + safe area + 16px so the last card clears the nav. */
 #homeMobile .hm-bottom-nav-wrap {
     padding-bottom: env(safe-area-inset-bottom, 0px);
     background-color: rgb(var(--hm-light-background) / 0.92);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
+}
+
+#homeMobile #mShell {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+/* Sticky top bar: full-width opaque-ish cover for status safe area + top gap,
+   so scrolling content (hero New Trip button) can never peek above it. */
+#homeMobile #mHeader {
+    position: relative;
+    top: auto;
+    flex: 0 0 auto;
+    z-index: 30;
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    background-color: rgb(var(--hm-light-background) / 0.96);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+}
+
+#homeMobile #mScroll {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+}
+
+#homeMobile.is-elastic #mScroll {
+    overflow-y: hidden;
+}
+
+#homeMobile .m-scroll-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    box-sizing: border-box;
+    padding: 16px 12px calc(58px + env(safe-area-inset-bottom, 0px) + 16px);
+}
+
+#homeMobile.is-elastic .m-scroll-inner {
+    padding-bottom: 16px;
+}
+
+#homeMobile .m-scroll-inner.is-dragging {
+    will-change: transform;
+}
+
+#homeMobile .m-scroll-inner.is-snapping {
+    transition: transform 440ms var(--apple-spring);
+    will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #homeMobile .m-scroll-inner.is-snapping {
+        transition: none !important;
+    }
 }

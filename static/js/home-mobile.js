@@ -320,4 +320,266 @@
     }
     if (mobileQuery.addEventListener) mobileQuery.addEventListener('change', onViewportChange);
     else if (mobileQuery.addListener) mobileQuery.addListener(onViewportChange);
+
+    /* ---------- Mobile shell rubber-band overscroll ----------
+       Empty trips: no real scroll; touch drag gives a damped elastic pull
+       (Labour card can hook at header bottom + 12px, never above).
+       Records present + overflowing: native scroll inside #mScroll, with
+       custom rubber-band only at the top/bottom bounds. Header + fixed
+       bottom nav never move (only #mScrollInner is translated). */
+    var mShell = document.getElementById('mShell');
+    var mHeader = document.getElementById('mHeader');
+    var mScroll = document.getElementById('mScroll');
+    var mInner = document.getElementById('mScrollInner');
+    var mLabour = document.getElementById('m-labour-card');
+    var hasRecords = !!document.querySelector('[aria-labelledby="m-trip-records-heading"]');
+    var MAX_BOUNCE = 72;
+    var RESISTANCE = 0.35;
+    var SNAP_MS = 440;
+    var rubber = {
+        tracking: false,
+        axis: null,
+        mode: 'elastic',
+        boundary: null,
+        moved: false,
+        startX: 0,
+        startY: 0,
+        baseY: 0,
+        offset: 0,
+        upLimit: MAX_BOUNCE,
+        snapTimer: null
+    };
+
+    function clamp(v, min, max) {
+        return v < min ? min : (v > max ? max : v);
+    }
+
+    function setRubberTransform(y) {
+        if (!mInner) return;
+        rubber.offset = y;
+        mInner.style.transform = 'translate3d(0, ' + y.toFixed(2) + 'px, 0)';
+    }
+
+    function cancelSnap() {
+        if (rubber.snapTimer) {
+            clearTimeout(rubber.snapTimer);
+            rubber.snapTimer = null;
+        }
+        if (mInner) {
+            mInner.classList.remove('is-snapping');
+            mInner.removeEventListener('transitionend', onSnapEnd);
+        }
+    }
+
+    function finishSnap() {
+        cancelSnap();
+        if (mInner) {
+            mInner.style.transform = '';
+            mInner.classList.remove('is-dragging');
+        }
+        rubber.offset = 0;
+    }
+
+    function onSnapEnd(e) {
+        if (e.target !== mInner || e.propertyName !== 'transform') return;
+        finishSnap();
+    }
+
+    function snapBack() {
+        if (!mInner) return;
+        var hadOffset = Math.abs(rubber.offset) > 0.05;
+        mInner.classList.remove('is-dragging');
+        if (!hadOffset || reducedMotion) {
+            finishSnap();
+            return;
+        }
+        cancelSnap();
+        mInner.classList.add('is-snapping');
+        // Flush layout so the transition starts from the current drag offset.
+        void mInner.offsetWidth;
+        setRubberTransform(0);
+        mInner.addEventListener('transitionend', onSnapEnd);
+        rubber.snapTimer = setTimeout(finishSnap, SNAP_MS + 80);
+    }
+
+    function shellNeedsRealScroll() {
+        if (!mScroll || !mInner) return false;
+        return mInner.scrollHeight > mScroll.clientHeight + 1;
+    }
+
+    function updateRubberMode() {
+        var elastic = !shellNeedsRealScroll();
+        if (root.classList.contains('is-elastic') !== elastic) {
+            root.classList.toggle('is-elastic', elastic);
+            if (elastic && mScroll) mScroll.scrollTop = 0;
+        }
+    }
+
+    function computeUpLimit() {
+        if (!mScroll || !mHeader || !mLabour) return MAX_BOUNCE;
+        var headerBottom = mHeader.getBoundingClientRect().bottom;
+        var labourTop = mLabour.getBoundingClientRect().top;
+        var hookLimit = Math.max(0, labourTop - (headerBottom + 12));
+        var fits = mScroll.scrollHeight <= mScroll.clientHeight + 1;
+        if (hasRecords && fits) return Math.min(MAX_BOUNCE, hookLimit);
+        return hookLimit;
+    }
+
+    function rubberAllowed(target) {
+        if (!mobileQuery.matches) return false;
+        if (!mScroll || !mInner) return false;
+        if (modal && !modal.hidden) return false;
+        if (target && target.closest) {
+            if (target.closest('input, textarea, select, button, [contenteditable="true"], #m-date-panel, #mDashTripScroll')) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function onRubberStart(e) {
+        if (!rubberAllowed(e.target) || e.touches.length !== 1) return;
+        cancelSnap();
+        if (rubber.offset !== 0) finishSnap();
+        var t = e.touches[0];
+        rubber.tracking = true;
+        rubber.axis = null;
+        rubber.moved = false;
+        rubber.boundary = null;
+        rubber.startX = t.clientX;
+        rubber.startY = t.clientY;
+        rubber.baseY = t.clientY;
+        rubber.mode = shellNeedsRealScroll() ? 'scroll' : 'elastic';
+        if (rubber.mode === 'scroll') {
+            var max = mScroll.scrollHeight - mScroll.clientHeight;
+            var top = mScroll.scrollTop;
+            if (top <= 0.5) rubber.boundary = 'top';
+            else if (top >= max - 0.5) rubber.boundary = 'bottom';
+        } else {
+            rubber.upLimit = computeUpLimit();
+        }
+    }
+
+    function onRubberMove(e) {
+        if (!rubber.tracking || e.touches.length !== 1) return;
+        if (!mobileQuery.matches) {
+            rubber.tracking = false;
+            return;
+        }
+        var t = e.touches[0];
+        var dx = t.clientX - rubber.startX;
+        var dy = t.clientY - rubber.startY;
+        if (!rubber.axis) {
+            if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+            rubber.axis = Math.abs(dy) >= Math.abs(dx) ? 'y' : 'x';
+            if (rubber.axis !== 'y') return;
+        }
+        if (rubber.axis !== 'y') return;
+
+        if (rubber.mode === 'elastic') {
+            if (e.cancelable) e.preventDefault();
+            rubber.moved = true;
+            mInner.classList.add('is-dragging');
+            var elasticOffset = dy >= 0
+                ? clamp(dy * RESISTANCE, 0, MAX_BOUNCE)
+                : -clamp(-dy * RESISTANCE, 0, rubber.upLimit);
+            setRubberTransform(elasticOffset);
+            return;
+        }
+
+        // Native scroll mode — only capture at top/bottom bounds.
+        if (!rubber.boundary) {
+            var max = mScroll.scrollHeight - mScroll.clientHeight;
+            var st = mScroll.scrollTop;
+            if (dy > 6 && st <= 0.5) {
+                rubber.boundary = 'top';
+                rubber.baseY = t.clientY;
+                return;
+            }
+            if (dy < -6 && st >= max - 0.5) {
+                rubber.boundary = 'bottom';
+                rubber.baseY = t.clientY;
+                return;
+            }
+            return;
+        }
+
+        if (rubber.boundary === 'top') {
+            if (dy <= 0) {
+                if (rubber.moved && rubber.offset > 0) {
+                    if (e.cancelable) e.preventDefault();
+                    setRubberTransform(0);
+                }
+                return;
+            }
+            var downRaw = (t.clientY - rubber.baseY) * RESISTANCE;
+            if (downRaw <= 0) return;
+            if (e.cancelable) e.preventDefault();
+            rubber.moved = true;
+            mInner.classList.add('is-dragging');
+            setRubberTransform(clamp(downRaw, 0, MAX_BOUNCE));
+        } else if (rubber.boundary === 'bottom') {
+            if (dy >= 0) {
+                if (rubber.moved && rubber.offset < 0) {
+                    if (e.cancelable) e.preventDefault();
+                    setRubberTransform(0);
+                }
+                return;
+            }
+            var upRaw = (t.clientY - rubber.baseY) * RESISTANCE;
+            if (upRaw >= 0) return;
+            if (e.cancelable) e.preventDefault();
+            rubber.moved = true;
+            mInner.classList.add('is-dragging');
+            setRubberTransform(clamp(upRaw, -MAX_BOUNCE, 0));
+        }
+    }
+
+    function onRubberEnd(e) {
+        if (!rubber.tracking) return;
+        if (e.touches && e.touches.length > 0) return;
+        rubber.tracking = false;
+        rubber.axis = null;
+        rubber.boundary = null;
+        if (rubber.moved || rubber.offset !== 0) {
+            snapBack();
+        } else {
+            finishSnap();
+        }
+        rubber.moved = false;
+    }
+
+    function onRubberResize() {
+        if (!mobileQuery.matches) {
+            finishSnap();
+            root.classList.remove('is-elastic');
+            return;
+        }
+        updateRubberMode();
+        if (!rubber.tracking && rubber.offset !== 0) finishSnap();
+    }
+
+    if (mScroll && mInner && mShell) {
+        mScroll.addEventListener('touchstart', onRubberStart, { passive: false });
+        mScroll.addEventListener('touchmove', onRubberMove, { passive: false });
+        mScroll.addEventListener('touchend', onRubberEnd, { passive: false });
+        mScroll.addEventListener('touchcancel', onRubberEnd, { passive: false });
+        updateRubberMode();
+        if (typeof ResizeObserver !== 'undefined') {
+            var rubberResizeObserver = new ResizeObserver(function () {
+                onRubberResize();
+            });
+            rubberResizeObserver.observe(mInner);
+            rubberResizeObserver.observe(mScroll);
+        }
+        window.addEventListener('resize', onRubberResize);
+        window.addEventListener('orientationchange', onRubberResize);
+        // Date panel open/close changes content height: re-evaluate scroll mode.
+        var rangeBtnForRubber = document.getElementById('m-btn-range');
+        if (rangeBtnForRubber) {
+            rangeBtnForRubber.addEventListener('click', function () {
+                setTimeout(onRubberResize, 0);
+            });
+        }
+    }
 })();
