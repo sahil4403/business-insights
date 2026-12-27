@@ -92,7 +92,7 @@
 
 {% block content %}
 <div class="da-page">
-    <header class="da-banner" data-animate>
+    <header class="da-banner">
         <div class="da-banner-main">
             <span class="da-banner-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -513,17 +513,64 @@ function closeDayDrawer() {
 }
 
 /* Net Balance = tripsTotal + rozi - advance - periodPayments (client-side). */
-(function initNetBalance() {
+(function initStatCountUp() {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var nodes = [
+        document.getElementById('da-stat-trips'),
+        document.getElementById('da-stat-rozi'),
+        document.getElementById('da-stat-advance'),
+        document.getElementById('da-stat-period-payments'),
+        document.getElementById('da-net-balance')
+    ].filter(Boolean);
+    if (!nodes.length) return;
+    if (typeof window.inrFormat !== 'function') return;
+
+    function fmt(n) {
+        return (window.inrIcon ? window.inrIcon() : '') + window.inrFormat(n, 0);
+    }
+
+    var finals = {};
+    nodes.forEach(function (el) {
+        var raw = parseFloat(el.dataset.value || '0');
+        finals[el.id] = isFinite(raw) ? raw : 0;
+    });
     var t = document.getElementById('da-stat-trips');
     var r = document.getElementById('da-stat-rozi');
     var a = document.getElementById('da-stat-advance');
     var p = document.getElementById('da-stat-period-payments');
-    var nb = document.getElementById('da-net-balance');
-    if (!t || !r || !a || !p || !nb) return;
-    if (typeof window.inrFormat !== 'function') return;
-    var net = parseFloat(t.dataset.value || '0') + parseFloat(r.dataset.value || '0') -
-              parseFloat(a.dataset.value || '0') - parseFloat(p.dataset.value || '0');
-    nb.innerHTML = (window.inrIcon ? window.inrIcon() : '') + window.inrFormat(net, 0);
+    if (t && r && a && p) {
+        finals['da-net-balance'] =
+            parseFloat(t.dataset.value || '0') + parseFloat(r.dataset.value || '0')
+            - parseFloat(a.dataset.value || '0') - parseFloat(p.dataset.value || '0');
+    }
+
+    if (reduce || typeof requestAnimationFrame !== 'function') {
+        nodes.forEach(function (el) { el.innerHTML = fmt(finals[el.id] || 0); });
+        return;
+    }
+
+    var DURATION = 800;
+    var startTime = null;
+    nodes.forEach(function (el) { el.innerHTML = fmt(0); });
+
+    function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
+
+    function tick(now) {
+        if (startTime === null) startTime = now;
+        var elapsed = now - startTime;
+        var prog = Math.min(1, elapsed / DURATION);
+        var eased = easeOutCubic(prog);
+        nodes.forEach(function (el) {
+            var target = finals[el.id] || 0;
+            el.innerHTML = fmt(target * eased);
+        });
+        if (prog < 1) {
+            requestAnimationFrame(tick);
+        } else {
+            nodes.forEach(function (el) { el.innerHTML = fmt(finals[el.id] || 0); });
+        }
+    }
+    requestAnimationFrame(tick);
 })();
 
 (function initDayDrawer() {

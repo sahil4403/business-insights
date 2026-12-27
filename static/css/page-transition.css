@@ -140,9 +140,16 @@ html.da-genie-enter body.daily-activity .da-page [data-reveal] {
     transition: none !important;
 }
 
+/* Keep heading stable during VT/fallback entry (no jump/shift). */
+html.da-genie-enter body.daily-activity .da-banner h1,
+html.vt-genie-nav body.daily-activity .da-banner h1 {
+    transform: none !important;
+    animation: none !important;
+}
+
 @keyframes pt-da-enter {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 /* ---- Reduced motion: all transition/entry animations off ---- */

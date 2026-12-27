@@ -4574,7 +4574,8 @@ class DailyActivityRedesignTest(TestCase):
         self.assertRegex(self.html, r'data-value="[0-9.]+"')
         # Net Balance JS must parse data-value (raw numbers) and format via inrFormat
         self.assertIn("parseFloat(t.dataset.value || '0')", self.html)
-        self.assertIn("window.inrFormat(net, 0)", self.html)
+        self.assertIn("window.inrFormat(n, 0)", self.html)
+        self.assertIn("initStatCountUp", self.html)
 
     def test_day_detail_has_no_period_driver_payments(self):
         self.assertNotIn('Driver Payments (period range)', self.html)
