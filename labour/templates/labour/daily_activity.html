@@ -28,13 +28,15 @@
         try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
         if (reduced) { disableOptIn(); return; }
         var root = document.documentElement;
-        var supportsVt = typeof window.onpagereveal !== 'undefined';
         var optinAtArrival = optin ? optin.media : 'missing';
         try {
             var dbg = (new URLSearchParams(window.location.search).get('debugvt') === '1') || sessionStorage.getItem('__sr_debug_vt') === '1' || window.__debugVT === true;
-            if (dbg) console.debug('[genie-nav] arrival', { mode: mode, optinAtArrival: optinAtArrival, reduced: reduced, supportsVtReveal: supportsVt });
+            if (dbg) console.debug('[genie-nav] arrival', { mode: mode, optinAtArrival: optinAtArrival, reduced: reduced, supportsVtReveal: typeof window.onpagereveal !== 'undefined' });
         } catch (e) {}
-        if (mode === 'vt' && supportsVt) {
+        if (mode === 'vt') {
+            // Old page already decided VT path (version-gated). Do not second-guess
+            // with window.onpagereveal property checks — Safari fires pagereveal but
+            // may not expose the IDL property.
             // Opt-in sheet stays active for the incoming cross-doc VT; switch it
             // off as soon as the transition finishes so outgoing navigations
             // (to pages without VT opt-in) stay plain navigations.
@@ -56,7 +58,7 @@
                     clearVt();
                 }
             });
-            setTimeout(clearVt, 1000);
+            setTimeout(clearVt, 1800);
             return;
         }
         disableOptIn();

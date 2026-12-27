@@ -343,8 +343,10 @@
 
     function supportsCrossDocVt() {
         try {
-            if (typeof window.onpagereveal === 'undefined') return false;
-            if (!(window.CSS && CSS.supports && CSS.supports('view-transition-name: none'))) return false;
+            // Safari fires pagereveal but may not expose window.onpagereveal as an
+            // IDL property; do not gate on that. CSS VT support + engine version
+            // gate is sufficient (crossDocVtEngineOk excludes old/partial engines).
+            if (!(window.CSS && CSS.supports && CSS.supports('view-transition-name', 'none'))) return false;
             return crossDocVtEngineOk();
         } catch (e) {
             return false;
@@ -428,7 +430,9 @@
         document.documentElement.classList.add('vt-genie-nav');
         vtNavPending = true;
         setVtOptIn(true);
-        vtClassTimer = setTimeout(clearVtNavClass, 1500);
+        // Safety fallback only: slow mobile/network navigations can take several
+        // seconds to commit. Disarm on pagehide/beforeunload handles normal exits.
+        vtClassTimer = setTimeout(clearVtNavClass, 10000);
     }
 
     function clearGenieNavWait() {
@@ -456,24 +460,23 @@
         if (activeTrigger) activeTrigger.setAttribute('aria-expanded', 'false');
         activeTrigger = null;
         pendingFocusTrigger = null;
+        // Start the reverse-genie collapse, then navigate on the next paint so
+        // the collapse frame is committed before navigation; the network wait
+        // happens in parallel instead of adding 280-360ms artificial delay.
         modal.classList.add('is-navigating');
         panel.classList.remove('is-open');
         if (backdrop) backdrop.classList.remove('is-open');
-        var finished = false;
         var startedAt = Date.now();
+        dbgVT('fallback collapse start', { href: href });
         var go = function () {
-            if (finished) return;
-            finished = true;
-            clearGenieNavWait();
             dbgVT('fallback navigate now', { collapseMs: Date.now() - startedAt, href: href });
             window.location.href = href;
         };
-        navTransitionHandler = function (e) {
-            if (e.target !== panel || e.propertyName !== 'transform') return;
+        if (typeof requestAnimationFrame === 'function') {
+            requestAnimationFrame(function () { requestAnimationFrame(go); });
+        } else {
             go();
-        };
-        panel.addEventListener('transitionend', navTransitionHandler);
-        navTimer = setTimeout(go, GENIE_NAV_FALLBACK_MS);
+        }
     }
 
     function openGenie(trigger) {
