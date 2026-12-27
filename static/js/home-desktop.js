@@ -50,13 +50,47 @@
     var frame = $('#homeFrame');
 
     /* ---------- 1. SLIDING INDICATORS (nav shared pill + scope switch) ---------- */
+    var SCOPE_MOTION_GUARD_MS = 340;
+    var scopeMotionGuardUntil = 0;
+    var scopeLayoutSyncTimer = 0;
+
+    function holdScopeLayoutSync() {
+        scopeMotionGuardUntil = Date.now() + SCOPE_MOTION_GUARD_MS;
+        if (scopeLayoutSyncTimer) {
+            clearTimeout(scopeLayoutSyncTimer);
+            scopeLayoutSyncTimer = 0;
+        }
+    }
+
+    function syncScopeAfterLayoutChange() {
+        var remaining = scopeMotionGuardUntil - Date.now();
+        if (remaining > 0) {
+            if (scopeLayoutSyncTimer) clearTimeout(scopeLayoutSyncTimer);
+            scopeLayoutSyncTimer = window.setTimeout(function () {
+                scopeLayoutSyncTimer = 0;
+                if (Date.now() < scopeMotionGuardUntil) {
+                    syncScopeAfterLayoutChange();
+                    return;
+                }
+                syncIndicators(false);
+            }, remaining + 20);
+            return;
+        }
+        syncIndicators(false);
+    }
+
     function positionIndicator(container, indicator, active, animate) {
         if (!container || !indicator || !active) return;
         var cr = container.getBoundingClientRect();
         var ar = active.getBoundingClientRect();
         var x = ar.left - cr.left - (container.clientLeft || 0) + (container.scrollLeft || 0);
         var canAnimate = !!animate && container.classList.contains('is-ready') && !reducedMotion;
-        if (!canAnimate) indicator.style.transition = 'none';
+        if (canAnimate) {
+            if (container === scopeTabs) holdScopeLayoutSync();
+            indicator.style.transition = '';
+        } else {
+            indicator.style.transition = 'none';
+        }
         indicator.style.width = Math.round(ar.width) + 'px';
         indicator.style.transform = 'translateX(' + Math.round(x) + 'px)';
         if (!canAnimate) {
@@ -217,6 +251,23 @@
         syncIndicators(!!animate);
     }
 
+    function activateAllMode(animate) {
+        if (allLink) {
+            allLink.classList.add('active');
+            allLink.setAttribute('aria-current', 'page');
+        }
+        if (rangeToggle) {
+            rangeToggle.classList.remove('active');
+            rangeToggle.setAttribute('aria-pressed', 'false');
+        }
+        if (filterPanel) filterPanel.classList.add('hidden');
+        syncScopePressed();
+        if (allLink) allLink.setAttribute('aria-current', 'page');
+        resetAppliedVisuals();
+        setStatus('info', 'All trips · no date filter');
+        syncIndicators(!!animate);
+    }
+
     function onDateInput(input) {
         if (!input) return;
         clearFieldError(input);
@@ -248,6 +299,18 @@
                 setStatus('success', 'Date range active — adjust dates or press Apply.');
             }
             if (fromInput && !fromInput.value) fromInput.focus({ preventScroll: true });
+        });
+    }
+
+    if (allLink) {
+        allLink.addEventListener('click', function (e) {
+            if (!isDesktop()) return;
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            // Real applied filter keeps the anchor navigation so the GET URL
+            // reload clears it; without one, slide back in-page (no reload).
+            if (scopeTabs && scopeTabs.getAttribute('data-has-filter') === 'true') return;
+            e.preventDefault();
+            activateAllMode(true);
         });
     }
 
@@ -493,7 +556,7 @@
     window.addEventListener('resize', function () {
         cancelAnimationFrame(resizeRaf);
         resizeRaf = requestAnimationFrame(function () {
-            if (isDesktop()) syncIndicators(false);
+            if (isDesktop()) syncScopeAfterLayoutChange();
             else resetRubber(true);
         });
     });
@@ -503,7 +566,7 @@
         document.fonts.ready.then(function () { syncIndicators(false); });
     }
     if (window.ResizeObserver) {
-        var layoutObserver = new ResizeObserver(function () { syncIndicators(false); });
+        var layoutObserver = new ResizeObserver(function () { syncScopeAfterLayoutChange(); });
         if (navScroll) layoutObserver.observe(navScroll);
         if (scopeTabs) layoutObserver.observe(scopeTabs);
     }

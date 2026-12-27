@@ -8,7 +8,7 @@
 {% block body_class %} home-desktop home-mobile-page{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="{% static 'css/home-desktop.css' %}?v=20261227home2">
+<link rel="stylesheet" href="{% static 'css/home-desktop.css' %}?v=20261227home3">
 <link rel="stylesheet" href="{% static 'css/home-mobile.css' %}?v=20261227mobile4">
 {% endblock %}
 
@@ -151,7 +151,7 @@
 
 <!-- FILTERS -->
 <div class="mb-5 md:mb-6" data-animate>
-    <div class="app-tabs home-scope-tabs" id="scopeSwitch" role="group" aria-label="Filter scope" data-home-mask>
+    <div class="app-tabs home-scope-tabs" id="scopeSwitch" role="group" aria-label="Filter scope" data-home-mask data-has-filter="{% if from_date or to_date %}true{% else %}false{% endif %}">
         <span class="home-seg-indicator" aria-hidden="true"></span>
         <a href="{% url 'core:dashboard' %}" data-scope-all class="app-chip home-seg-btn {% if not from_date and not to_date %}active{% endif %}" data-home-pulse>All</a>
         <button type="button" id="filter-toggle" class="app-chip home-seg-btn {% if from_date or to_date %}active{% endif %}" aria-pressed="{% if from_date or to_date %}true{% else %}false{% endif %}" data-home-pulse><svg class="icon-sm" aria-hidden="true"><use href="#i-calendar"/></svg>Date range</button>
@@ -642,6 +642,9 @@ function clearDashboardFilter() {
     const hasActiveFilter = {% if from_date or to_date %}true{% else %}false{% endif %};
     if (filterToggle) {
         filterToggle.addEventListener('click', function () {
+            // Desktop (>=1024px) is handled by home-desktop.js; keep this
+            // legacy toggle only for the tablet layout so clicks never double-run.
+            if (window.innerWidth >= 1024) return;
             if (filterPanel) filterPanel.classList.toggle('hidden');
             filterToggle.classList.toggle('active');
         });
@@ -654,6 +657,6 @@ function clearDashboardFilter() {
         }
     }
 </script>
-<script src="{% static 'js/home-desktop.js' %}?v=20261224home1"></script>
+<script src="{% static 'js/home-desktop.js' %}?v=20261227home3"></script>
 <script src="{% static 'js/home-mobile.js' %}?v=20261227mobile4"></script>
 {% endblock %}
