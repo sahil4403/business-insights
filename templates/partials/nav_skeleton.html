@@ -277,11 +277,15 @@
         for (var f = 0; f < fields.length; f++) fields[f].classList.add('sk-field');
     }
 
+    function isZonedOut(el) {
+        return !!(el && el.closest && el.closest('[data-skel-ignore]'));
+    }
+
     function explicitZones() {
         var nodes = document.querySelectorAll('[data-skel-zone]');
         var visible = [];
         for (var i = 0; i < nodes.length; i++) {
-            if (elementVisible(nodes[i])) visible.push(nodes[i]);
+            if (!isZonedOut(nodes[i]) && elementVisible(nodes[i])) visible.push(nodes[i]);
         }
         var top = [];
         for (var j = 0; j < visible.length; j++) {
@@ -299,6 +303,7 @@
         var out = [];
         function add(el) {
             if (!el || el === document.body || el === document.documentElement) return;
+            if (isZonedOut(el)) return;
             if (!elementVisible(el)) return;
             for (var i = 0; i < out.length; i++) {
                 if (out[i] === el || out[i].contains(el) || el.contains(out[i])) return;
@@ -307,18 +312,22 @@
         }
         var tables = document.querySelectorAll('table');
         for (var t = 0; t < tables.length; t++) {
-            if (!elementVisible(tables[t])) continue;
+            if (isZonedOut(tables[t]) || !elementVisible(tables[t])) continue;
             var scrollEl = findScrollContext(tables[t]);
             add(scrollEl || tables[t].parentElement);
         }
         if (out.length) return out;
         var rows = document.querySelectorAll('.app-row');
         for (var r = 0; r < rows.length; r++) {
-            if (elementVisible(rows[r])) { add(rows[r].parentElement); break; }
+            if (!isZonedOut(rows[r]) && elementVisible(rows[r])) { add(rows[r].parentElement); break; }
         }
         if (out.length) return out;
         var tiles = document.querySelectorAll('.cat-tile, .home-deck-card');
-        if (tiles.length) add(tiles[0].parentElement);
+        for (var q = 0; q < tiles.length; q++) {
+            if (isZonedOut(tiles[q]) || !elementVisible(tiles[q])) continue;
+            add(tiles[q].parentElement);
+            break;
+        }
         return out;
     }
 

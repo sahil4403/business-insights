@@ -59,6 +59,7 @@ module.exports = {
   prefix: 'hm-',
   content: [
     './core/templates/core/_dashboard_mobile.html',
+    './core/templates/core/dashboard.html',
   ],
   theme: {
     extend: {

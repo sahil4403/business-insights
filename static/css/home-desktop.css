@@ -480,6 +480,7 @@
         padding: 4px 12px !important;
         border-radius: 999px !important;
         border: 1px solid transparent;
+        font-family: inherit;
         font-size: 12px;
         line-height: 16px;
         font-weight: 600;
@@ -488,26 +489,32 @@
         transition: transform var(--hd-dur-press) var(--hd-ease-out), background-color var(--hd-dur-fast);
     }
 
+    body.home-desktop .home-hero-badges button.app-chip {
+        appearance: none;
+        -webkit-appearance: none;
+        cursor: pointer;
+    }
+
     body.home-desktop .home-hero-badges .app-chip .icon-sm {
         width: 14px;
         height: 14px;
     }
 
-    body.home-desktop .home-hero-badges span.app-chip.active-soft {
+    body.home-desktop .home-hero-badges .app-chip.active-soft {
         background: rgb(var(--hd-secondary-container)) !important;
         color: rgb(var(--hd-on-secondary-container)) !important;
         border-color: rgb(var(--hd-secondary) / .22) !important;
     }
 
-    body.home-desktop .home-hero-badges span.app-chip:not(.active-soft),
-    body.home-desktop .home-hero-badges a.home-activity-link {
+    body.home-desktop .home-hero-badges .app-chip:not(.active-soft),
+    body.home-desktop .home-hero-badges .home-activity-link {
         background: rgb(var(--hd-tertiary-container)) !important;
         color: rgb(var(--hd-on-tertiary-container)) !important;
         border-color: rgb(var(--hd-tertiary) / .22) !important;
         text-decoration: none;
     }
 
-    body.home-desktop .home-hero-badges a.home-activity-link:hover {
+    body.home-desktop .home-hero-badges .home-activity-link:hover {
         background: color-mix(in srgb, rgb(var(--hd-tertiary-container)) 86%, rgb(var(--hd-tertiary)) 14%) !important;
     }
 

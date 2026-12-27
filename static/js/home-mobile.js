@@ -182,10 +182,16 @@
     var cta = document.getElementById('genie-cta');
     var ctaLabel = document.getElementById('genie-cta-label');
     var closeBtn = document.getElementById('btn-genie-close');
-    var triggers = root.querySelectorAll('[data-genie-kind]');
+    var triggers = document.querySelectorAll('[data-genie-kind]');
     var activeTrigger = null;
+    var pendingFocusTrigger = null;
     var closeTimer = null;
+    var closeTransitionHandler = null;
+    var focusTimer = null;
+    var openRaf1 = 0;
+    var openRaf2 = 0;
     var scrollLockApplied = false;
+    var GENIE_CLOSE_FALLBACK_MS = 520;
 
     function setGenieIcon(ref) {
         if (!iconUse) return;
@@ -231,15 +237,17 @@
     function positionGenie(trigger) {
         if (!panel || !trigger) return;
         var r = trigger.getBoundingClientRect();
-        var p = panel.getBoundingClientRect();
+        var m = modal ? modal.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
         var tx = r.left + r.width / 2;
         var ty = r.top + r.height / 2;
-        var px = p.left + p.width / 2;
-        var py = p.top + p.height / 2;
+        var px = m.left + m.width / 2;
+        var py = m.top + m.height / 2;
+        // Measure the untransformed panel box; the flex-centered modal gives its final center.
+        var top = py - panel.offsetHeight / 2;
         panel.style.setProperty('--genie-origin-x', '50%');
         panel.style.setProperty('--genie-origin-y', '0%');
         panel.style.setProperty('--genie-dx', (tx - px) + 'px');
-        panel.style.setProperty('--genie-dy', (ty - py) + 'px');
+        panel.style.setProperty('--genie-dy', (ty - top) + 'px');
     }
 
     function lockScroll(lock) {
@@ -248,11 +256,53 @@
         document.body.style.overflow = lock ? 'hidden' : '';
     }
 
-    function openGenie(trigger) {
-        if (!modal || !panel) return;
+    function clearGenieOpenFrames() {
+        if (openRaf1) {
+            cancelAnimationFrame(openRaf1);
+            openRaf1 = 0;
+        }
+        if (openRaf2) {
+            cancelAnimationFrame(openRaf2);
+            openRaf2 = 0;
+        }
+        if (focusTimer) {
+            clearTimeout(focusTimer);
+            focusTimer = null;
+        }
+    }
+
+    function clearGenieCloseWait() {
         if (closeTimer) {
             clearTimeout(closeTimer);
             closeTimer = null;
+        }
+        if (closeTransitionHandler && panel) {
+            panel.removeEventListener('transitionend', closeTransitionHandler);
+            closeTransitionHandler = null;
+        }
+    }
+
+    function finishGenieClose() {
+        clearGenieCloseWait();
+        if (!modal || modal.hidden) return;
+        modal.hidden = true;
+        if (panel) panel.classList.remove('is-open');
+        if (backdrop) backdrop.classList.remove('is-open');
+        lockScroll(false);
+        var target = pendingFocusTrigger;
+        pendingFocusTrigger = null;
+        if (target && document.contains(target)) {
+            try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
+        }
+    }
+
+    function openGenie(trigger) {
+        if (!modal || !panel) return;
+        clearGenieCloseWait();
+        clearGenieOpenFrames();
+        pendingFocusTrigger = null;
+        if (activeTrigger && activeTrigger !== trigger) {
+            activeTrigger.setAttribute('aria-expanded', 'false');
         }
         activeTrigger = trigger;
         fillGenie(trigger);
@@ -262,26 +312,48 @@
         // force layout so initial (collapsed) state is painted before transition
         positionGenie(trigger);
         void panel.offsetWidth;
-        requestAnimationFrame(function () {
-            panel.classList.add('is-open');
-            if (backdrop) backdrop.classList.add('is-open');
-        });
         trigger.setAttribute('aria-expanded', 'true');
         lockScroll(true);
-        if (closeBtn) setTimeout(function () { closeBtn.focus(); }, reducedMotion ? 0 : 120);
+        openRaf1 = requestAnimationFrame(function () {
+            openRaf1 = 0;
+            openRaf2 = requestAnimationFrame(function () {
+                openRaf2 = 0;
+                panel.classList.add('is-open');
+                if (backdrop) backdrop.classList.add('is-open');
+                if (closeBtn) {
+                    if (reducedMotion) {
+                        closeBtn.focus();
+                    } else {
+                        focusTimer = setTimeout(function () {
+                            focusTimer = null;
+                            if (modal && !modal.hidden && closeBtn) closeBtn.focus();
+                        }, 120);
+                    }
+                }
+            });
+        });
     }
 
     function closeGenie() {
         if (!modal || modal.hidden) return;
-        modal.hidden = true;
+        clearGenieOpenFrames();
+        clearGenieCloseWait();
+        var wasOpen = !!(panel && panel.classList.contains('is-open'));
+        pendingFocusTrigger = activeTrigger;
+        if (activeTrigger) activeTrigger.setAttribute('aria-expanded', 'false');
+        activeTrigger = null;
         if (panel) panel.classList.remove('is-open');
         if (backdrop) backdrop.classList.remove('is-open');
-        lockScroll(false);
-        if (activeTrigger) {
-            activeTrigger.setAttribute('aria-expanded', 'false');
-            activeTrigger.focus();
-            activeTrigger = null;
+        if (reducedMotion || !panel || !wasOpen) {
+            finishGenieClose();
+            return;
         }
+        closeTransitionHandler = function (e) {
+            if (e.target !== panel || e.propertyName !== 'transform') return;
+            finishGenieClose();
+        };
+        panel.addEventListener('transitionend', closeTransitionHandler);
+        closeTimer = setTimeout(finishGenieClose, GENIE_CLOSE_FALLBACK_MS);
     }
 
     triggers.forEach(function (trigger) {
@@ -311,15 +383,6 @@
             }
         }
     });
-
-    // Genie sirf mobile layout ka hissa hai — viewport bade hone par band karo
-    function onViewportChange() {
-        if (!mobileQuery.matches && modal && !modal.hidden) {
-            closeGenie();
-        }
-    }
-    if (mobileQuery.addEventListener) mobileQuery.addEventListener('change', onViewportChange);
-    else if (mobileQuery.addListener) mobileQuery.addListener(onViewportChange);
 
     /* ---------- Mobile shell rubber-band overscroll ----------
        Empty trips: no real scroll; touch drag gives a damped elastic pull

@@ -8,8 +8,8 @@
 {% block body_class %} home-desktop home-mobile-page{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="{% static 'css/home-desktop.css' %}?v=20261224home1">
-<link rel="stylesheet" href="{% static 'css/home-mobile.css' %}?v=20261227mobile3">
+<link rel="stylesheet" href="{% static 'css/home-desktop.css' %}?v=20261227home2">
+<link rel="stylesheet" href="{% static 'css/home-mobile.css' %}?v=20261227mobile4">
 {% endblock %}
 
 {% block scrolltopbar %}
@@ -107,11 +107,37 @@
             </p>
             <div class="home-hero-badges mt-2 flex items-center gap-2 flex-wrap">
             {% if is_admin_user %}
-                <span class="app-chip active-soft !h-7 !px-2.5 text-[11px]"><svg class="icon-sm" aria-hidden="true"><use href="#i-shield"/></svg>Admin Mode</span>
+                <button type="button" aria-haspopup="dialog" aria-expanded="false"
+                        data-genie-kind="admin"
+                        data-genie-title="Admin Mode"
+                        data-genie-eyebrow="Verified Session"
+                        data-genie-icon="#i-shield"
+                        data-genie-metrics="tpl-genie-admin"
+                        data-genie-cta="{% url 'core:admin_reauth' %}"
+                        data-genie-cta-label="Open Admin Console"
+                        data-genie-cta-target="_blank"
+                        class="home-genie-trigger app-chip active-soft !h-7 !px-2.5 text-[11px]"><svg class="icon-sm" aria-hidden="true"><use href="#i-shield"/></svg>Admin Mode</button>
             {% else %}
-                <span class="app-chip !h-7 !px-2.5 text-[11px] bg-sky-50 !text-sky-700"><svg class="icon-sm" aria-hidden="true"><use href="#i-users"/></svg>Staff Mode</span>
+                <button type="button" aria-haspopup="dialog" aria-expanded="false"
+                        data-genie-kind="admin"
+                        data-genie-title="Staff Mode"
+                        data-genie-eyebrow="Staff Session"
+                        data-genie-icon="#i-users"
+                        data-genie-metrics="tpl-genie-admin"
+                        data-genie-cta="{% url 'core:admin_reauth' %}"
+                        data-genie-cta-label="Open Admin Console"
+                        data-genie-cta-target="_blank"
+                        class="home-genie-trigger app-chip !h-7 !px-2.5 text-[11px] bg-sky-50 !text-sky-700"><svg class="icon-sm" aria-hidden="true"><use href="#i-users"/></svg>Staff Mode</button>
             {% endif %}
-                <a href="{% url 'labour:daily_activity' %}" class="home-activity-link app-chip !h-7 !px-2.5 text-[11px] no-underline"><span class="home-activity-emoji" aria-hidden="true">📊</span><svg class="icon-sm home-activity-icon" aria-hidden="true"><use href="#i-trend-up"/></svg>Daily Activity</a>
+                <button type="button" aria-haspopup="dialog" aria-expanded="false"
+                        data-genie-kind="daily"
+                        data-genie-title="Daily Activity"
+                        data-genie-eyebrow="Operations Pulse"
+                        data-genie-icon="#i-chart"
+                        data-genie-metrics="tpl-genie-daily"
+                        data-genie-cta="{% url 'labour:daily_activity' %}"
+                        data-genie-cta-label="Open Daily Activity"
+                        class="home-genie-trigger home-activity-link app-chip !h-7 !px-2.5 text-[11px] no-underline"><span class="home-activity-emoji" aria-hidden="true">📊</span><svg class="icon-sm home-activity-icon" aria-hidden="true"><use href="#i-trend-up"/></svg>Daily Activity</button>
             </div>
         </div>
         {% if not request.is_viewer %}
@@ -188,7 +214,7 @@
         {% endif %}
 
         <!-- SCROLL + FREEZE PANEL -->
-        <div id="dashTripScroll" class="max-h-[75vh] md:max-h-[560px] overflow-y-auto overscroll-contain scroll-smooth" data-skel-zone>
+        <div id="dashTripScroll" class="max-h-[75vh] md:max-h-[560px] overflow-y-auto overscroll-contain scroll-smooth"{% if trips %} data-skel-zone{% else %} data-skel-ignore{% endif %}>
 
             <!-- MOBILE TRIPS LIST -->
             <div class="md:hidden px-3" data-skel-list="a.block">
@@ -329,7 +355,7 @@
 <!-- QUICK-ACCESS CATEGORIES -->
 <div class="mb-4 md:mb-6 {% if from_date or to_date %}hidden md:block{% endif %}" data-animate>
     <h2 class="home-deck-label text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-3" data-home-mask>Quick Access by Transport Type</h2>
-    <div class="home-deck-grid grid grid-cols-2 md:grid-cols-5 gap-3" data-skel-zone>
+    <div class="home-deck-grid grid grid-cols-2 md:grid-cols-5 gap-3" data-skel-ignore>
 
         <a href="{% url 'trips:list' %}?category=hyva{% if from_date %}&from_date={{ from_date }}{% endif %}{% if to_date %}&to_date={{ to_date }}{% endif %}" class="home-deck-card home-tint-cobalt app-surface lift p-4 flex flex-col items-center text-center no-underline group" data-home-mask>
             <div class="home-deck-tile-mobile h-14 w-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-2.5 transition-transform group-hover:scale-110">
@@ -484,6 +510,62 @@
 
 {% endblock %}
 
+{% block modals %}
+<!-- Genie Effect Sheet (Admin / Staff Mode & Daily Activity) — shared desktop + mobile -->
+<div id="genie-modal" hidden role="dialog" aria-modal="true" aria-labelledby="genie-title" class="hm-fixed hm-inset-0 hm-z-50 hm-flex hm-items-center hm-justify-center hm-p-md">
+    <div id="genie-backdrop" class="genie-backdrop hm-fixed hm-inset-0 hm-bg-light-on-surface/35 hm-backdrop-blur-sm"></div>
+    <article id="genie-panel" class="genie-panel hm-relative hm-z-10 hm-w-full hm-max-w-sm hm-rounded-2xl hm-bg-light-surface-container-lowest hm-border hm-border-light-outline-variant/70 hm-shadow-[0_28px_60px_-14px_rgba(27,26,42,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] hm-p-xl hm-flex hm-flex-col hm-gap-lg">
+        <div class="hm-flex hm-items-start hm-justify-between hm-gap-md">
+            <div class="hm-flex hm-items-center hm-gap-sm">
+                <div id="genie-icon-wrap" data-kind="daily" class="hm-w-10 hm-h-10 hm-rounded-xl hm-flex hm-items-center hm-justify-center">
+                    <svg id="genie-icon" class="hm-w-5 hm-h-5" aria-hidden="true"><use href="#i-chart"/></svg>
+                </div>
+                <div class="hm-flex hm-flex-col">
+                    <span id="genie-eyebrow" class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">Operations Pulse</span>
+                    <h2 id="genie-title" class="hm-font-headline hm-text-title-lg hm-text-light-on-surface">Daily Activity</h2>
+                </div>
+            </div>
+            <button id="btn-genie-close" type="button" aria-label="Close panel" class="apple-press hm-w-8 hm-h-8 hm-rounded-full hm-bg-light-surface-container-low hm-text-light-on-surface-variant hm-flex hm-items-center hm-justify-center hm-border hm-border-light-outline-variant/60 hm-cursor-pointer">
+                <svg class="hm-w-4 hm-h-4" aria-hidden="true"><use href="#i-x"/></svg>
+            </button>
+        </div>
+
+        <div id="genie-body" class="hm-grid hm-grid-cols-2 hm-gap-sm"></div>
+
+        <a id="genie-cta" href="{% url 'labour:daily_activity' %}" class="apple-press hm-w-full hm-inline-flex hm-items-center hm-justify-center hm-gap-xs hm-px-lg hm-py-sm hm-rounded-full hm-bg-light-primary hm-text-light-on-primary hm-font-label hm-text-label-md hm-no-underline hm-shadow-[0_10px_24px_-6px_rgba(18,53,36,0.4)]">
+            <span id="genie-cta-label">Open Daily Activity</span>
+            <svg class="hm-w-4 hm-h-4" aria-hidden="true"><use href="#hm-i-arrow-right"/></svg>
+        </a>
+    </article>
+</div>
+
+<!-- Genie metric templates (server-rendered real data) -->
+<template id="tpl-genie-daily">
+    <div class="hm-rounded-xl hm-bg-light-surface-container-low hm-p-md hm-border hm-border-light-outline-variant/50 hm-flex hm-flex-col hm-gap-xs">
+        <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">Total Trips</span>
+        <span class="hm-font-mono hm-text-title-md hm-text-light-on-surface hm-tabular-nums">{{ total_trips }}</span>
+    </div>
+    <div class="hm-rounded-xl hm-bg-light-surface-container-low hm-p-md hm-border hm-border-light-outline-variant/50 hm-flex hm-flex-col hm-gap-xs">
+        <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">Billing</span>
+        <span class="hm-font-mono hm-text-title-md hm-text-light-on-surface hm-tabular-nums">{% inr_icon %}{{ total_revenue|inr:2 }}</span>
+    </div>
+    <div class="hm-rounded-xl hm-bg-light-surface-container-low hm-p-md hm-border hm-border-light-outline-variant/50 hm-flex hm-flex-col hm-gap-xs">
+        <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">Vehicles</span>
+        <span class="hm-font-mono hm-text-title-md hm-text-light-on-surface hm-tabular-nums">{{ vehicle_analytics|length }}</span>
+    </div>
+    <div class="hm-rounded-xl hm-bg-light-surface-container-low hm-p-md hm-border hm-border-light-outline-variant/50 hm-flex hm-flex-col hm-gap-xs">
+        <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">Labour</span>
+        <span class="hm-font-mono hm-text-title-md hm-text-light-on-surface hm-tabular-nums">{{ labour_count }}</span>
+    </div>
+</template>
+<template id="tpl-genie-admin">
+    <div class="hm-col-span-2 hm-rounded-xl hm-bg-light-surface-container-low hm-p-md hm-border hm-border-light-outline-variant/50 hm-flex hm-flex-col hm-gap-xs">
+        <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">Role</span>
+        <span class="hm-font-mono hm-text-title-md hm-text-light-on-surface">{% if is_admin_user %}Owner{% else %}Staff{% endif %}</span>
+    </div>
+</template>
+{% endblock %}
+
 {% block scripts %}
 <script>
 function clearDashboardFilter() {
@@ -573,5 +655,5 @@ function clearDashboardFilter() {
     }
 </script>
 <script src="{% static 'js/home-desktop.js' %}?v=20261224home1"></script>
-<script src="{% static 'js/home-mobile.js' %}?v=20261227mobile3"></script>
+<script src="{% static 'js/home-mobile.js' %}?v=20261227mobile4"></script>
 {% endblock %}

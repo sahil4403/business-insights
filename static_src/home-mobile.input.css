@@ -152,39 +152,44 @@ html[data-theme="dark"] {
 }
 
 /* ---------- #homeMobile scoped motion / genie / controls ---------- */
-#homeMobile {
+#homeMobile,
+#genie-modal {
     --apple-spring: cubic-bezier(0.22, 1, 0.36, 1);
     --apple-genie: cubic-bezier(0.16, 1, 0.3, 1);
     font-family: "Hanken Grotesk", sans-serif;
     -webkit-font-smoothing: antialiased;
 }
 
-#homeMobile [hidden] {
+#homeMobile [hidden],
+#genie-modal[hidden],
+#genie-modal [hidden] {
     display: none !important;
 }
 
-#homeMobile .apple-press {
+#homeMobile .apple-press,
+#genie-modal .apple-press {
     will-change: transform;
     transform: translateZ(0);
     transition: transform 280ms var(--apple-spring), box-shadow 280ms var(--apple-spring), background-color 200ms ease, opacity 200ms ease;
 }
 
-#homeMobile .apple-press:active {
+#homeMobile .apple-press:active,
+#genie-modal .apple-press:active {
     transform: scale(0.955) translateZ(0);
     transition-duration: 90ms;
 }
 
-#homeMobile .genie-backdrop {
+#genie-modal .genie-backdrop {
     opacity: 0;
     transition: opacity 320ms var(--apple-spring);
     will-change: opacity;
 }
 
-#homeMobile .genie-backdrop.is-open {
+#genie-modal .genie-backdrop.is-open {
     opacity: 1;
 }
 
-#homeMobile .genie-panel {
+#genie-modal .genie-panel {
     will-change: transform, opacity;
     transform-origin: var(--genie-origin-x, 50%) var(--genie-origin-y, 0%);
     transform: translate3d(var(--genie-dx, 0px), var(--genie-dy, -40px), 0) scaleX(0.14) scaleY(0.06);
@@ -192,17 +197,18 @@ html[data-theme="dark"] {
     transition: transform 460ms var(--apple-genie), opacity 260ms ease;
 }
 
-#homeMobile .genie-panel.is-open {
+#genie-modal .genie-panel.is-open {
     transform: translate3d(0, 0, 0) scaleX(1) scaleY(1);
     opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
     #homeMobile .apple-press,
-    #homeMobile .genie-backdrop,
-    #homeMobile .genie-panel,
     #homeMobile .range-indicator,
-    #homeMobile .date-panel-wrap {
+    #homeMobile .date-panel-wrap,
+    #genie-modal .apple-press,
+    #genie-modal .genie-backdrop,
+    #genie-modal .genie-panel {
         transition: none !important;
     }
 }
@@ -274,12 +280,12 @@ html[data-theme="dark"] {
 }
 
 /* Genie icon wrap colour by panel kind */
-#homeMobile #genie-icon-wrap[data-kind="admin"] {
+#genie-modal #genie-icon-wrap[data-kind="admin"] {
     background-color: rgb(var(--hm-light-secondary-container));
     color: rgb(var(--hm-light-on-secondary-container));
 }
 
-#homeMobile #genie-icon-wrap[data-kind="daily"] {
+#genie-modal #genie-icon-wrap[data-kind="daily"] {
     background-color: rgb(var(--hm-light-tertiary-container));
     color: rgb(var(--hm-light-on-tertiary-container));
 }
