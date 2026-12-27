@@ -314,13 +314,56 @@
         }
     }
 
+    function crossDocVtEngineOk() {
+        // Cross-document View Transitions ship: Chromium 126+, Safari/iOS 18.2+.
+        // onpagereveal alone is NOT a safe gate — Chrome 123-125 and Safari
+        // 18.0/18.1 can expose it (and same-doc VT) without cross-doc support,
+        // so a feature-only check sends those browsers down the VT path where
+        // nothing triggers and the user gets a plain navigation flash. Gate on
+        // engine version; anything unparseable -> false -> smooth fallback.
+        var ua = navigator.userAgent;
+        var m;
+        // iOS/iPadOS WebKit: engine tied to OS build; cross-doc from 18.2.
+        if (/iPhone|iPad|iPod/.test(ua)) {
+            m = /OS (\d+)[_.](\d+)/.exec(ua);
+            if (!m) return false;
+            return Number(m[1]) > 18 || (Number(m[1]) === 18 && Number(m[2]) >= 2);
+        }
+        // Desktop Safari (no Chromium token): Version/18.2+
+        if (/Safari\//.test(ua) && !/Chrome\/|Chromium\//.test(ua)) {
+            m = /Version\/(\d+)(?:\.(\d+))?/.exec(ua);
+            if (!m) return false;
+            return Number(m[1]) > 18 || (Number(m[1]) === 18 && Number(m[2] || 0) >= 2);
+        }
+        // Chromium (Chrome/Edge/Brave...): 126+
+        m = /Chrome\/(\d+)/.exec(ua);
+        if (!m) return false;
+        return Number(m[1]) >= 126;
+    }
+
     function supportsCrossDocVt() {
         try {
             if (typeof window.onpagereveal === 'undefined') return false;
-            return !!(window.CSS && CSS.supports && CSS.supports('view-transition-name: none'));
+            if (!(window.CSS && CSS.supports && CSS.supports('view-transition-name: none'))) return false;
+            return crossDocVtEngineOk();
         } catch (e) {
             return false;
         }
+    }
+
+    function isDebugVT() {
+        try {
+            if (window.__debugVT === true) return true;
+            if (sessionStorage.getItem('__sr_debug_vt') === '1') return true;
+            return /[?&]debugvt=1(?:&|$)/.test(window.location.search);
+        } catch (e) { return false; }
+    }
+    function dbgVT() {
+        if (!isDebugVT()) return;
+        try {
+            var args = ['[genie-nav]'].concat([].slice.call(arguments));
+            (console.debug || console.log).apply(console, args);
+        } catch (e) {}
     }
 
     function dailyActivityUrl() {
@@ -417,10 +460,12 @@
         panel.classList.remove('is-open');
         if (backdrop) backdrop.classList.remove('is-open');
         var finished = false;
+        var startedAt = Date.now();
         var go = function () {
             if (finished) return;
             finished = true;
             clearGenieNavWait();
+            dbgVT('fallback navigate now', { collapseMs: Date.now() - startedAt, href: href });
             window.location.href = href;
         };
         navTransitionHandler = function (e) {
@@ -440,7 +485,9 @@
         clearGenieCloseWait();
         clearGenieOpenFrames();
         pendingFocusTrigger = null;
-        if (supportsCrossDocVt() && !prefersReducedMotion()) setVtOptIn(true);
+        var vtPathReady = supportsCrossDocVt() && !prefersReducedMotion();
+        if (vtPathReady) setVtOptIn(true);
+        dbgVT('genie open', { vtPath: vtPathReady, optin: (document.getElementById('pt-optin') || {}).media || 'missing' });
         prefetchDailyActivity();
         if (activeTrigger && activeTrigger !== trigger) {
             activeTrigger.setAttribute('aria-expanded', 'false');
@@ -520,15 +567,18 @@
             }
             if (prefersReducedMotion()) {
                 setVtOptIn(false);
+                dbgVT('cta click -> reduced motion: instant navigation');
                 return;
             }
             if (supportsCrossDocVt()) {
                 // Normal anchor navigation -> browser cross-document View Transition.
                 setGenieNavFlag('vt');
                 markVtNavClass();
+                dbgVT('cta click -> VT path', { optin: (document.getElementById('pt-optin') || {}).media || 'missing' });
                 return;
             }
             e.preventDefault();
+            dbgVT('cta click -> fallback collapse');
             navigateWithGenieCollapse(cta.href);
         });
         cta.addEventListener('pointerenter', function () {
@@ -560,6 +610,15 @@
     window.addEventListener('pagehide', disarmVtOnLeave);
 
     prefetchDailyActivity();
+
+    dbgVT('init', {
+        ua: navigator.userAgent,
+        engineOk: crossDocVtEngineOk(),
+        crossDoc: supportsCrossDocVt(),
+        onpagereveal: typeof window.onpagereveal,
+        cssVt: !!(window.CSS && CSS.supports && CSS.supports('view-transition-name: none')),
+        optin: (document.getElementById('pt-optin') || {}).media || 'missing'
+    });
 
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && modal && !modal.hidden) {

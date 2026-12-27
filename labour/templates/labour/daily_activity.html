@@ -29,6 +29,11 @@
         if (reduced) { disableOptIn(); return; }
         var root = document.documentElement;
         var supportsVt = typeof window.onpagereveal !== 'undefined';
+        var optinAtArrival = optin ? optin.media : 'missing';
+        try {
+            var dbg = (new URLSearchParams(window.location.search).get('debugvt') === '1') || sessionStorage.getItem('__sr_debug_vt') === '1' || window.__debugVT === true;
+            if (dbg) console.debug('[genie-nav] arrival', { mode: mode, optinAtArrival: optinAtArrival, reduced: reduced, supportsVtReveal: supportsVt });
+        } catch (e) {}
         if (mode === 'vt' && supportsVt) {
             // Opt-in sheet stays active for the incoming cross-doc VT; switch it
             // off as soon as the transition finishes so outgoing navigations
