@@ -1,0 +1,165 @@
+/* ============================================================
+   PAGE TRANSITION — Dashboard genie modal -> Daily Activity only.
+   Loaded only by core/dashboard.html and labour/daily_activity.html;
+   never globally from base.html.
+
+   1. Cross-document View Transitions (Chrome 126+, Safari 18.2+)
+      Lambda-scoped to this navigation via html.vt-genie-nav.
+      The cross-document opt-in rule lives in page-transition-optin.css so
+      it stays inactive except during the genie -> Daily Activity handoff.
+   2. Fallback (no cross-doc VT): reverse-genie collapse ~280ms.
+   3. Fallback Daily Activity entry: fade + 12px rise ~320ms,
+      only when html.da-genie-enter was flagged by sessionStorage.
+   ============================================================ */
+
+/* ---- Shared element names (only during genie -> Daily Activity) ---- */
+@media (min-width: 768px) {
+    html.vt-genie-nav body.home-desktop .lq-nav,
+    html.vt-genie-nav body.daily-activity .lq-nav {
+        view-transition-name: site-header;
+    }
+}
+
+@media (max-width: 767px) {
+    html.vt-genie-nav body.home-mobile-page #mHeader,
+    html.vt-genie-nav body.daily-activity #scroll-topbar {
+        view-transition-name: site-header;
+    }
+}
+
+/* Old page: open genie panel only. New page: Daily Activity main content. */
+html.vt-genie-nav #genie-modal:not([hidden]) #genie-panel {
+    view-transition-name: page-content;
+}
+
+html.vt-genie-nav body.daily-activity .da-page {
+    view-transition-name: page-content;
+}
+
+/* During the VT handoff, keep Daily Activity content painted at its final
+   state so the new-page snapshot is complete (base entrance animations
+   would otherwise capture at opacity 0). */
+html.vt-genie-nav body.daily-activity .da-page [data-animate],
+html.vt-genie-nav body.daily-activity .da-page [data-reveal] {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+}
+
+/* ---- Cross-document View Transition timing ---- */
+::view-transition-group(page-content) {
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(page-content) {
+    animation: pt-content-out 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    mix-blend-mode: normal;
+}
+
+::view-transition-new(page-content) {
+    animation: pt-content-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    mix-blend-mode: normal;
+}
+
+::view-transition-group(site-header) {
+    animation-duration: 320ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(site-header) {
+    animation: pt-header-out 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    mix-blend-mode: normal;
+}
+
+::view-transition-new(site-header) {
+    animation: pt-header-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    mix-blend-mode: normal;
+}
+
+@keyframes pt-header-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@keyframes pt-header-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Backdrop + page root cross-fade: 200ms */
+::view-transition-old(root) {
+    animation: pt-root-out 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-new(root) {
+    animation: pt-root-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pt-root-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@keyframes pt-root-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes pt-content-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@keyframes pt-content-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- Fallback: reverse-genie collapse before hard navigation (~280ms) ---- */
+#genie-modal.is-navigating .genie-panel {
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+}
+
+#genie-modal.is-navigating .genie-backdrop {
+    transition: opacity 200ms ease;
+}
+
+/* ---- Fallback: Daily Activity entry after genie collapse (~320ms) ----
+   Only applied when the navigation flag set html.da-genie-enter. */
+html.da-genie-enter body.daily-activity .da-page {
+    animation: pt-da-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html.da-genie-enter body.daily-activity .da-page [data-animate],
+html.da-genie-enter body.daily-activity .da-page [data-reveal] {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+}
+
+@keyframes pt-da-enter {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- Reduced motion: all transition/entry animations off ---- */
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-image-pair(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+
+    html.da-genie-enter body.daily-activity .da-page {
+        animation: none !important;
+    }
+
+    #genie-modal.is-navigating .genie-panel,
+    #genie-modal.is-navigating .genie-backdrop {
+        transition: none !important;
+    }
+}

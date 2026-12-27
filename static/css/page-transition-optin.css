@@ -1,0 +1,9 @@
+/* Cross-document View Transition opt-in — genie modal -> Daily Activity only.
+   Loaded with media="not all" by dashboard.html and daily_activity.html.
+   JS enables it (media="all") only for the genie CTA navigation / VT arrival
+   and disables it after the transition, so other navigations on both pages
+   stay plain browser navigations (no aborted VT attempts). */
+
+@view-transition {
+    navigation: auto;
+}

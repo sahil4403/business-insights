@@ -192,6 +192,14 @@
     var openRaf2 = 0;
     var scrollLockApplied = false;
     var GENIE_CLOSE_FALLBACK_MS = 520;
+    var GENIE_NAV_KEY = '__sr_genie_da_nav';
+    var GENIE_NAV_FALLBACK_MS = 360;
+    var navigating = false;
+    var navTimer = null;
+    var navTransitionHandler = null;
+    var vtClassTimer = null;
+    var vtNavPending = false;
+    var prefetchInflight = {};
 
     function setGenieIcon(ref) {
         if (!iconUse) return;
@@ -284,8 +292,10 @@
 
     function finishGenieClose() {
         clearGenieCloseWait();
+        setVtOptIn(false);
         if (!modal || modal.hidden) return;
         modal.hidden = true;
+        modal.classList.remove('is-navigating');
         if (panel) panel.classList.remove('is-open');
         if (backdrop) backdrop.classList.remove('is-open');
         lockScroll(false);
@@ -296,11 +306,142 @@
         }
     }
 
+    function prefersReducedMotion() {
+        try {
+            return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        } catch (e) {
+            return reducedMotion;
+        }
+    }
+
+    function supportsCrossDocVt() {
+        try {
+            if (typeof window.onpagereveal === 'undefined') return false;
+            return !!(window.CSS && CSS.supports && CSS.supports('view-transition-name: none'));
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function dailyActivityUrl() {
+        var daily = document.querySelector('[data-genie-kind="daily"]');
+        var raw = daily ? (daily.getAttribute('data-genie-cta') || '') : '';
+        if (!raw && cta && !cta.getAttribute('target')) raw = cta.getAttribute('href') || '';
+        if (!raw) return '';
+        try {
+            var u = new URL(raw, window.location.href);
+            return u.origin === window.location.origin ? u.href : '';
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function prefetchDailyActivity() {
+        if (typeof window.fetch !== 'function') return;
+        var href = dailyActivityUrl();
+        if (!href || prefetchInflight[href]) return;
+        prefetchInflight[href] = true;
+        var done = function () { prefetchInflight[href] = false; };
+        try {
+            var p = window.fetch(href, {
+                method: 'GET',
+                credentials: 'same-origin',
+                headers: { 'X-SR-Prefetch': '1' }
+            });
+            if (p && p.then) p.then(done, done);
+            else done();
+        } catch (e) {
+            done();
+        }
+    }
+
+    function setGenieNavFlag(mode) {
+        try { sessionStorage.setItem(GENIE_NAV_KEY, mode + ':' + Date.now()); } catch (e) {}
+    }
+
+    function setVtOptIn(enabled) {
+        var link = document.getElementById('pt-optin');
+        if (!link) return;
+        var want = enabled ? 'all' : 'not all';
+        if (link.media !== want) link.media = want;
+    }
+
+    function clearVtNavClass() {
+        if (vtClassTimer) {
+            clearTimeout(vtClassTimer);
+            vtClassTimer = null;
+        }
+        vtNavPending = false;
+        document.documentElement.classList.remove('vt-genie-nav');
+        setVtOptIn(false);
+    }
+
+    function markVtNavClass() {
+        if (vtClassTimer) {
+            clearTimeout(vtClassTimer);
+            vtClassTimer = null;
+        }
+        document.documentElement.classList.remove('vt-genie-nav');
+        document.documentElement.classList.add('vt-genie-nav');
+        vtNavPending = true;
+        setVtOptIn(true);
+        vtClassTimer = setTimeout(clearVtNavClass, 1500);
+    }
+
+    function clearGenieNavWait() {
+        if (navTimer) {
+            clearTimeout(navTimer);
+            navTimer = null;
+        }
+        if (navTransitionHandler && panel) {
+            panel.removeEventListener('transitionend', navTransitionHandler);
+            navTransitionHandler = null;
+        }
+    }
+
+    function navigateWithGenieCollapse(href) {
+        if (!modal || !panel) {
+            window.location.href = href;
+            return;
+        }
+        navigating = true;
+        clearVtNavClass();
+        setGenieNavFlag('fallback');
+        clearGenieOpenFrames();
+        clearGenieCloseWait();
+        clearGenieNavWait();
+        if (activeTrigger) activeTrigger.setAttribute('aria-expanded', 'false');
+        activeTrigger = null;
+        pendingFocusTrigger = null;
+        modal.classList.add('is-navigating');
+        panel.classList.remove('is-open');
+        if (backdrop) backdrop.classList.remove('is-open');
+        var finished = false;
+        var go = function () {
+            if (finished) return;
+            finished = true;
+            clearGenieNavWait();
+            window.location.href = href;
+        };
+        navTransitionHandler = function (e) {
+            if (e.target !== panel || e.propertyName !== 'transform') return;
+            go();
+        };
+        panel.addEventListener('transitionend', navTransitionHandler);
+        navTimer = setTimeout(go, GENIE_NAV_FALLBACK_MS);
+    }
+
     function openGenie(trigger) {
         if (!modal || !panel) return;
+        navigating = false;
+        clearGenieNavWait();
+        clearVtNavClass();
+        modal.classList.remove('is-navigating');
         clearGenieCloseWait();
         clearGenieOpenFrames();
         pendingFocusTrigger = null;
+        if (supportsCrossDocVt() && !prefersReducedMotion()) setVtOptIn(true);
+        prefetchDailyActivity();
         if (activeTrigger && activeTrigger !== trigger) {
             activeTrigger.setAttribute('aria-expanded', 'false');
         }
@@ -335,7 +476,8 @@
     }
 
     function closeGenie() {
-        if (!modal || modal.hidden) return;
+        if (!modal || modal.hidden || navigating) return;
+        setVtOptIn(false);
         clearGenieOpenFrames();
         clearGenieCloseWait();
         var wasOpen = !!(panel && panel.classList.contains('is-open'));
@@ -364,6 +506,60 @@
 
     if (closeBtn) closeBtn.addEventListener('click', closeGenie);
     if (backdrop) backdrop.addEventListener('click', closeGenie);
+
+    if (cta) {
+        cta.addEventListener('click', function (e) {
+            if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            var target = (cta.getAttribute('target') || '').toLowerCase();
+            if (target && target !== '_self') return;
+            var rawHref = cta.getAttribute('href') || '';
+            if (!rawHref || rawHref === '#') return;
+            if (navigating) {
+                e.preventDefault();
+                return;
+            }
+            if (prefersReducedMotion()) {
+                setVtOptIn(false);
+                return;
+            }
+            if (supportsCrossDocVt()) {
+                // Normal anchor navigation -> browser cross-document View Transition.
+                setGenieNavFlag('vt');
+                markVtNavClass();
+                return;
+            }
+            e.preventDefault();
+            navigateWithGenieCollapse(cta.href);
+        });
+        cta.addEventListener('pointerenter', function () {
+            if (!cta.getAttribute('target')) prefetchDailyActivity();
+        });
+        cta.addEventListener('focus', function () {
+            if (!cta.getAttribute('target')) prefetchDailyActivity();
+        });
+    }
+
+    window.addEventListener('pageshow', function (e) {
+        if (!e.persisted) return;
+        clearVtNavClass();
+        clearGenieNavWait();
+        if (modal) modal.classList.remove('is-navigating');
+        if (navigating) {
+            navigating = false;
+            finishGenieClose();
+        }
+    });
+
+    function disarmVtOnLeave() {
+        // Leaving the page without the CTA click (e.g. browser Back while the
+        // genie is open) must not carry the VT opt-in into an unrelated nav.
+        if (vtNavPending) return;
+        setVtOptIn(false);
+    }
+    window.addEventListener('beforeunload', disarmVtOnLeave);
+    window.addEventListener('pagehide', disarmVtOnLeave);
+
+    prefetchDailyActivity();
 
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && modal && !modal.hidden) {

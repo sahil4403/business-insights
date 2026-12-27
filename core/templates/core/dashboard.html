@@ -10,6 +10,8 @@
 {% block head %}
 <link rel="stylesheet" href="{% static 'css/home-desktop.css' %}?v=20261227home3">
 <link rel="stylesheet" href="{% static 'css/home-mobile.css' %}?v=20261227mobile4">
+<link rel="stylesheet" href="{% static 'css/page-transition.css' %}?v=20261227pt1">
+<link rel="stylesheet" id="pt-optin" href="{% static 'css/page-transition-optin.css' %}?v=20261227pt1" media="not all">
 {% endblock %}
 
 {% block scrolltopbar %}
@@ -532,7 +534,7 @@
 
         <div id="genie-body" class="hm-grid hm-grid-cols-2 hm-gap-sm"></div>
 
-        <a id="genie-cta" href="{% url 'labour:daily_activity' %}" class="apple-press hm-w-full hm-inline-flex hm-items-center hm-justify-center hm-gap-xs hm-px-lg hm-py-sm hm-rounded-full hm-bg-light-primary hm-text-light-on-primary hm-font-label hm-text-label-md hm-no-underline hm-shadow-[0_10px_24px_-6px_rgba(18,53,36,0.4)]">
+        <a id="genie-cta" href="{% url 'labour:daily_activity' %}" data-no-skeleton class="apple-press hm-w-full hm-inline-flex hm-items-center hm-justify-center hm-gap-xs hm-px-lg hm-py-sm hm-rounded-full hm-bg-light-primary hm-text-light-on-primary hm-font-label hm-text-label-md hm-no-underline hm-shadow-[0_10px_24px_-6px_rgba(18,53,36,0.4)]">
             <span id="genie-cta-label">Open Daily Activity</span>
             <svg class="hm-w-4 hm-h-4" aria-hidden="true"><use href="#hm-i-arrow-right"/></svg>
         </a>
@@ -658,5 +660,5 @@ function clearDashboardFilter() {
     }
 </script>
 <script src="{% static 'js/home-desktop.js' %}?v=20261227home3"></script>
-<script src="{% static 'js/home-mobile.js' %}?v=20261227mobile4"></script>
+<script src="{% static 'js/home-mobile.js' %}?v=20261227mobile5"></script>
 {% endblock %}

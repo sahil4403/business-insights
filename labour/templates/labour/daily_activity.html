@@ -7,6 +7,71 @@
 
 {% block head %}
 <link rel="stylesheet" href="{% static 'css/daily-activity.css' %}?v=20261225da11">
+<link rel="stylesheet" href="{% static 'css/page-transition.css' %}?v=20261227pt1">
+<link rel="stylesheet" id="pt-optin" href="{% static 'css/page-transition-optin.css' %}?v=20261227pt1">
+<script>
+(function () {
+    var optin = document.getElementById('pt-optin');
+    function disableOptIn() {
+        if (optin) optin.media = 'not all';
+    }
+    try {
+        var KEY = '__sr_genie_da_nav';
+        var raw = sessionStorage.getItem(KEY);
+        if (!raw) { disableOptIn(); return; }
+        sessionStorage.removeItem(KEY);
+        var parts = String(raw).split(':');
+        var mode = parts[0] || '';
+        var at = Number(parts[1] || 0);
+        if (!at || Date.now() - at > 15000) { disableOptIn(); return; }
+        var reduced = false;
+        try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+        if (reduced) { disableOptIn(); return; }
+        var root = document.documentElement;
+        var supportsVt = typeof window.onpagereveal !== 'undefined';
+        if (mode === 'vt' && supportsVt) {
+            // Opt-in sheet stays active for the incoming cross-doc VT; switch it
+            // off as soon as the transition finishes so outgoing navigations
+            // (to pages without VT opt-in) stay plain navigations.
+            if (optin && optin.media !== 'all') optin.media = 'all';
+            root.classList.add('vt-genie-nav');
+            var cleared = false;
+            var clearVt = function () {
+                if (cleared) return;
+                cleared = true;
+                root.classList.remove('vt-genie-nav');
+                root.removeAttribute('data-anim-pending');
+                disableOptIn();
+            };
+            window.addEventListener('pagereveal', function (e) {
+                var t = e && e.viewTransition;
+                if (t && t.finished && typeof t.finished.then === 'function') {
+                    t.finished.then(clearVt, clearVt);
+                } else {
+                    clearVt();
+                }
+            });
+            setTimeout(clearVt, 1000);
+            return;
+        }
+        disableOptIn();
+        root.classList.add('da-genie-enter');
+        var enterCleared = false;
+        var clearEnter = function () {
+            if (enterCleared) return;
+            enterCleared = true;
+            root.classList.remove('da-genie-enter');
+            root.removeAttribute('data-anim-pending');
+        };
+        document.addEventListener('animationend', function (e) {
+            if (e.target && e.target.classList && e.target.classList.contains('da-page')) clearEnter();
+        });
+        setTimeout(clearEnter, 700);
+    } catch (e) {
+        disableOptIn();
+    }
+})();
+</script>
 {% endblock %}
 
 {% block scrolltopbar %}
