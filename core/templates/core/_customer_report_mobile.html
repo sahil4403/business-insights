@@ -1,0 +1,336 @@
+{% load money_tags %}
+<!-- ============================================================
+     MOBILE CUSTOMER REPORT (<768px only) — V2 mockup translated
+     No CDN, local fonts, SVG sprite icons, real Django URLs/data.
+     ============================================================ -->
+
+<!-- Extra local SVG symbols used only by this mobile customer report -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="hm-i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+    <symbol id="hm-i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></symbol>
+    <symbol id="hm-i-badge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-1.5 1.5-2 3-2s2.5.5 3 2"/><path d="M14 9h4M14 13h4"/></symbol>
+    <symbol id="hm-i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="hm-i-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol>
+    <symbol id="hm-i-domain" viewBox="0 0 24 24" fill="currentColor"><path d="M4 21V7l8-4 8 4v14H4Zm5-3h2v-2H9v2Zm4 0h2v-2h-2v2Zm-4-4h2v-2H9v2Zm4 0h2v-2h-2v2Zm-4-4h2V8H9v2Zm4 0h2V8h-2v2Z"/></symbol>
+    <symbol id="hm-i-tune" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></symbol>
+    <symbol id="hm-i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/></symbol>
+    <symbol id="hm-i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+</svg>
+
+<div id="crMobile" class="home-mobile-shell hm-bg-light-background hm-text-light-on-surface hm-font-body" data-total-count="{{ customer_count }}">
+    <div id="crShell" class="hm-flex hm-flex-col hm-min-h-0">
+
+        <!-- Compact Translucent Mobile Top Bar -->
+        <header id="crHeader" class="hm-z-30 hm-px-md hm-pt-md">
+            <div class="hm-rounded-xl hm-bg-light-surface-container-lowest/90 hm-backdrop-blur-md hm-border hm-border-light-outline-variant/60 hm-shadow-[0_10px_28px_-10px_rgba(27,26,42,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] hm-px-md hm-py-sm hm-flex hm-items-center hm-justify-between hm-gap-sm">
+                <a href="{% url 'core:dashboard' %}" class="hm-flex hm-items-center hm-gap-sm hm-min-w-0 hm-no-underline">
+                    <div class="hm-w-9 hm-h-9 hm-shrink-0 hm-rounded-md hm-bg-gradient-to-br hm-from-light-secondary hm-to-light-tertiary hm-text-light-on-secondary hm-flex hm-items-center hm-justify-center hm-shadow-[0_6px_14px_-4px_rgba(0,104,116,0.45),inset_0_1px_1px_rgba(255,255,255,0.4)]">
+                        <svg class="hm-w-5 hm-h-5" aria-hidden="true"><use href="#hm-i-domain"/></svg>
+                    </div>
+                    <div class="hm-flex hm-flex-col hm-min-w-0">
+                        <span class="hm-font-headline hm-text-title-md hm-text-light-on-surface hm-leading-tight hm-truncate">Shri Raj</span>
+                        <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant hm-truncate">Materials Supplier</span>
+                    </div>
+                </a>
+
+                <div class="hm-flex hm-items-center hm-gap-xs hm-shrink-0">
+                    <button type="button" onclick="__toggleTheme()" title="Dark mode on/off" aria-label="Toggle dark mode" class="theme-toggle-btn apple-press hm-inline-flex hm-items-center hm-justify-center hm-w-8 hm-h-8 hm-rounded-full hm-bg-light-surface-container-lowest hm-text-light-on-surface-variant hm-border hm-border-light-outline-variant hm-shadow-[0_3px_8px_-2px_rgba(27,26,42,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] hm-cursor-pointer">
+                        <svg class="theme-icon-moon hm-w-4 hm-h-4" aria-hidden="true"><use href="#hm-i-moon"/></svg>
+                        <svg class="theme-icon-sun hm-w-4 hm-h-4" aria-hidden="true"><use href="#hm-i-sun"/></svg>
+                    </button>
+                    {% if user.is_superuser %}
+                    <a href="{% url 'staff_manage' %}" aria-label="Staff" class="apple-press hm-inline-flex hm-items-center hm-justify-center hm-w-8 hm-h-8 hm-rounded-full hm-bg-light-surface-container-lowest hm-text-light-on-surface-variant hm-border hm-border-light-outline-variant hm-shadow-[0_3px_8px_-2px_rgba(27,26,42,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] hm-no-underline">
+                        <svg class="hm-w-4 hm-h-4" aria-hidden="true"><use href="#hm-i-badge"/></svg>
+                    </a>
+                    {% endif %}
+                    {% if not request.is_viewer %}
+                    <a href="{% url 'core:admin_reauth' %}" target="_blank" rel="noopener" aria-label="Admin settings" class="apple-press hm-inline-flex hm-items-center hm-justify-center hm-w-8 hm-h-8 hm-rounded-full hm-bg-light-surface-container-lowest hm-text-light-on-surface-variant hm-border hm-border-light-outline-variant hm-shadow-[0_3px_8px_-2px_rgba(27,26,42,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] hm-no-underline">
+                        <svg class="hm-w-4 hm-h-4" aria-hidden="true"><use href="#i-settings"/></svg>
+                    </a>
+                    {% endif %}
+                    <form method="post" action="{% url 'authentication:logout' %}" class="hm-m-0 hm-p-0 hm-flex">{% csrf_token %}
+                        <button type="submit" aria-label="Logout" class="apple-press hm-inline-flex hm-items-center hm-justify-center hm-w-8 hm-h-8 hm-rounded-full hm-bg-light-error-container/70 hm-text-light-on-error-container hm-border-0 hm-cursor-pointer">
+                            <svg class="hm-w-4 hm-h-4" aria-hidden="true"><use href="#i-logout"/></svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Mobile Customer Report Workspace -->
+        <main id="crScroll" class="hm-w-full">
+            <div id="crScrollInner" class="hm-flex hm-flex-col hm-gap-md">
+
+                <!-- Deep Forest Green Executive Summary Banner -->
+                <section aria-labelledby="cr-page-title" class="hm-flex hm-flex-col hm-gap-sm">
+                    <article class="hm-rounded-2xl hm-bg-gradient-to-br hm-from-light-primary hm-to-light-primary-container hm-text-light-on-primary hm-p-lg hm-shadow-[0_18px_38px_-12px_rgba(18,53,36,0.45),inset_0_1px_0_rgba(255,255,255,0.18)] hm-flex hm-flex-col hm-gap-md">
+                        <div class="hm-flex hm-items-center hm-justify-between hm-gap-sm">
+                            <a id="btn-back-dashboard" href="{% url 'core:dashboard' %}" data-no-skeleton class="apple-press hm-inline-flex hm-items-center hm-gap-xs hm-pl-xs hm-pr-md hm-py-xs hm-rounded-full hm-bg-light-surface-container-lowest hm-text-light-primary hm-shadow-[0_6px_16px_-4px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] hm-font-label hm-text-label-sm hm-no-underline">
+                                <span class="cr-back-arrow hm-w-5 hm-h-5 hm-rounded-full hm-bg-light-primary/10 hm-text-light-primary hm-flex hm-items-center hm-justify-center">
+                                    <svg class="hm-w-3.5 hm-h-3.5" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+                                </span>
+                                <span>Back to Dashboard</span>
+                            </a>
+                            <span id="customer-count-badge" class="hm-inline-flex hm-items-center hm-gap-xs hm-px-sm hm-py-xs hm-rounded-full hm-bg-light-on-primary/15 hm-text-light-on-primary-container hm-border hm-border-light-on-primary/20 hm-font-mono hm-text-label-sm hm-tabular-nums">
+                                <span>{{ customer_count }} Customers</span>
+                            </span>
+                        </div>
+
+                        <div class="hm-flex hm-flex-col hm-gap-xs">
+                            <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-primary-container">Customer Report · Total Outstanding</span>
+                            <h1 id="cr-page-title" class="hm-font-headline hm-text-display-lg hm-tabular-nums hm-text-light-on-primary hm-leading-tight">
+                                ₹<span id="hero-outstanding-count" data-count-to="{{ total_outstanding }}">{{ total_outstanding|inr:0 }}</span>
+                            </h1>
+                            <p class="hm-font-body hm-text-body-md hm-text-light-on-primary-container">
+                                Revenue ₹<span class="count-up-decimal hm-tabular-nums" data-count-to="{{ revenue_lakh }}">{{ revenue_lakh }}</span>L · Received ₹<span class="count-up-decimal hm-tabular-nums" data-count-to="{{ received_lakh }}">{{ received_lakh }}</span>L
+                            </p>
+                        </div>
+
+                        <!-- Compact Filter (Downward Drawer) & Export (Genie Sheet) Triggers -->
+                        <div class="hm-grid hm-grid-cols-2 hm-gap-sm hm-pt-xs">
+                            <button id="btn-open-filter" type="button" aria-expanded="false" aria-controls="inline-filter-drawer" class="apple-press hm-inline-flex hm-items-center hm-justify-center hm-gap-xs hm-px-md hm-py-sm hm-rounded-full hm-bg-light-on-primary hm-text-light-primary hm-font-label hm-text-label-md hm-shadow-[0_6px_16px_-4px_rgba(0,0,0,0.25)] hm-border-0 hm-cursor-pointer">
+                                <svg class="hm-w-4 hm-h-4" aria-hidden="true"><use href="#hm-i-tune"/></svg>
+                                <span>Filter &amp; Range</span>
+                                <svg class="chevron-spin hm-w-4 hm-h-4" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                            </button>
+                            <button id="btn-open-export" type="button" aria-haspopup="dialog" class="apple-press hm-inline-flex hm-items-center hm-justify-center hm-gap-xs hm-px-md hm-py-sm hm-rounded-full hm-bg-light-on-primary/15 hm-text-light-on-primary hm-border hm-border-light-on-primary/25 hm-font-label hm-text-label-md hm-cursor-pointer">
+                                <svg class="hm-w-4 hm-h-4" aria-hidden="true"><use href="#hm-i-share"/></svg>
+                                <span>Export</span>
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- Smooth Downward Expanding Filter & Range Drawer -->
+                    <div id="inline-filter-drawer" class="filter-drawer" aria-hidden="true">
+                        <div class="filter-drawer-inner">
+                            <form id="inline-filter-form" method="get" action="{% url 'core:customer_report' %}" class="hm-rounded-2xl hm-bg-light-surface-container-lowest hm-border hm-border-light-outline-variant/70 hm-shadow-[0_14px_30px_-12px_rgba(18,53,36,0.14)] hm-p-md hm-flex hm-flex-col hm-gap-sm">
+                                {% if search %}<input type="hidden" name="search" value="{{ search }}">{% endif %}
+                                <div class="hm-grid hm-grid-cols-2 hm-gap-sm">
+                                    <label class="hm-flex hm-flex-col hm-gap-xs" for="filter-from-date">
+                                        <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">From Date</span>
+                                        <input id="filter-from-date" name="from_date" type="date" value="{{ from_date }}" class="hm-w-full hm-rounded-lg hm-bg-light-surface-container-low hm-border hm-border-light-outline-variant hm-px-sm hm-py-xs hm-font-mono hm-text-label-md hm-tabular-nums hm-text-light-on-surface">
+                                    </label>
+                                    <label class="hm-flex hm-flex-col hm-gap-xs" for="filter-to-date">
+                                        <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">To Date</span>
+                                        <input id="filter-to-date" name="to_date" type="date" value="{{ to_date }}" class="hm-w-full hm-rounded-lg hm-bg-light-surface-container-low hm-border hm-border-light-outline-variant hm-px-sm hm-py-xs hm-font-mono hm-text-label-md hm-tabular-nums hm-text-light-on-surface">
+                                    </label>
+                                </div>
+                                <div class="hm-grid hm-grid-cols-2 hm-gap-sm">
+                                    <label class="hm-flex hm-flex-col hm-gap-xs" for="filter-min-amount">
+                                        <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">Min (<span class="hm-font-body">₹</span>)</span>
+                                        <input id="filter-min-amount" name="min_amount" type="number" step="0.01" inputmode="decimal" value="{{ min_amount }}" placeholder="Min ₹" class="hm-w-full hm-rounded-lg hm-bg-light-surface-container-low hm-border hm-border-light-outline-variant hm-px-sm hm-py-xs hm-font-body hm-text-body-md hm-tabular-nums hm-text-light-on-surface">
+                                    </label>
+                                    <label class="hm-flex hm-flex-col hm-gap-xs" for="filter-max-amount">
+                                        <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">Max (<span class="hm-font-body">₹</span>)</span>
+                                        <input id="filter-max-amount" name="max_amount" type="number" step="0.01" inputmode="decimal" value="{{ max_amount }}" placeholder="Max ₹" class="hm-w-full hm-rounded-lg hm-bg-light-surface-container-low hm-border hm-border-light-outline-variant hm-px-sm hm-py-xs hm-font-body hm-text-body-md hm-tabular-nums hm-text-light-on-surface">
+                                    </label>
+                                </div>
+                                <div class="hm-grid hm-grid-cols-2 hm-gap-sm hm-pt-xs">
+                                    <button id="btn-apply-inline-filter" type="submit" class="apple-press hm-py-xs hm-min-h-[40px] hm-rounded-full hm-bg-light-primary hm-text-light-on-primary hm-font-label hm-text-label-md hm-border-0 hm-cursor-pointer">Apply Filter</button>
+                                    <a id="btn-reset-inline-filter" href="{% url 'core:customer_report' %}" class="apple-press hm-py-xs hm-min-h-[40px] hm-rounded-full hm-bg-light-surface-container-low hm-text-light-on-surface hm-border hm-border-light-outline-variant hm-font-label hm-text-label-md hm-flex hm-items-center hm-justify-center hm-no-underline">Reset</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Live Feedback Toast -->
+                <div id="save-feedback-pill" hidden role="status" aria-live="polite" class="hm-inline-flex hm-items-center hm-gap-xs hm-px-md hm-py-xs hm-rounded-full hm-bg-success hm-text-on-success hm-shadow-[0_10px_24px_-6px_rgba(21,128,61,0.45)] hm-self-start">
+                    <svg class="hm-w-4 hm-h-4" aria-hidden="true"><use href="#i-check-circle"/></svg>
+                    <span id="save-feedback-text" class="hm-font-label hm-text-label-md">Ledger synced</span>
+                </div>
+
+                <!-- Click-to-Expand Search Pill + Smooth Sliding A-Z / Z-A Control -->
+                <section aria-label="Search and sort customers" class="hm-flex hm-items-center hm-justify-between hm-gap-sm">
+                    <div id="search-shell" class="search-shell hm-flex hm-items-center hm-rounded-xl hm-bg-light-surface-container-lowest hm-border hm-border-light-outline-variant/70 hm-shadow-[0_4px_12px_-4px_rgba(27,26,42,0.06)] hm-overflow-hidden">
+                        <button id="btn-search-toggle" type="button" aria-expanded="false" class="apple-press hm-inline-flex hm-items-center hm-gap-xs hm-px-md hm-py-sm hm-text-light-on-surface hm-font-label hm-text-label-md hm-border-0 hm-bg-transparent hm-cursor-pointer">
+                            <svg class="hm-w-4 hm-h-4 hm-text-light-primary" aria-hidden="true"><use href="#i-search"/></svg>
+                            <span id="search-toggle-label">Search</span>
+                        </button>
+                        <div id="search-input-wrap" hidden class="hm-flex-1 hm-flex hm-items-center hm-pr-xs hm-min-w-0">
+                            <input id="customer-search-input" type="text" placeholder="Search customer..." autocomplete="off" enterkeyhint="search" class="hm-w-full hm-min-w-0 hm-border-0 hm-bg-transparent hm-py-sm hm-pl-xs hm-pr-xs hm-font-body hm-text-body-md hm-text-light-on-surface hm-outline-none">
+                            <button id="btn-search-close" type="button" aria-label="Close search" class="apple-press hm-w-7 hm-h-7 hm-rounded-full hm-bg-light-surface-container-low hm-text-light-on-surface-variant hm-flex hm-items-center hm-justify-center hm-shrink-0 hm-border-0 hm-cursor-pointer">
+                                <svg class="hm-w-4 hm-h-4" aria-hidden="true"><use href="#hm-i-close"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="sort-seg-control" data-active="{% if selected_sort == 'desc' %}za{% else %}az{% endif %}" class="seg-control hm-p-xs hm-rounded-xl hm-bg-light-surface-container-lowest hm-border hm-border-light-outline-variant/70 hm-shadow-[0_4px_12px_-4px_rgba(27,26,42,0.06)] hm-shrink-0">
+                        <div class="seg-thumb hm-bg-light-primary hm-shadow-[0_4px_10px_-2px_rgba(18,53,36,0.35)]" aria-hidden="true"></div>
+                        <button id="sort-az" type="button" aria-pressed="{% if selected_sort == 'desc' %}false{% else %}true{% endif %}" class="seg-btn hm-relative hm-z-10 hm-px-md hm-py-xs hm-rounded-lg hm-font-label hm-text-label-sm hm-border-0 hm-bg-transparent hm-cursor-pointer">A–Z</button>
+                        <button id="sort-za" type="button" aria-pressed="{% if selected_sort == 'desc' %}true{% else %}false{% endif %}" class="seg-btn hm-relative hm-z-10 hm-px-md hm-py-xs hm-rounded-lg hm-font-label hm-text-label-sm hm-border-0 hm-bg-transparent hm-cursor-pointer">Z–A</button>
+                    </div>
+                </section>
+
+                <!-- Sleek Grouped Customer Ledger List -->
+                <section aria-label="Customer outstanding list">
+                    <div id="customer-list-card" class="hm-rounded-2xl hm-bg-light-surface-container-lowest/95 hm-border hm-border-light-outline-variant/60 hm-shadow-[0_14px_32px_-12px_rgba(18,53,36,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] hm-divide-y hm-divide-light-outline-variant/40 hm-overflow-hidden">
+                        {% for customer in customer_rows %}
+                        <button type="button"
+                                class="customer-row apple-press hm-w-full hm-text-left hm-px-md hm-py-md hm-flex hm-items-center hm-justify-between hm-gap-sm hm-bg-transparent hm-border-0 hm-cursor-pointer"
+                                data-name="{{ customer.customer_name }}"
+                                data-opening="₹{{ customer.opening_balance|inr:2 }}"
+                                data-trips="{{ customer.total_trips }}"
+                                data-jcb="{% if customer.jcb_trips %}{{ customer.jcb_hours|floatformat:'-1' }}h{% else %}—{% endif %}"
+                                data-revenue="₹{{ customer.total_revenue|inr:2 }}"
+                                data-received="₹{{ customer.total_received|inr:2 }}"
+                                data-outstanding="₹{{ customer.total_outstanding|inr:2 }}"
+                                data-outstanding-raw="{{ customer.total_outstanding }}"
+                                {% if customer.customer_id %}data-url-statement="{% url 'ledger:customer_statement' customer.customer_id %}?next={{ request.get_full_path|urlencode }}" data-url-pdf="{% url 'ledger:customer_statement_pdf' customer.customer_id %}" data-url-pay="{% url 'ledger:customer_record_payment' customer.customer_id %}?next={% url 'ledger:customer_statement' customer.customer_id %}"{% endif %}>
+                            <div class="hm-flex hm-items-center hm-gap-sm hm-min-w-0">
+                                <div class="cr-avatar hm-w-10 hm-h-10 hm-shrink-0 hm-rounded-full hm-font-headline hm-text-label-lg hm-flex hm-items-center hm-justify-center">{{ customer.initials }}</div>
+                                <div class="hm-flex hm-flex-col hm-min-w-0">
+                                    <span class="hm-font-headline hm-text-title-md hm-text-light-on-surface hm-truncate">{{ customer.customer_name }}</span>
+                                    <span class="hm-font-mono hm-text-label-sm hm-text-light-on-surface-variant hm-tabular-nums">
+                                        {{ customer.total_trips }} Trips · {% if customer.jcb_trips %}{{ customer.jcb_hours|floatformat:"-1" }}h JCB{% else %}Rev <span class="hm-font-body">₹</span>{{ customer.revenue_lakh }}L{% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="hm-flex hm-items-center hm-gap-xs hm-shrink-0">
+                                <div class="hm-flex hm-flex-col hm-items-end">
+                                    <span class="hm-font-headline hm-text-title-md hm-tabular-nums hm-text-warning">₹<span class="count-up-int" data-count-to="{{ customer.total_outstanding }}">{{ customer.total_outstanding|inr:0 }}</span></span>
+                                    <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">Due</span>
+                                </div>
+                                <svg class="hm-w-4 hm-h-4 hm-text-light-on-surface-variant" aria-hidden="true"><use href="#hm-i-chevron-right"/></svg>
+                            </div>
+                        </button>
+                        {% empty %}
+                        <div class="hm-p-xl hm-text-center hm-text-body-md hm-text-light-on-surface-variant">No customer data found.</div>
+                        {% endfor %}
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Fixed 6-Item Mobile Bottom Navigation Bar -->
+        <nav id="crBottomNav" aria-label="Mobile navigation" class="hm-fixed hm-bottom-0 hm-inset-x-0 hm-z-40 hm-px-sm hm-pt-xs hm-pointer-events-none">
+            <div class="hm-max-w-md hm-mx-auto hm-rounded-2xl hm-bg-light-surface-container-lowest/95 hm-backdrop-blur-md hm-border hm-border-light-outline-variant/70 hm-shadow-[0_12px_32px_-8px_rgba(27,26,42,0.18),inset_0_1px_0_rgba(255,255,255,0.95)] hm-px-xs hm-py-xs hm-grid hm-grid-cols-6 hm-gap-xs hm-pointer-events-auto">
+                <a href="{% url 'core:dashboard' %}" class="apple-press hm-flex hm-flex-col hm-items-center hm-justify-center hm-gap-0.5 hm-py-xs hm-rounded-xl hm-text-light-on-surface-variant hm-font-label hm-no-underline">
+                    <svg class="hm-w-5 hm-h-5" aria-hidden="true"><use href="#i-home"/></svg>
+                    <span class="hm-text-label-sm">Home</span>
+                </a>
+                <a href="{% url 'core:customer_report' %}" aria-current="page" class="apple-press hm-flex hm-flex-col hm-items-center hm-justify-center hm-gap-0.5 hm-py-xs hm-rounded-xl hm-bg-light-surface-container-high hm-text-light-primary hm-font-label hm-no-underline">
+                    <svg class="hm-w-5 hm-h-5" aria-hidden="true"><use href="#i-users"/></svg>
+                    <span class="hm-text-label-sm">Clients</span>
+                </a>
+                <a href="{% url 'trips:list' %}" class="apple-press hm-flex hm-flex-col hm-items-center hm-justify-center hm-gap-0.5 hm-py-xs hm-rounded-xl hm-text-light-on-surface-variant hm-font-label hm-no-underline">
+                    <svg class="hm-w-6 hm-h-6" aria-hidden="true"><use href="#i-truck"/></svg>
+                    <span class="hm-text-label-sm">Trips</span>
+                </a>
+                <a href="{% url 'labour:list' %}" class="apple-press hm-flex hm-flex-col hm-items-center hm-justify-center hm-gap-0.5 hm-py-xs hm-rounded-xl hm-text-light-on-surface-variant hm-font-label hm-no-underline">
+                    <svg class="hm-w-5 hm-h-5" aria-hidden="true"><use href="#i-hard-hat"/></svg>
+                    <span class="hm-text-label-sm">Labour</span>
+                </a>
+                <a href="{% url 'core:payment_report' %}" class="apple-press hm-flex hm-flex-col hm-items-center hm-justify-center hm-gap-0.5 hm-py-xs hm-rounded-xl hm-text-light-on-surface-variant hm-font-label hm-no-underline">
+                    <svg class="hm-w-5 hm-h-5" aria-hidden="true"><use href="#i-wallet"/></svg>
+                    <span class="hm-text-label-sm">Pay</span>
+                </a>
+                <a href="{% url 'core:vehicle_report' %}" class="apple-press hm-flex hm-flex-col hm-items-center hm-justify-center hm-gap-0.5 hm-py-xs hm-rounded-xl hm-text-light-on-surface-variant hm-font-label hm-no-underline">
+                    <svg class="hm-w-5 hm-h-5" aria-hidden="true"><use href="#hm-i-car"/></svg>
+                    <span class="hm-text-label-sm">Vehicles</span>
+                </a>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Export Genie content template (real export URLs with active filters) -->
+    <template id="cr-export-tpl">
+        <div class="hm-grid hm-grid-cols-2 hm-gap-sm">
+            <a href="?export=csv{% if from_date %}&amp;from_date={{ from_date|urlencode }}{% endif %}{% if to_date %}&amp;to_date={{ to_date|urlencode }}{% endif %}{% if search %}&amp;search={{ search|urlencode }}{% endif %}{% if min_amount %}&amp;min_amount={{ min_amount|urlencode }}{% endif %}{% if max_amount %}&amp;max_amount={{ max_amount|urlencode }}{% endif %}"
+               data-toast="CSV exported" class="genie-action-btn apple-press hm-py-sm hm-px-md hm-rounded-xl hm-bg-light-surface-container-low hm-border hm-border-light-outline-variant hm-font-label hm-text-label-md hm-flex hm-items-center hm-justify-center hm-no-underline hm-text-light-on-surface">CSV</a>
+            <a href="?export=excel{% if from_date %}&amp;from_date={{ from_date|urlencode }}{% endif %}{% if to_date %}&amp;to_date={{ to_date|urlencode }}{% endif %}{% if search %}&amp;search={{ search|urlencode }}{% endif %}{% if min_amount %}&amp;min_amount={{ min_amount|urlencode }}{% endif %}{% if max_amount %}&amp;max_amount={{ max_amount|urlencode }}{% endif %}"
+               data-toast="Excel workbook exported" class="genie-action-btn apple-press hm-py-sm hm-px-md hm-rounded-xl hm-bg-light-surface-container-low hm-border hm-border-light-outline-variant hm-font-label hm-text-label-md hm-flex hm-items-center hm-justify-center hm-no-underline hm-text-light-on-surface">Excel</a>
+            <a href="?export=pdf&amp;preview=true{% if from_date %}&amp;from_date={{ from_date|urlencode }}{% endif %}{% if to_date %}&amp;to_date={{ to_date|urlencode }}{% endif %}{% if search %}&amp;search={{ search|urlencode }}{% endif %}{% if min_amount %}&amp;min_amount={{ min_amount|urlencode }}{% endif %}{% if max_amount %}&amp;max_amount={{ max_amount|urlencode }}{% endif %}"
+               target="_blank" rel="noopener" data-toast="PDF preview ready" class="genie-action-btn apple-press hm-py-sm hm-px-md hm-rounded-xl hm-bg-light-surface-container-low hm-border hm-border-light-outline-variant hm-font-label hm-text-label-md hm-flex hm-items-center hm-justify-center hm-no-underline hm-text-light-on-surface">Preview PDF</a>
+            <a href="?export=pdf{% if from_date %}&amp;from_date={{ from_date|urlencode }}{% endif %}{% if to_date %}&amp;to_date={{ to_date|urlencode }}{% endif %}{% if search %}&amp;search={{ search|urlencode }}{% endif %}{% if min_amount %}&amp;min_amount={{ min_amount|urlencode }}{% endif %}{% if max_amount %}&amp;max_amount={{ max_amount|urlencode }}{% endif %}"
+               download="Customer_Report.pdf" data-toast="Summary PDF downloaded" class="genie-action-btn apple-press hm-py-sm hm-px-md hm-rounded-xl hm-bg-light-surface-container-low hm-border hm-border-light-outline-variant hm-font-label hm-text-label-md hm-flex hm-items-center hm-justify-center hm-no-underline hm-text-light-on-surface">Download PDF</a>
+            <a href="{% url 'ledger:customer_statements_book' %}?export=pdf{% if from_date %}&amp;from_date={{ from_date|urlencode }}{% endif %}{% if to_date %}&amp;to_date={{ to_date|urlencode }}{% endif %}"
+               data-toast="All Statements PDF compiled" class="genie-action-btn apple-press hm-col-span-2 hm-py-sm hm-px-md hm-rounded-xl hm-bg-light-secondary-container hm-text-light-on-secondary-container hm-font-label hm-text-label-md hm-flex hm-items-center hm-justify-center hm-no-underline">All Statements PDF</a>
+            <a href="{% url 'ledger:customer_statements_book' %}?export=excel{% if from_date %}&amp;from_date={{ from_date|urlencode }}{% endif %}{% if to_date %}&amp;to_date={{ to_date|urlencode }}{% endif %}"
+               data-toast="All Statements Excel compiled" class="genie-action-btn apple-press hm-col-span-2 hm-py-sm hm-px-md hm-rounded-xl hm-bg-light-tertiary-container hm-text-light-on-tertiary-container hm-font-label hm-text-label-md hm-flex hm-items-center hm-justify-center hm-no-underline">All Statements Excel</a>
+        </div>
+    </template>
+
+    <!-- Apple Genie Sheet Modal (Export / Customer Statement) -->
+    <div id="crGenieModal" hidden role="dialog" aria-modal="true" aria-labelledby="cr-genie-title" class="hm-fixed hm-inset-0 hm-z-50 hm-flex hm-items-center hm-justify-center hm-p-md">
+        <div id="cr-genie-backdrop" class="genie-backdrop hm-fixed hm-inset-0 hm-bg-light-on-surface/35 hm-backdrop-blur-sm"></div>
+        <article id="cr-genie-panel" class="genie-panel hm-relative hm-z-10 hm-w-full hm-max-w-sm hm-rounded-2xl hm-bg-light-surface-container-lowest hm-border hm-border-light-outline-variant/70 hm-shadow-[0_28px_60px_-14px_rgba(27,26,42,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] hm-p-lg hm-flex hm-flex-col hm-gap-md">
+            <div class="hm-flex hm-items-start hm-justify-between hm-gap-sm">
+                <div class="hm-flex hm-flex-col hm-min-w-0">
+                    <span id="cr-genie-eyebrow" class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-surface-variant">Customer Statement</span>
+                    <h2 id="cr-genie-title" class="hm-font-headline hm-text-title-lg hm-text-light-on-surface hm-truncate">Details</h2>
+                </div>
+                <button id="cr-btn-genie-close" type="button" aria-label="Close" class="apple-press hm-w-8 hm-h-8 hm-rounded-full hm-bg-light-surface-container-low hm-text-light-on-surface-variant hm-flex hm-items-center hm-justify-center hm-border hm-border-light-outline-variant/60 hm-shrink-0 hm-cursor-pointer">
+                    <svg class="hm-w-4 hm-h-4" aria-hidden="true"><use href="#hm-i-close"/></svg>
+                </button>
+            </div>
+            <div id="cr-genie-content" class="hm-flex hm-flex-col hm-gap-md"></div>
+        </article>
+    </div>
+
+    <!-- Smooth Dashboard Skeleton Loading Overlay -->
+    <div id="dashboard-skeleton-overlay" hidden aria-hidden="true" class="skeleton-overlay hm-fixed hm-inset-0 hm-z-50 hm-bg-light-background hm-p-md hm-flex hm-flex-col hm-gap-md hm-overflow-hidden">
+        <div class="hm-rounded-xl hm-bg-light-surface-container-lowest hm-border hm-border-light-outline-variant/60 hm-px-md hm-py-sm hm-flex hm-items-center hm-justify-between hm-gap-sm">
+            <div class="hm-flex hm-items-center hm-gap-sm">
+                <div class="skeleton-shimmer hm-w-9 hm-h-9 hm-rounded-md hm-bg-light-surface-container"></div>
+                <div class="hm-flex hm-flex-col hm-gap-xs">
+                    <div class="skeleton-shimmer hm-w-24 hm-h-3.5 hm-rounded-full hm-bg-light-surface-container"></div>
+                    <div class="skeleton-shimmer hm-w-32 hm-h-2.5 hm-rounded-full hm-bg-light-surface-container-low"></div>
+                </div>
+            </div>
+            <div class="hm-flex hm-items-center hm-gap-xs">
+                <div class="skeleton-shimmer hm-w-8 hm-h-8 hm-rounded-full hm-bg-light-surface-container"></div>
+                <div class="skeleton-shimmer hm-w-8 hm-h-8 hm-rounded-full hm-bg-light-surface-container"></div>
+                <div class="skeleton-shimmer hm-w-8 hm-h-8 hm-rounded-full hm-bg-light-surface-container"></div>
+            </div>
+        </div>
+        <div class="hm-rounded-2xl hm-bg-light-surface-container-lowest hm-border hm-border-light-outline-variant/60 hm-p-lg hm-flex hm-flex-col hm-gap-md">
+            <div class="hm-flex hm-items-center hm-justify-between">
+                <div class="skeleton-shimmer hm-w-28 hm-h-7 hm-rounded-full hm-bg-light-surface-container"></div>
+                <div class="skeleton-shimmer hm-w-24 hm-h-7 hm-rounded-full hm-bg-light-surface-container-low"></div>
+            </div>
+            <div class="skeleton-shimmer hm-w-48 hm-h-8 hm-rounded-lg hm-bg-light-surface-container"></div>
+            <div class="skeleton-shimmer hm-w-56 hm-h-3.5 hm-rounded-full hm-bg-light-surface-container-low"></div>
+            <div class="hm-grid hm-grid-cols-2 hm-gap-sm hm-pt-xs">
+                <div class="skeleton-shimmer hm-h-10 hm-rounded-full hm-bg-light-surface-container"></div>
+                <div class="skeleton-shimmer hm-h-10 hm-rounded-full hm-bg-light-surface-container-low"></div>
+            </div>
+        </div>
+        <div class="hm-rounded-xl hm-bg-light-surface-container-lowest hm-border hm-border-light-outline-variant/60 hm-p-sm hm-flex hm-items-center hm-justify-between hm-gap-sm">
+            <div class="skeleton-shimmer hm-w-20 hm-h-7 hm-rounded-full hm-bg-light-surface-container"></div>
+            <div class="skeleton-shimmer hm-w-36 hm-h-7 hm-rounded-full hm-bg-light-surface-container-low"></div>
+        </div>
+        <div class="hm-grid hm-grid-cols-2 hm-gap-sm">
+            <div class="hm-rounded-2xl hm-bg-light-surface-container-lowest hm-border hm-border-light-outline-variant/60 hm-p-md hm-flex hm-flex-col hm-gap-sm">
+                <div class="skeleton-shimmer hm-w-10 hm-h-10 hm-rounded-xl hm-bg-light-surface-container"></div>
+                <div class="skeleton-shimmer hm-w-20 hm-h-4 hm-rounded-full hm-bg-light-surface-container"></div>
+                <div class="skeleton-shimmer hm-w-24 hm-h-3 hm-rounded-full hm-bg-light-surface-container-low"></div>
+            </div>
+            <div class="hm-rounded-2xl hm-bg-light-surface-container-lowest hm-border hm-border-light-outline-variant/60 hm-p-md hm-flex hm-flex-col hm-gap-sm">
+                <div class="skeleton-shimmer hm-w-10 hm-h-10 hm-rounded-xl hm-bg-light-surface-container"></div>
+                <div class="skeleton-shimmer hm-w-20 hm-h-4 hm-rounded-full hm-bg-light-surface-container"></div>
+                <div class="skeleton-shimmer hm-w-24 hm-h-3 hm-rounded-full hm-bg-light-surface-container-low"></div>
+            </div>
+            <div class="hm-rounded-2xl hm-bg-light-surface-container-lowest hm-border hm-border-light-outline-variant/60 hm-p-md hm-flex hm-flex-col hm-gap-sm">
+                <div class="skeleton-shimmer hm-w-10 hm-h-10 hm-rounded-xl hm-bg-light-surface-container"></div>
+                <div class="skeleton-shimmer hm-w-20 hm-h-4 hm-rounded-full hm-bg-light-surface-container"></div>
+                <div class="skeleton-shimmer hm-w-24 hm-h-3 hm-rounded-full hm-bg-light-surface-container-low"></div>
+            </div>
+            <div class="hm-rounded-2xl hm-bg-light-surface-container-lowest hm-border hm-border-light-outline-variant/60 hm-p-md hm-flex hm-flex-col hm-gap-sm">
+                <div class="skeleton-shimmer hm-w-10 hm-h-10 hm-rounded-xl hm-bg-light-surface-container"></div>
+                <div class="skeleton-shimmer hm-w-20 hm-h-4 hm-rounded-full hm-bg-light-surface-container"></div>
+                <div class="skeleton-shimmer hm-w-24 hm-h-3 hm-rounded-full hm-bg-light-surface-container-low"></div>
+            </div>
+        </div>
+        <div class="hm-rounded-2xl hm-bg-light-surface-container-lowest hm-border hm-border-light-outline-variant/60 hm-p-md hm-flex hm-items-center hm-justify-between hm-gap-sm">
+            <div class="hm-flex hm-items-center hm-gap-sm">
+                <div class="skeleton-shimmer hm-w-10 hm-h-10 hm-rounded-xl hm-bg-light-surface-container"></div>
+                <div class="hm-flex hm-flex-col hm-gap-xs">
+                    <div class="skeleton-shimmer hm-w-24 hm-h-4 hm-rounded-full hm-bg-light-surface-container"></div>
+                    <div class="skeleton-shimmer hm-w-32 hm-h-3 hm-rounded-full hm-bg-light-surface-container-low"></div>
+                </div>
+            </div>
+            <div class="skeleton-shimmer hm-w-14 hm-h-6 hm-rounded-full hm-bg-light-surface-container"></div>
+        </div>
+    </div>
+</div>

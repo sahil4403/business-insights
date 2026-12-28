@@ -60,6 +60,8 @@ module.exports = {
   content: [
     './core/templates/core/_dashboard_mobile.html',
     './core/templates/core/dashboard.html',
+    './core/templates/core/_customer_report_mobile.html',
+    './static/js/customer-report-mobile.js',
   ],
   theme: {
     extend: {

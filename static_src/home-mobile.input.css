@@ -433,3 +433,309 @@ html[data-theme="dark"] {
         transition: none !important;
     }
 }
+
+/* ============================================================
+   MOBILE CUSTOMER REPORT (V2 mockup) — scoped to #crMobile
+   ============================================================ */
+#crMobile,
+#crMobile .genie-panel,
+#crMobile .genie-backdrop {
+    --apple-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --apple-genie: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#crMobile {
+    font-family: "Hanken Grotesk", sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+#crMobile [hidden] {
+    display: none !important;
+}
+
+#crMobile .apple-press {
+    will-change: transform;
+    transform: translateZ(0);
+    transition: transform 280ms var(--apple-spring), box-shadow 280ms var(--apple-spring), background-color 200ms ease, opacity 200ms ease;
+}
+
+#crMobile .apple-press:active {
+    transform: scale(0.96) translateZ(0);
+    transition-duration: 90ms;
+}
+
+#crMobile #crShell {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+#crMobile #crHeader {
+    flex: 0 0 auto;
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    background-color: rgb(var(--hm-light-background) / 0.96);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+}
+
+#crMobile #crScroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+}
+
+#crMobile #crScrollInner {
+    padding: 12px 12px calc(92px + env(safe-area-inset-bottom, 0px));
+}
+
+#crMobile #crBottomNav {
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    background-color: rgb(var(--hm-light-background) / 0.92);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+/* Hero count-up / filter drawer / chevron */
+#crMobile .filter-drawer {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transform: translateY(-6px);
+    visibility: hidden;
+    transition: grid-template-rows 360ms var(--apple-spring), opacity 260ms ease, transform 360ms var(--apple-spring), visibility 0s linear 360ms;
+}
+
+#crMobile .filter-drawer.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+    transition: grid-template-rows 360ms var(--apple-spring), opacity 260ms ease, transform 360ms var(--apple-spring), visibility 0s linear 0s;
+}
+
+#crMobile .filter-drawer-inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+#crMobile .chevron-spin {
+    transition: transform 320ms var(--apple-spring);
+}
+
+#crMobile .is-open .chevron-spin {
+    transform: rotate(180deg);
+}
+
+/* iOS-style sliding segmented control thumb */
+#crMobile .seg-control {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+#crMobile .seg-thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    border-radius: 0.5rem;
+    transition: transform 320ms var(--apple-spring);
+    will-change: transform;
+}
+
+#crMobile .seg-control[data-active="za"] .seg-thumb {
+    transform: translateX(100%);
+}
+
+#crMobile .seg-btn {
+    color: rgb(var(--hm-light-on-surface-variant));
+    transition: color 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+#crMobile .seg-btn[aria-pressed="true"] {
+    color: rgb(var(--hm-light-on-primary));
+}
+
+/* Click-to-expand search pill */
+#crMobile .search-shell {
+    flex: 0 1 auto;
+    max-width: 190px;
+    transition: flex-grow 380ms var(--apple-spring), max-width 380ms var(--apple-spring), box-shadow 260ms ease, border-color 260ms ease;
+}
+
+#crMobile .search-shell.is-expanded {
+    flex: 1 1 0%;
+    max-width: none;
+    border-color: rgb(var(--hm-light-primary));
+    box-shadow: 0 0 0 2px rgb(var(--hm-light-primary) / 0.2);
+}
+
+#crMobile #customer-search-input:focus,
+#crMobile #customer-search-input:focus-visible {
+    outline: none;
+    box-shadow: none;
+}
+
+/* Scoped form controls */
+#crMobile input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 10px;
+    margin: 0;
+    font-size: 16px !important;
+    line-height: 1.2;
+    text-align: left;
+    background-color: rgb(var(--hm-light-surface-container-low)) !important;
+    color: rgb(var(--hm-light-on-surface)) !important;
+    -webkit-text-fill-color: currentColor;
+    border: 1px solid rgb(var(--hm-light-outline-variant)) !important;
+    border-radius: 20px;
+}
+
+#crMobile input[type="date"]::-webkit-date-and-time-value {
+    text-align: left;
+    min-height: 1.2em;
+    margin: 0;
+    padding: 0;
+}
+
+#crMobile input[type="date"]::-webkit-datetime-edit {
+    padding: 0;
+}
+
+#crMobile input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: 0.45;
+    cursor: pointer;
+}
+
+#crMobile input[type="number"] {
+    height: 40px;
+    min-height: 40px;
+}
+
+#crMobile button:focus-visible,
+#crMobile a:focus-visible,
+#crMobile input:focus-visible {
+    outline: 2px solid rgb(var(--hm-light-primary));
+    outline-offset: 2px;
+}
+
+#crMobile input:focus-visible {
+    outline-offset: 0;
+}
+
+/* Avatar tone rotation */
+#crMobile .cr-avatar {
+    background-color: rgb(var(--hm-light-secondary-container));
+    color: rgb(var(--hm-light-on-secondary-container));
+}
+
+#crMobile .customer-row:nth-child(4n+2) .cr-avatar {
+    background-color: rgb(var(--hm-light-tertiary-container));
+    color: rgb(var(--hm-light-on-tertiary-container));
+}
+
+#crMobile .customer-row:nth-child(4n+3) .cr-avatar {
+    background-color: rgb(var(--hm-light-primary));
+    color: rgb(var(--hm-light-on-primary));
+}
+
+#crMobile .customer-row:nth-child(4n+4) .cr-avatar {
+    background-color: rgb(var(--hm-light-surface-container-high));
+    color: rgb(var(--hm-light-on-surface));
+}
+
+#crMobile #btn-back-dashboard .cr-back-arrow {
+    transition: transform 200ms ease;
+}
+
+#crMobile #btn-back-dashboard:hover .cr-back-arrow {
+    transform: translateX(-2px);
+}
+
+/* Apple Genie Sheet */
+#crMobile .genie-backdrop {
+    opacity: 0;
+    transition: opacity 300ms var(--apple-spring);
+    will-change: opacity;
+}
+
+#crMobile .genie-backdrop.is-open {
+    opacity: 1;
+}
+
+#crMobile .genie-panel {
+    will-change: transform, opacity;
+    transform: translate3d(var(--genie-dx, 0px), var(--genie-dy, 40px), 0) scaleX(0.16) scaleY(0.08);
+    opacity: 0;
+    transition: transform 440ms var(--apple-genie), opacity 240ms ease;
+}
+
+#crMobile .genie-panel.is-open {
+    transform: translate3d(0, 0, 0) scaleX(1) scaleY(1);
+    opacity: 1;
+}
+
+/* Smooth dashboard skeleton transition */
+#crMobile .skeleton-overlay {
+    opacity: 0;
+    transform: scale(0.985) translateZ(0);
+    transition: opacity 240ms var(--apple-spring), transform 300ms var(--apple-spring);
+    will-change: opacity, transform;
+}
+
+#crMobile .skeleton-overlay.is-active {
+    opacity: 1;
+    transform: scale(1) translateZ(0);
+}
+
+#crMobile .skeleton-shimmer {
+    position: relative;
+    overflow: hidden;
+}
+
+#crMobile .skeleton-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%) translateZ(0);
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 253, 248, 0.72) 50%, transparent 100%);
+    animation: cr-skeleton-sweep 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    will-change: transform;
+}
+
+@keyframes cr-skeleton-sweep {
+    100% { transform: translateX(100%) translateZ(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #crMobile .apple-press,
+    #crMobile .genie-backdrop,
+    #crMobile .genie-panel,
+    #crMobile .filter-drawer,
+    #crMobile .chevron-spin,
+    #crMobile .seg-thumb,
+    #crMobile .search-shell,
+    #crMobile .skeleton-overlay,
+    #crMobile .cr-back-arrow {
+        transition: none !important;
+    }
+    #crMobile .skeleton-shimmer::after {
+        animation: none !important;
+    }
+}

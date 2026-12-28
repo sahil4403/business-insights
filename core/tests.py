@@ -215,9 +215,9 @@ class CustomerMobileUiTest(TestCase):
         response = self.client.get(self.list_path)
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'aria-label="Back to Dashboard"')
-        self.assertNotContains(response, 'Back to Dashboard</a>')
-        self.assertNotContains(response, '>Back to Dashboard')
+        # Mobile V2 uses a labeled pill in the hero card; keep back target explicit.
+        self.assertContains(response, 'id="btn-back-dashboard"')
+        self.assertContains(response, 'Back to Dashboard')
 
 
 class QuickAddCustomerTest(TestCase):

@@ -141,9 +141,10 @@
     <link rel="stylesheet" href="{% static 'css/dark-glass.css' %}?v=20261008dark1">
     <script defer src="{% static 'js/theme-toggle.js' %}?v=20261224theme2"></script>
     <link rel="stylesheet" href="{% static 'css/customer-desktop.css' %}?v=20261224cr3">
+    <link rel="stylesheet" href="{% static 'css/home-mobile.css' %}?v=20261228crmob1">
 </head>
 
-<body class="bg-[#f5f7fa] text-slate-800 font-sans min-h-screen antialiased customer-desktop">
+<body class="bg-[#f5f7fa] text-slate-800 font-sans min-h-screen antialiased customer-desktop home-mobile-page">
 <!-- SVG ICON SPRITE (standalone page: base.html sprite yahan nahi hota) -->
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
     <symbol id="i-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M8 10h.01"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 14h.01"/><path d="M16 14h.01"/></symbol>
@@ -172,6 +173,8 @@
     <symbol id="i-rupee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 20-8-8h4c5.333 0 5.333-8 0-8"/><path d="M6 4h12"/><path d="M6 8h12"/></symbol>
 </svg>
 
+<!-- DESKTOP/TABLET SHELL (>=768px only; mobile uses _customer_report_mobile.html) -->
+<div class="hidden md:block customer-report-desktop-shell">
 <!-- DESKTOP TOP NAV (prototype shell; real routes + base.html guards) -->
 <header class="cr-topnav">
     <div class="cr-topnav-inner">
@@ -850,6 +853,12 @@
             <span>Payments</span>
         </a>
     </nav>
+</div><!-- /.customer-report-desktop-shell -->
+
+<!-- MOBILE CUSTOMER REPORT (<768px only; V2 design) -->
+<div class="md:hidden">
+    {% include 'core/_customer_report_mobile.html' %}
+</div>
 
     <script>
         // Desktop/laptop: auto-open the filter card so the export buttons
@@ -864,6 +873,7 @@
     </script>
 
     <script src="{% static 'js/customer-desktop.js' %}?v=20261224cr3"></script>
+    <script src="{% static 'js/customer-report-mobile.js' %}?v=20261228crmob1"></script>
     <script>
         document.documentElement.classList.add('has-js');
 

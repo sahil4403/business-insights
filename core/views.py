@@ -713,6 +713,9 @@ def customer_report(request):
 
             'total_outstanding':
                 outstanding,
+
+            'revenue_lakh':
+                f"{period_sales / Decimal('100000'):.2f}",
         })
 
     # -----------------------------------
@@ -1202,6 +1205,30 @@ def customer_report(request):
         1 for row in customer_rows if row['total_outstanding'] > 0
     )
 
+    # Outstanding range filter (display + mobile totals; exports already apply
+    # the same min/max bounds).
+    if min_amount is not None:
+        customer_rows = [
+            row for row in customer_rows
+            if row['total_outstanding'] >= min_amount
+        ]
+    if max_amount is not None:
+        customer_rows = [
+            row for row in customer_rows
+            if row['total_outstanding'] <= max_amount
+        ]
+
+    total_outstanding = sum(
+        (row['total_outstanding'] for row in customer_rows), ZERO
+    )
+    total_revenue = sum(
+        (row['total_revenue'] for row in customer_rows), ZERO
+    )
+    total_received = sum(
+        (row['total_received'] for row in customer_rows), ZERO
+    )
+    customer_count = len(customer_rows)
+
     context = {
         'customer_rows': customer_rows,
         'from_date': from_date,
@@ -1217,6 +1244,12 @@ def customer_report(request):
         'showing_count': len(customer_rows),
         'overdue_count': overdue_count,
         'is_admin_user': request.user.is_authenticated and request.user.is_superuser,
+        'total_outstanding': total_outstanding,
+        'total_revenue': total_revenue,
+        'total_received': total_received,
+        'revenue_lakh': f"{total_revenue / Decimal('100000'):.2f}",
+        'received_lakh': f"{total_received / Decimal('100000'):.2f}",
+        'customer_count': customer_count,
     }
 
 
