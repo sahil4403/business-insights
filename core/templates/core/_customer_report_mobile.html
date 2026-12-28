@@ -63,7 +63,7 @@
 
                 <!-- Deep Forest Green Executive Summary Banner -->
                 <section aria-labelledby="cr-page-title" class="hm-flex hm-flex-col hm-gap-sm">
-                    <article class="hm-rounded-2xl hm-bg-gradient-to-br hm-from-light-primary hm-to-light-primary-container hm-text-light-on-primary hm-p-lg hm-shadow-[0_18px_38px_-12px_rgba(18,53,36,0.45),inset_0_1px_0_rgba(255,255,255,0.18)] hm-flex hm-flex-col hm-gap-md">
+                    <article style="background:linear-gradient(135deg,#123524,#1e4d36);color:#ffffff;" class="hm-rounded-2xl hm-bg-gradient-to-br hm-from-light-primary hm-to-light-primary-container hm-text-light-on-primary hm-p-lg hm-shadow-[0_18px_38px_-12px_rgba(18,53,36,0.45),inset_0_1px_0_rgba(255,255,255,0.18)] hm-flex hm-flex-col hm-gap-md">
                         <div class="hm-flex hm-items-center hm-justify-between hm-gap-sm">
                             <a id="btn-back-dashboard" href="{% url 'core:dashboard' %}" data-no-skeleton class="apple-press hm-inline-flex hm-items-center hm-gap-xs hm-pl-xs hm-pr-md hm-py-xs hm-rounded-full hm-bg-light-surface-container-lowest hm-text-light-primary hm-shadow-[0_6px_16px_-4px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] hm-font-label hm-text-label-sm hm-no-underline">
                                 <span class="cr-back-arrow hm-w-5 hm-h-5 hm-rounded-full hm-bg-light-primary/10 hm-text-light-primary hm-flex hm-items-center hm-justify-center">
@@ -71,29 +71,29 @@
                                 </span>
                                 <span>Back to Dashboard</span>
                             </a>
-                            <span id="customer-count-badge" class="hm-inline-flex hm-items-center hm-gap-xs hm-px-sm hm-py-xs hm-rounded-full hm-bg-light-on-primary/15 hm-text-light-on-primary-container hm-border hm-border-light-on-primary/20 hm-font-mono hm-text-label-sm hm-tabular-nums">
+                            <span id="customer-count-badge" style="color:#d3fae0;border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.15);" class="hm-inline-flex hm-items-center hm-gap-xs hm-px-sm hm-py-xs hm-rounded-full hm-bg-light-on-primary/15 hm-text-light-on-primary-container hm-border hm-border-light-on-primary/20 hm-font-mono hm-text-label-sm hm-tabular-nums">
                                 <span>{{ customer_count }} Customers</span>
                             </span>
                         </div>
 
                         <div class="hm-flex hm-flex-col hm-gap-xs">
-                            <span class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-primary-container">Customer Report · Total Outstanding</span>
-                            <h1 id="cr-page-title" class="hm-font-headline hm-text-display-lg hm-tabular-nums hm-text-light-on-primary hm-leading-tight">
+                            <span style="color:#d3fae0;" class="hm-font-mono hm-text-mono-label hm-uppercase hm-text-light-on-primary-container">Customer Report · Total Outstanding</span>
+                            <h1 id="cr-page-title" style="color:#ffffff;" class="hm-font-headline hm-text-display-lg hm-tabular-nums hm-text-light-on-primary hm-leading-tight">
                                 ₹<span id="hero-outstanding-count" data-count-to="{{ total_outstanding }}">{{ total_outstanding|inr:0 }}</span>
                             </h1>
-                            <p class="hm-font-body hm-text-body-md hm-text-light-on-primary-container">
+                            <p style="color:#d3fae0;" class="hm-font-body hm-text-body-md hm-text-light-on-primary-container">
                                 Revenue ₹<span class="count-up-decimal hm-tabular-nums" data-count-to="{{ revenue_lakh }}">{{ revenue_lakh }}</span>L · Received ₹<span class="count-up-decimal hm-tabular-nums" data-count-to="{{ received_lakh }}">{{ received_lakh }}</span>L
                             </p>
                         </div>
 
                         <!-- Compact Filter (Downward Drawer) & Export (Genie Sheet) Triggers -->
                         <div class="hm-grid hm-grid-cols-2 hm-gap-sm hm-pt-xs">
-                            <button id="btn-open-filter" type="button" aria-expanded="false" aria-controls="inline-filter-drawer" class="apple-press hm-inline-flex hm-items-center hm-justify-center hm-gap-xs hm-px-md hm-py-sm hm-rounded-full hm-bg-light-on-primary hm-text-light-primary hm-font-label hm-text-label-md hm-shadow-[0_6px_16px_-4px_rgba(0,0,0,0.25)] hm-border-0 hm-cursor-pointer">
+                            <button id="btn-open-filter" type="button" aria-expanded="false" aria-controls="inline-filter-drawer" style="background:#ffffff;color:#123524;" class="apple-press hm-inline-flex hm-items-center hm-justify-center hm-gap-xs hm-px-md hm-py-sm hm-rounded-full hm-bg-light-on-primary hm-text-light-primary hm-font-label hm-text-label-md hm-shadow-[0_6px_16px_-4px_rgba(0,0,0,0.25)] hm-border-0 hm-cursor-pointer">
                                 <svg class="hm-w-4 hm-h-4" aria-hidden="true"><use href="#hm-i-tune"/></svg>
                                 <span>Filter &amp; Range</span>
                                 <svg class="chevron-spin hm-w-4 hm-h-4" aria-hidden="true"><use href="#i-chevron-down"/></svg>
                             </button>
-                            <button id="btn-open-export" type="button" aria-haspopup="dialog" class="apple-press hm-inline-flex hm-items-center hm-justify-center hm-gap-xs hm-px-md hm-py-sm hm-rounded-full hm-bg-light-on-primary/15 hm-text-light-on-primary hm-border hm-border-light-on-primary/25 hm-font-label hm-text-label-md hm-cursor-pointer">
+                            <button id="btn-open-export" type="button" aria-haspopup="dialog" style="background:rgba(255,255,255,.15);color:#ffffff;border-color:rgba(255,255,255,.25);" class="apple-press hm-inline-flex hm-items-center hm-justify-center hm-gap-xs hm-px-md hm-py-sm hm-rounded-full hm-bg-light-on-primary/15 hm-text-light-on-primary hm-border hm-border-light-on-primary/25 hm-font-label hm-text-label-md hm-cursor-pointer">
                                 <svg class="hm-w-4 hm-h-4" aria-hidden="true"><use href="#hm-i-share"/></svg>
                                 <span>Export</span>
                             </button>
@@ -214,7 +214,7 @@
                     <span class="hm-text-label-sm">Clients</span>
                 </a>
                 <a href="{% url 'trips:list' %}" class="apple-press hm-flex hm-flex-col hm-items-center hm-justify-center hm-gap-0.5 hm-py-xs hm-rounded-xl hm-text-light-on-surface-variant hm-font-label hm-no-underline">
-                    <svg class="hm-w-6 hm-h-6" aria-hidden="true"><use href="#i-truck"/></svg>
+                    <svg class="hm-w-5 hm-h-5" aria-hidden="true"><use href="#i-truck"/></svg>
                     <span class="hm-text-label-sm">Trips</span>
                 </a>
                 <a href="{% url 'labour:list' %}" class="apple-press hm-flex hm-flex-col hm-items-center hm-justify-center hm-gap-0.5 hm-py-xs hm-rounded-xl hm-text-light-on-surface-variant hm-font-label hm-no-underline">
