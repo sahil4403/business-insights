@@ -236,9 +236,9 @@
                             {% for row in data.day_list %}
                             <tr class="da-day-row" data-date="{{ row.date|date:'Y-m-d' }}" data-trips="{{ row.trips }}" data-extra="{{ row.extra }}" data-advance="{{ row.advance }}" onclick="openDayDrawer('{{ row.date|date:'Y-m-d' }}')">
                                 <td class="da-td-date">{{ row.date|date:'d M Y' }}</td>
-                                <td class="da-td-num da-pos">{% inr_icon %}<span data-countup="{{ row.trips }}">{{ row.trips|inr:0 }}</span></td>
-                                <td class="da-td-num da-pos">{% inr_icon %}<span data-countup="{{ row.extra }}">{{ row.extra|inr:0 }}</span></td>
-                                <td class="da-td-num da-neg">{% inr_icon %}<span data-countup="{{ row.advance }}">{{ row.advance|inr:0 }}</span></td>
+                                <td class="da-td-num da-pos">{% inr_icon %}{{ row.trips|inr:0 }}</td>
+                                <td class="da-td-num da-pos">{% inr_icon %}{{ row.extra|inr:0 }}</td>
+                                <td class="da-td-num da-neg">{% inr_icon %}{{ row.advance|inr:0 }}</td>
                                 <td class="da-td-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></td>
                             </tr>
                             <template class="da-day-detail" data-day-date="{{ row.date|date:'Y-m-d' }}" data-day-label="{{ row.date|date:'d M Y' }}">
@@ -382,9 +382,9 @@
                         <tfoot>
                             <tr>
                                 <td>TOTAL</td>
-                                <td class="da-td-num">{% inr_icon %}<span data-countup="{{ data.grand_trips }}">{{ data.grand_trips|inr:0 }}</span></td>
-                                <td class="da-td-num">{% inr_icon %}<span data-countup="{{ data.grand_extra }}">{{ data.grand_extra|inr:0 }}</span></td>
-                                <td class="da-td-num">{% inr_icon %}<span data-countup="{{ data.grand_advance }}">{{ data.grand_advance|inr:0 }}</span></td>
+                                <td class="da-td-num">{% inr_icon %}{{ data.grand_trips|inr:0 }}</td>
+                                <td class="da-td-num">{% inr_icon %}{{ data.grand_extra|inr:0 }}</td>
+                                <td class="da-td-num">{% inr_icon %}{{ data.grand_advance|inr:0 }}</td>
                                 <td></td>
                             </tr>
                         </tfoot>
@@ -578,27 +578,35 @@ function closeDayDrawer() {
     if (reduce || typeof requestAnimationFrame !== 'function') return;
     if (typeof window.inrFormat !== 'function') return;
 
-    function fmt(n) { return window.inrFormat(n, 0); }
+    // Cached formatter equivalent to inrFormat(n, 0): en-IN grouping, 0 decimals.
+    var nf = null;
+    try {
+        nf = (typeof Intl !== 'undefined' && Intl.NumberFormat)
+            ? new Intl.NumberFormat('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })
+            : null;
+    } catch (e) { nf = null; }
+    function fmtFast(n) { return nf ? nf.format(n) : window.inrFormat(n, 0); }
 
-    var amountNodes = [].slice.call(document.querySelectorAll('[data-countup]'));
-    var countNodes = [].slice.call(document.querySelectorAll('[data-countup-count]'));
+    // Scope to Trips by Load Type only; Day-wise Rollup stays server-rendered.
+    var amountNodes = [].slice.call(document.querySelectorAll('.da-loadtype-table [data-countup]'));
+    var countNodes = [].slice.call(document.querySelectorAll('.da-loadtype-table [data-countup-count]'));
     if (!amountNodes.length && !countNodes.length) return;
 
     var targets = [];
     amountNodes.forEach(function (el) {
         var raw = parseFloat(el.getAttribute('data-countup') || '0');
         if (!isFinite(raw)) raw = 0;
-        targets.push({ el: el, target: raw, kind: 'amount' });
-        el.textContent = fmt(0);
+        targets.push({ el: el, target: raw, kind: 'amount', last: 0 });
+        el.textContent = fmtFast(0);
     });
     countNodes.forEach(function (el) {
         var raw = parseInt(el.getAttribute('data-countup-count') || '0', 10);
         if (!isFinite(raw)) raw = 0;
-        targets.push({ el: el, target: raw, kind: 'count' });
+        targets.push({ el: el, target: raw, kind: 'count', last: 0 });
         el.textContent = '0 trips';
     });
 
-    var DURATION = 800;
+    var DURATION = 700;
     var startTime = null;
     function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
 
@@ -609,8 +617,10 @@ function closeDayDrawer() {
         for (var i = 0; i < targets.length; i++) {
             var t = targets[i];
             var val = Math.round(t.target * eased);
+            if (val === t.last) continue;
+            t.last = val;
             if (t.kind === 'amount') {
-                t.el.textContent = fmt(val);
+                t.el.textContent = fmtFast(val);
             } else {
                 t.el.textContent = val + (val === 1 ? ' trip' : ' trips');
             }
@@ -620,7 +630,9 @@ function closeDayDrawer() {
         } else {
             for (var j = 0; j < targets.length; j++) {
                 var u = targets[j];
-                if (u.kind === 'amount') u.el.textContent = fmt(u.target);
+                if (u.last === u.target) continue;
+                u.last = u.target;
+                if (u.kind === 'amount') u.el.textContent = fmtFast(u.target);
                 else u.el.textContent = u.target + (u.target === 1 ? ' trip' : ' trips');
             }
         }
