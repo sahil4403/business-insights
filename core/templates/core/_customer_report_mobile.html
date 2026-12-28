@@ -20,8 +20,12 @@
 <div id="crMobile" class="home-mobile-shell hm-bg-light-background hm-text-light-on-surface hm-font-body" data-total-count="{{ customer_count }}">
     <div id="crShell" class="hm-flex hm-flex-col hm-min-h-0">
 
+        <!-- Main Mobile Customer Report Workspace -->
+        <main id="crScroll" class="hm-w-full">
+            <div id="crScrollInner" class="hm-flex hm-flex-col hm-gap-md" style="padding-bottom:calc(112px + env(safe-area-inset-bottom, 0px));">
+
         <!-- Compact Translucent Mobile Top Bar -->
-        <header id="crHeader" class="hm-z-30 hm-px-md hm-pt-md">
+        <header id="crHeader" class="hm-z-30">
             <div class="hm-rounded-xl hm-bg-light-surface-container-lowest/90 hm-backdrop-blur-md hm-border hm-border-light-outline-variant/60 hm-shadow-[0_10px_28px_-10px_rgba(27,26,42,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] hm-px-md hm-py-sm hm-flex hm-items-center hm-justify-between hm-gap-sm">
                 <a href="{% url 'core:dashboard' %}" class="hm-flex hm-items-center hm-gap-sm hm-min-w-0 hm-no-underline">
                     <div class="hm-w-9 hm-h-9 hm-shrink-0 hm-rounded-md hm-bg-gradient-to-br hm-from-light-secondary hm-to-light-tertiary hm-text-light-on-secondary hm-flex hm-items-center hm-justify-center hm-shadow-[0_6px_14px_-4px_rgba(0,104,116,0.45),inset_0_1px_1px_rgba(255,255,255,0.4)]">
@@ -56,10 +60,6 @@
                 </div>
             </div>
         </header>
-
-        <!-- Main Mobile Customer Report Workspace -->
-        <main id="crScroll" class="hm-w-full">
-            <div id="crScrollInner" class="hm-flex hm-flex-col hm-gap-md">
 
                 <!-- Deep Forest Green Executive Summary Banner -->
                 <section aria-labelledby="cr-page-title" class="hm-flex hm-flex-col hm-gap-sm">
@@ -141,7 +141,7 @@
                 </div>
 
                 <!-- Click-to-Expand Search Pill + Smooth Sliding A-Z / Z-A Control -->
-                <section aria-label="Search and sort customers" class="hm-flex hm-items-center hm-justify-between hm-gap-sm">
+                <section id="cr-sticky-search" aria-label="Search and sort customers" class="hm-flex hm-items-center hm-justify-between hm-gap-sm" style="position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:rgb(var(--hm-light-background));padding:8px 12px;margin:-4px -12px 0;">
                     <div id="search-shell" class="search-shell hm-flex hm-items-center hm-rounded-xl hm-bg-light-surface-container-lowest hm-border hm-border-light-outline-variant/70 hm-shadow-[0_4px_12px_-4px_rgba(27,26,42,0.06)] hm-overflow-hidden">
                         <button id="btn-search-toggle" type="button" aria-expanded="false" class="apple-press hm-inline-flex hm-items-center hm-gap-xs hm-px-md hm-py-sm hm-text-light-on-surface hm-font-label hm-text-label-md hm-border-0 hm-bg-transparent hm-cursor-pointer">
                             <svg class="hm-w-4 hm-h-4 hm-text-light-primary" aria-hidden="true"><use href="#i-search"/></svg>
