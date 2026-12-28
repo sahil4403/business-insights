@@ -739,3 +739,8 @@ html[data-theme="dark"] {
         animation: none !important;
     }
 }
+
+/* Global safeguard: Tailwind/hm-flex utilities can override UA [hidden]. */
+[hidden] {
+    display: none !important;
+}
