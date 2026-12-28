@@ -80,7 +80,7 @@
 
     function expandSearch() {
         if (searchShell) searchShell.classList.add('is-expanded');
-        if (searchInputWrap) searchInputWrap.hidden = false;
+        if (searchInputWrap) { searchInputWrap.hidden = false; searchInputWrap.style.display = 'flex'; }
         if (btnSearchToggle) btnSearchToggle.setAttribute('aria-expanded', 'true');
         if (searchToggleLabel) searchToggleLabel.hidden = true;
         if (searchInput) {
@@ -91,7 +91,7 @@
     function collapseSearch() {
         if (searchInput) searchInput.value = '';
         filterList('');
-        if (searchInputWrap) searchInputWrap.hidden = true;
+        if (searchInputWrap) { searchInputWrap.hidden = true; searchInputWrap.style.display = 'none'; }
         if (searchShell) searchShell.classList.remove('is-expanded');
         if (btnSearchToggle) btnSearchToggle.setAttribute('aria-expanded', 'false');
         if (searchToggleLabel) searchToggleLabel.hidden = false;
@@ -258,6 +258,7 @@
         genieBackdrop.classList.remove('is-open');
         geniePanel.classList.remove('is-open');
         genieModal.hidden = false;
+        genieModal.style.display = 'flex';
         genieOpen = true;
         requestAnimationFrame(function () {
             requestAnimationFrame(function () {
@@ -278,6 +279,7 @@
         if (genieHideTimer) clearTimeout(genieHideTimer);
         genieHideTimer = setTimeout(function () {
             genieModal.hidden = true;
+            genieModal.style.display = 'none';
             genieHideTimer = null;
             if (lastGenieTrigger && typeof lastGenieTrigger.focus === 'function') {
                 try { lastGenieTrigger.focus({ preventScroll: true }); } catch (e) { lastGenieTrigger.focus(); }
@@ -417,13 +419,19 @@
     if (skeletonOverlay) {
         /* Defensive: never show overlay on normal page load (stale CSS/bfcache). */
         skeletonOverlay.hidden = true;
+        skeletonOverlay.style.display = 'none';
         skeletonOverlay.classList.remove('is-active');
     }
     if (genieModal) {
         genieModal.hidden = true;
+        genieModal.style.display = 'none';
         genieBackdrop.classList.remove('is-open');
         geniePanel.classList.remove('is-open');
         genieOpen = false;
+    }
+    if (searchInputWrap) {
+        searchInputWrap.hidden = true;
+        searchInputWrap.style.display = 'none';
     }
     if (btnBackDashboard && skeletonOverlay) {
         var leavingToDashboard = false;
@@ -434,6 +442,7 @@
             leavingToDashboard = true;
             var targetHref = btnBackDashboard.getAttribute('href');
             skeletonOverlay.hidden = false;
+            skeletonOverlay.style.display = 'flex';
             requestAnimationFrame(function () {
                 requestAnimationFrame(function () {
                     skeletonOverlay.classList.add('is-active');
@@ -447,10 +456,12 @@
             leavingToDashboard = false;
             skeletonOverlay.classList.remove('is-active');
             skeletonOverlay.hidden = true;
-            if (genieModal && genieOpen) {
+            skeletonOverlay.style.display = 'none';
+            if (genieModal) {
                 genieBackdrop.classList.remove('is-open');
                 geniePanel.classList.remove('is-open');
                 genieModal.hidden = true;
+                genieModal.style.display = 'none';
                 genieOpen = false;
             }
         });
