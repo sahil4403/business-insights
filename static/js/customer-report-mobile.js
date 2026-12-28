@@ -414,6 +414,17 @@
     /* ---------- Smooth skeleton transition on Back to Dashboard ---------- */
     var btnBackDashboard = q('#btn-back-dashboard');
     var skeletonOverlay = q('#dashboard-skeleton-overlay');
+    if (skeletonOverlay) {
+        /* Defensive: never show overlay on normal page load (stale CSS/bfcache). */
+        skeletonOverlay.hidden = true;
+        skeletonOverlay.classList.remove('is-active');
+    }
+    if (genieModal) {
+        genieModal.hidden = true;
+        genieBackdrop.classList.remove('is-open');
+        geniePanel.classList.remove('is-open');
+        genieOpen = false;
+    }
     if (btnBackDashboard && skeletonOverlay) {
         var leavingToDashboard = false;
         btnBackDashboard.addEventListener('click', function (e) {
