@@ -835,22 +835,39 @@ body.daily-activity .da-input option {
     margin: 0 -4px;
     padding: 0 4px;
     overflow-y: auto;
-    /* Keep the table as the internal scrollport on every viewport so the
-       sticky thead (top) and sticky tfoot (bottom) stay pinned to the card. */
-    max-height: max(280px, calc(100vh - 320px));
+    /* Hide the scrollbar so it never narrows the rows relative to the
+       sibling footer table in browsers with classic (space-taking) bars. */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    /* Only the header + day rows scroll; the TOTAL footer sits outside. */
+    max-height: max(260px, calc(100vh - 362px));
+}
+
+.da-rollup-scroll::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
 }
 
 .da-rollup-table {
     width: 100%;
+    table-layout: fixed;
     border-collapse: separate;
     border-spacing: 0;
 }
+
+/* Shared column widths keep the scrolling rows and fixed TOTAL footer aligned. */
+.da-rollup-table .da-col-date { width: 26.1%; }
+.da-rollup-table .da-col-trips { width: 22.3%; }
+.da-rollup-table .da-col-rozi { width: 22.3%; }
+.da-rollup-table .da-col-advance { width: 22.3%; }
+.da-rollup-table .da-col-chev { width: 7%; }
 
 .da-rollup-table thead th {
     position: sticky;
     top: 0;
     z-index: 2;
-    padding: 0 6px 8px;
+    padding: 0 3px 8px;
     background: rgb(var(--da-surface-lowest));
     border-bottom: 1px solid rgb(var(--da-outline-variant) / .55);
     font-family: "Fira Code", ui-monospace, monospace;
@@ -865,7 +882,7 @@ body.daily-activity .da-input option {
 }
 
 .da-rollup-table thead th:first-child { text-align: left; padding-left: 4px; }
-.da-rollup-table thead th:last-child { width: 26px; padding-right: 4px; }
+.da-rollup-table thead th:last-child { padding-right: 4px; }
 
 .da-rollup-table .sr-only {
     position: absolute;
@@ -880,7 +897,7 @@ body.daily-activity .da-input option {
 }
 
 .da-rollup-table tbody td {
-    padding: 10px 6px;
+    padding: 10px 3px;
     border-bottom: 1px solid rgb(var(--da-outline-variant) / .32);
     vertical-align: middle;
     font-size: 12.5px;
@@ -890,6 +907,11 @@ body.daily-activity .da-input option {
 @media (min-width: 640px) {
     .da-rollup-table tbody td { padding: 10px 8px; font-size: 13px; }
     .da-rollup-table thead th { padding: 0 8px 8px; }
+    .da-rollup-table .da-col-date { width: 26.2%; }
+    .da-rollup-table .da-col-trips { width: 22.4%; }
+    .da-rollup-table .da-col-rozi { width: 27.8%; }
+    .da-rollup-table .da-col-advance { width: 19.9%; }
+    .da-rollup-table .da-col-chev { width: 3.7%; }
 }
 
 .da-rollup-table tbody td:first-child { padding-left: 4px; }
@@ -933,35 +955,29 @@ body.daily-activity .da-input option {
 
 .da-day-row:hover .da-td-chev svg { color: rgb(var(--da-primary)); transform: translateX(2px); }
 
-.da-rollup-table tfoot {
-    /* Pin the TOTAL row to the scrollport bottom; cells are sticky too as a
-       fallback for engines that only honour sticky on table cells. */
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
+.da-rollup-footer {
+    margin-top: 2px;
 }
 
-.da-rollup-table tfoot td {
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
-    padding: 11px 6px 10px;
-    /* Opaque so scrolling day rows never bleed through the TOTAL row. */
+.da-rollup-total-table tfoot td {
+    padding: 11px 3px 10px;
+    /* Opaque so day rows never show through the fixed TOTAL footer. */
     background: rgb(var(--da-surface-low));
     background: color-mix(in srgb, rgb(var(--da-surface-low)) 60%, rgb(var(--da-surface-lowest)));
     border-top: 1px solid rgb(var(--da-outline-variant) / .7);
-    box-shadow: 0 -8px 16px -12px rgb(var(--da-shadow) / .25);
+    box-shadow: 0 -6px 14px -12px rgb(var(--da-shadow) / .25);
     font-size: 12.5px;
     font-weight: 700;
     color: rgb(var(--da-on-surface));
+    white-space: nowrap;
 }
 
 @media (min-width: 640px) {
-    .da-rollup-table tfoot td { padding: 11px 8px 10px; font-size: 13px; }
+    .da-rollup-total-table tfoot td { padding: 11px 8px 10px; font-size: 13px; }
 }
 
-.da-rollup-table tfoot td:first-child { padding-left: 10px; border-radius: 10px 0 0 10px; }
-.da-rollup-table tfoot td:last-child { border-radius: 0 10px 10px 0; }
+.da-rollup-total-table tfoot td:first-child { padding-left: 4px; border-radius: 10px 0 0 10px; }
+.da-rollup-total-table tfoot td:last-child { padding-right: 4px; border-radius: 0 10px 10px 0; }
 
 /* ---------- 13. EMPTY STATE ---------- */
 .da-empty {

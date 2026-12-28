@@ -6,7 +6,7 @@
 {% block body_class %} daily-activity{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="{% static 'css/daily-activity.css' %}?v=20261228da12">
+<link rel="stylesheet" href="{% static 'css/daily-activity.css' %}?v=20261228da13">
 <link rel="stylesheet" href="{% static 'css/page-transition.css' %}?v=20261227pt1">
 <link rel="stylesheet" id="pt-optin" href="{% static 'css/page-transition-optin.css' %}?v=20261227pt1">
 <script>
@@ -223,6 +223,13 @@
                 </div>
                 <div class="da-rollup-scroll" data-skel-zone>
                     <table class="da-rollup-table">
+                        <colgroup>
+                            <col class="da-col-date">
+                            <col class="da-col-trips">
+                            <col class="da-col-rozi">
+                            <col class="da-col-advance">
+                            <col class="da-col-chev">
+                        </colgroup>
                         <thead>
                             <tr>
                                 <th>Date</th>
@@ -379,6 +386,17 @@
                             </template>
                             {% endfor %}
                         </tbody>
+                    </table>
+                </div>
+                <div class="da-rollup-footer">
+                    <table class="da-rollup-table da-rollup-total-table" aria-label="Day-wise Rollup Total">
+                        <colgroup>
+                            <col class="da-col-date">
+                            <col class="da-col-trips">
+                            <col class="da-col-rozi">
+                            <col class="da-col-advance">
+                            <col class="da-col-chev">
+                        </colgroup>
                         <tfoot>
                             <tr>
                                 <td>TOTAL</td>
