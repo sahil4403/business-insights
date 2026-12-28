@@ -5,10 +5,10 @@
  * - Network-First: Dynamic pages (HTML, API responses)
  * - Fresh Prefetch: hover/touch prefetch HTML cached briefly; navigation instant
  * - Stale-While-Revalidate: Media files (/media/)
- * Version: 20261223.1 - instant skeleton handoff / fresh prefetch cache
+ * Version: 20261228.5 - mobile home/customer-report CSS cache bust (crmob5)
  */
 
-const CACHE_VERSION = 'bizinsights-v20261223.1';
+const CACHE_VERSION = 'bizinsights-v20261228.5';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const DYNAMIC_CACHE = `${CACHE_VERSION}-dynamic`;
 const MEDIA_CACHE = `${CACHE_VERSION}-media`;
