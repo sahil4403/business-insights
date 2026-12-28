@@ -835,10 +835,9 @@ body.daily-activity .da-input option {
     margin: 0 -4px;
     padding: 0 4px;
     overflow-y: auto;
-}
-
-@media (min-width: 1024px) {
-    .da-rollup-scroll { max-height: calc(100vh - 320px); }
+    /* Keep the table as the internal scrollport on every viewport so the
+       sticky thead (top) and sticky tfoot (bottom) stay pinned to the card. */
+    max-height: max(280px, calc(100vh - 320px));
 }
 
 .da-rollup-table {
@@ -934,10 +933,24 @@ body.daily-activity .da-input option {
 
 .da-day-row:hover .da-td-chev svg { color: rgb(var(--da-primary)); transform: translateX(2px); }
 
+.da-rollup-table tfoot {
+    /* Pin the TOTAL row to the scrollport bottom; cells are sticky too as a
+       fallback for engines that only honour sticky on table cells. */
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+}
+
 .da-rollup-table tfoot td {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
     padding: 11px 6px 10px;
-    background: rgb(var(--da-surface-low) / .6);
+    /* Opaque so scrolling day rows never bleed through the TOTAL row. */
+    background: rgb(var(--da-surface-low));
+    background: color-mix(in srgb, rgb(var(--da-surface-low)) 60%, rgb(var(--da-surface-lowest)));
     border-top: 1px solid rgb(var(--da-outline-variant) / .7);
+    box-shadow: 0 -8px 16px -12px rgb(var(--da-shadow) / .25);
     font-size: 12.5px;
     font-weight: 700;
     color: rgb(var(--da-on-surface));
