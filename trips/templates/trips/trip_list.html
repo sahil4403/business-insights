@@ -8,6 +8,15 @@
 <style>
     @media (min-width: 768px) {
         #filter-details[open] summary { display: inline-flex; }
+        .trips-kpi-hero { background: linear-gradient(135deg,#123524,#1E4D36) !important; border-color:#123524 !important; }
+        .trips-kpi-hero .lbl { color:#D3FAE0 !important; }
+        .trips-kpi-hero .val { color:#fff !important; font-size:34px !important; line-height:40px !important; }
+        .trips-kpi-hero .kpi-sub { color:rgba(211,250,224,.85) !important; }
+        .trips-kpi-card { border-radius:16px !important; padding:20px !important; }
+        .trips-kpi-card .val { font-size:22px !important; line-height:28px !important; }
+        .trips-surface { border-radius:16px !important; border-color:#d7e1da !important; box-shadow:0 16px 36px -14px rgba(18,53,36,.14) !important; }
+        .trips-surface-header { background:rgba(248,250,249,.85) !important; }
+        .trips-filter-card { border-radius:16px !important; background:rgba(255,255,255,.96) !important; border:1px solid #dbe5df !important; box-shadow:0 12px 28px -12px rgba(18,53,36,.12) !important; padding:16px !important; }
     }
     @media (max-width: 767px) {
         #tripsHeader { transition: box-shadow .2s ease; }
@@ -150,7 +159,7 @@
     </div>
 
     <!-- FILTERS: type chips + advanced filter toggle -->
-    <form method="get" id="tripFiltersForm" class="mb-4 md:mb-5" data-animate>
+    <form method="get" id="tripFiltersForm" class="trips-filter-card mb-4 md:mb-5" data-animate>
         {% if category %}
             <input type="hidden" name="category" value="{{ category }}">
         {% endif %}
@@ -455,15 +464,15 @@
 
     <!-- SUMMARY STRIP -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3 mb-4 md:mb-5" data-animate>
-        <div class="app-stat md:rounded-2xl md:p-5 md:bg-gradient-to-br md:from-[#123524] md:to-[#1E4D36] md:border-[#123524]">
+        <div class="app-stat trips-kpi-card trips-kpi-hero md:rounded-2xl md:p-5 md:bg-gradient-to-br md:from-[#123524] md:to-[#1E4D36] md:border-[#123524]">
             <span class="lbl md:!text-[#D3FAE0]">Total Trips</span>
             <span class="val md:!text-white md:!text-[34px] md:!leading-[40px]">{% if summary.is_internal_stock %}{{ summary.total_qty|floatformat:0 }}{% else %}{{ summary.total_count }}{% endif %}</span>
-            <span class="block text-[11px] font-semibold text-slate-400 md:!text-[#D3FAE0]/80 mt-1">
+            <span class="kpi-sub block text-[11px] font-semibold text-slate-400 md:!text-[#D3FAE0]/80 mt-1">
                 {{ summary.paid_count }} Paid · {{ summary.pending_count }} Pending
             </span>
         </div>
         {% if selected_transaction_type == 'INTERNAL_STOCK' %}
-            <div class="app-stat col-span-2 md:col-span-3 md:rounded-2xl md:p-5">
+            <div class="app-stat trips-kpi-card col-span-2 md:col-span-3 md:rounded-2xl md:p-5">
                 <span class="lbl">📦 Internal Stock</span>
                 <span class="val">{{ summary.total_qty|floatformat:0 }}</span>
                 <span class="block text-[11px] font-semibold text-slate-400 mt-1">
@@ -471,17 +480,17 @@
                 </span>
             </div>
         {% else %}
-            <div class="app-stat md:rounded-2xl md:p-5">
+            <div class="app-stat trips-kpi-card md:rounded-2xl md:p-5">
                 <span class="lbl">Total Amount</span>
                 <span class="val md:!text-[22px]">{% inr_icon %}{{ summary.total_revenue|inr:2 }}</span>
                 <span class="hidden md:block text-[11px] font-semibold text-slate-400 mt-1">Gross billed revenue</span>
             </div>
-            <div class="app-stat md:rounded-2xl md:p-5">
+            <div class="app-stat trips-kpi-card md:rounded-2xl md:p-5">
                 <span class="lbl">Total Received</span>
                 <span class="val text-emerald-600 md:!text-[22px]">{% inr_icon %}{{ summary.total_received|inr:2 }}</span>
                 <span class="hidden md:block text-[11px] font-semibold text-slate-400 mt-1">Collected amount</span>
             </div>
-            <div class="app-stat md:rounded-2xl md:p-5">
+            <div class="app-stat trips-kpi-card md:rounded-2xl md:p-5">
                 <span class="lbl">Total Pending</span>
                 <span class="val md:!text-[22px] {% if summary.total_pending > 0 %}text-red-600{% else %}text-slate-900{% endif %}">{% inr_icon %}{{ summary.total_pending|inr:2 }}</span>
                 <span class="hidden md:block text-[11px] font-semibold text-slate-400 mt-1">{{ summary.pending_count }} trips due</span>
@@ -490,8 +499,8 @@
     </div>
 
     <!-- TRIPS -->
-    <div class="app-surface overflow-hidden md:rounded-2xl md:border-slate-200 md:shadow-[0_16px_36px_-14px_rgba(18,53,36,0.14)]" data-animate>
-        <div id="tripsHeader" class="px-4 py-3 md:px-5 md:py-4 border-b border-slate-100 flex items-center justify-between gap-3 md:bg-slate-50/70">
+    <div class="app-surface trips-surface overflow-hidden md:rounded-2xl md:border-slate-200 md:shadow-[0_16px_36px_-14px_rgba(18,53,36,0.14)]" data-animate>
+        <div id="tripsHeader" class="trips-surface-header px-4 py-3 md:px-5 md:py-4 border-b border-slate-100 flex items-center justify-between gap-3 md:bg-slate-50/70">
             <div class="font-bold text-slate-900 text-base md:text-[18px]">
                 Trips {% if summary.is_internal_stock %}<span class="text-[13px] font-medium text-slate-500">({{ summary.total_qty|floatformat:0 }} trips)</span>{% elif summary.total_actual_count %}<span class="text-[13px] font-medium text-slate-500">({{ summary.total_actual_count }} actual)</span>{% else %}<span class="text-[13px] font-medium text-slate-500">({{ summary.total_count }} trips)</span>{% endif %}
                 {% if summary.total_calculated_trips %}
