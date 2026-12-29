@@ -1,30 +1,56 @@
 {% extends 'base.html' %}
+{% load static %}
 {% load money_tags %}
 {% load vehicle_extras %}
 
 {% block title %}Trips{% endblock %}
 
+{% block body_class %} trips-web{% endblock %}
+
 {% block head %}
 <style>
-    @media (min-width: 768px) {
-        #filter-details[open] summary { display: inline-flex; }
-        .trips-kpi-hero { background: linear-gradient(135deg,#123524,#1E4D36) !important; border-color:#123524 !important; }
-        .trips-kpi-hero .lbl { color:#D3FAE0 !important; }
-        .trips-kpi-hero .val { color:#fff !important; font-size:34px !important; line-height:40px !important; }
-        .trips-kpi-hero .kpi-sub { color:rgba(211,250,224,.85) !important; }
-        .trips-kpi-card { border-radius:16px !important; padding:20px !important; }
-        .trips-kpi-card .val { font-size:22px !important; line-height:28px !important; }
-        .trips-surface { border-radius:16px !important; border-color:#d7e1da !important; box-shadow:0 16px 36px -14px rgba(18,53,36,.14) !important; }
-        .trips-surface-header { background:rgba(248,250,249,.85) !important; }
-        .trips-filter-card { border-radius:16px !important; background:rgba(255,255,255,.96) !important; border:1px solid #dbe5df !important; box-shadow:0 12px 28px -12px rgba(18,53,36,.12) !important; padding:16px !important; }
+    /* Local fonts only (matches the approved web mock). */
+    @font-face {
+        font-family: "Hanken Grotesk";
+        font-style: normal;
+        font-weight: 400 700;
+        font-display: swap;
+        src: url("{% static 'fonts/hanken-grotesk-latin-var.woff2' %}") format("woff2");
     }
+    @font-face {
+        font-family: "PT Mono";
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url("{% static 'fonts/pt-mono-latin-400.woff2' %}") format("woff2");
+    }
+
+    /* Desktop-only helpers: hidden below 768px so the mobile list stays untouched. */
+    .tw-desktop-only,
+    .tw-desktop-meta,
+    .tw-seg-thumb,
+    .tw-pagination--single {
+        display: none !important;
+    }
+
     @media (max-width: 767px) {
         #tripsHeader { transition: box-shadow .2s ease; }
+
+        /* Keep the existing mobile filter-dropdown behaviour. */
+        #tripFiltersForm.trips-filter-card {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            column-gap: .5rem;
+        }
+        .tw-filter-top { display: contents; }
+        .tw-search-row { flex: 0 0 100%; }
+        .tw-controls-row { flex: 1 1 0%; min-width: 0; }
+        #filter-details { flex: 0 0 auto; }
     }
-    /* Filter dropdown: prevent overflow on short laptop screens */
-    #filter-details[open] {
-        position: relative;
-    }
+
+    /* Filter dropdown: prevent overflow on short laptop/mobile screens. */
+    #filter-details[open] { position: relative; }
     #filter-details[open] > div,
     details#filter-details[open] > div {
         max-height: calc(100vh - 7rem) !important;
@@ -34,13 +60,11 @@
         display: flex;
         flex-direction: column;
     }
-    /* Make the grid area scrollable but keep Apply/Clear sticky at bottom */
     #filter-details[open] > div > .grid {
         overflow-y: auto;
         flex: 1 1 auto;
         min-height: 0;
     }
-    /* Sticky footer for Apply/Clear */
     #filter-details[open] .filter-actions {
         position: sticky;
         bottom: 0;
@@ -55,6 +79,1205 @@
     #filter-details[open] > div > .grid::-webkit-scrollbar { width: 6px; }
     #filter-details[open] > div::-webkit-scrollbar-thumb,
     #filter-details[open] > div > .grid::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+
+    @media (min-width: 768px) {
+        /* ---------- TOKENS (light = approved web mock, dark = mock forest) ---------- */
+        body.trips-web {
+            --tw-bg: 239 243 246;
+            --tw-surface-lowest: 255 253 248;
+            --tw-surface-low: 250 245 235;
+            --tw-surface-container: 237 227 206;
+            --tw-surface-container-high: 230 219 196;
+            --tw-surface-high: 230 219 196;
+            --tw-surface-highest: 223 211 185;
+            --tw-on-surface: 29 28 21;
+            --tw-on-surface-variant: 73 71 63;
+            --tw-outline: 114 121 115;
+            --tw-outline-variant: 203 193 172;
+            --tw-primary: 18 53 36;
+            --tw-on-primary: 255 255 255;
+            --tw-primary-container: 30 77 54;
+            --tw-on-primary-container: 211 250 224;
+            --tw-secondary: 129 85 11;
+            --tw-on-secondary: 255 255 255;
+            --tw-secondary-container: 255 238 220;
+            --tw-on-secondary-container: 99 63 0;
+            --tw-tertiary: 31 78 95;
+            --tw-on-tertiary: 255 255 255;
+            --tw-tertiary-container: 223 244 255;
+            --tw-on-tertiary-container: 0 53 69;
+            --tw-error: 186 26 26;
+            --tw-on-error: 255 255 255;
+            --tw-error-container: 255 218 214;
+            --tw-on-error-container: 147 0 10;
+            --tw-success: 21 128 61;
+            --tw-warning: 180 83 9;
+            --tw-shadow: 27 26 42;
+            --tw-highlight: 255 255 255;
+
+            min-height: 100vh;
+            background: rgb(var(--tw-bg)) !important;
+            color: rgb(var(--tw-on-surface)) !important;
+            font-family: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif !important;
+        }
+
+        html[data-theme="dark"] body.trips-web {
+            --tw-bg: 14 26 20;
+            --tw-surface-lowest: 9 18 13;
+            --tw-surface-low: 20 38 29;
+            --tw-surface-container: 25 46 36;
+            --tw-surface-container-high: 34 59 47;
+            --tw-surface-high: 34 59 47;
+            --tw-surface-highest: 43 72 58;
+            --tw-on-surface: 243 234 216;
+            --tw-on-surface-variant: 200 193 180;
+            --tw-outline: 139 146 140;
+            --tw-outline-variant: 55 77 65;
+            --tw-primary: 169 207 183;
+            --tw-on-primary: 18 53 36;
+            --tw-primary-container: 30 77 54;
+            --tw-on-primary-container: 211 250 224;
+            --tw-secondary: 246 188 107;
+            --tw-on-secondary: 69 43 0;
+            --tw-secondary-container: 99 63 0;
+            --tw-on-secondary-container: 255 238 220;
+            --tw-tertiary: 160 205 225;
+            --tw-on-tertiary: 0 53 69;
+            --tw-tertiary-container: 31 78 95;
+            --tw-on-tertiary-container: 223 244 255;
+            --tw-error: 255 180 171;
+            --tw-on-error: 105 0 5;
+            --tw-error-container: 147 0 10;
+            --tw-on-error-container: 255 218 214;
+            --tw-success: 111 227 162;
+            --tw-warning: 246 188 107;
+            --tw-shadow: 0 0 0;
+            --tw-highlight: 225 245 235;
+        }
+
+        body.trips-web .tw-desktop-only { display: inline-flex !important; }
+        body.trips-web .tw-mobile-only { display: none !important; }
+        body.trips-web .tw-desktop-meta { display: inline !important; }
+        body.trips-web .tw-seg-thumb { display: block !important; }
+        body.trips-web .tw-mobile-meta { display: none !important; }
+        body.trips-web .inr-sym { font-family: "Hanken Grotesk", sans-serif !important; }
+        body.trips-web a:focus-visible,
+        body.trips-web button:focus-visible,
+        body.trips-web input:focus-visible,
+        body.trips-web select:focus-visible,
+        body.trips-web summary:focus-visible,
+        body.trips-web #filter-details > summary:focus-visible {
+            outline: 2px solid rgb(var(--tw-primary)) !important;
+            outline-offset: 2px;
+        }
+
+        /* ---------- APP SHELL / FLOATING CREAM NAV (mock header) ---------- */
+        body.trips-web .lq-nav {
+            background: rgb(var(--tw-bg) / .9) !important;
+            -webkit-backdrop-filter: blur(12px) !important;
+            backdrop-filter: blur(12px) !important;
+            border-bottom: 1px solid rgb(var(--tw-outline-variant) / .4) !important;
+            box-shadow: none !important;
+            padding: 8px 24px !important;
+            height: auto !important;
+            min-height: 0 !important;
+        }
+        body.trips-web .lq-nav > div {
+            max-width: 1280px !important;
+            height: 58px !important;
+            padding: 8px 16px !important;
+            gap: 16px !important;
+            border-radius: 24px !important;
+            background: rgb(var(--tw-surface-lowest) / .95) !important;
+            border: 1px solid rgb(var(--tw-outline-variant) / .6) !important;
+            box-shadow: 0 10px 28px -10px rgb(var(--tw-shadow) / .12),
+                        inset 0 1px 0 rgb(var(--tw-highlight) / .95) !important;
+            box-sizing: border-box;
+        }
+        body.trips-web .lq-nav > div > a:first-child { gap: 10px !important; flex-shrink: 0; }
+        body.trips-web .lq-nav > div > a:first-child > span:first-child {
+            width: 40px !important;
+            height: 40px !important;
+            border-radius: 14px !important;
+            background: linear-gradient(135deg, rgb(var(--tw-secondary)), rgb(var(--tw-tertiary))) !important;
+            box-shadow: 0 8px 18px -4px rgba(0, 104, 116, .45),
+                        inset 0 1px 1px rgba(255, 255, 255, .4) !important;
+            color: #fff !important;
+        }
+        body.trips-web .lq-nav > div > a:first-child .leading-tight > span:first-child {
+            font-family: "Hanken Grotesk", sans-serif !important;
+            font-size: 16px !important;
+            line-height: 20px !important;
+            font-weight: 700 !important;
+            letter-spacing: 0 !important;
+            color: rgb(var(--tw-on-surface)) !important;
+        }
+        body.trips-web .lq-nav > div > a:first-child .leading-tight > span:last-child {
+            font-family: "PT Mono", monospace !important;
+            font-size: 10px !important;
+            line-height: 13px !important;
+            font-weight: 400 !important;
+            letter-spacing: .5px !important;
+            color: rgb(var(--tw-on-surface-variant)) !important;
+        }
+        body.trips-web .lq-nav .nav-scroll { gap: 2px !important; }
+        body.trips-web .lq-nav .nav-link {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 4px !important;
+            height: 28px !important;
+            padding: 0 8px !important;
+            border-radius: 9999px !important;
+            border: 0 !important;
+            background: transparent !important;
+            color: rgb(var(--tw-on-surface-variant)) !important;
+            font-family: "Hanken Grotesk", sans-serif !important;
+            font-size: 12px !important;
+            line-height: 16px !important;
+            font-weight: 600 !important;
+            letter-spacing: .2px !important;
+            white-space: nowrap !important;
+            text-decoration: none !important;
+            box-shadow: none !important;
+            transition: background-color .16s ease, color .16s ease !important;
+        }
+        body.trips-web .lq-nav .nav-link:hover {
+            background: rgb(var(--tw-surface-low)) !important;
+            color: rgb(var(--tw-on-surface)) !important;
+        }
+        body.trips-web .lq-nav .nav-link.active {
+            background: rgb(var(--tw-surface-container-high)) !important;
+            color: rgb(var(--tw-on-surface)) !important;
+            box-shadow: inset 0 1px 0 rgb(var(--tw-highlight) / .8) !important;
+        }
+        body.trips-web .lq-nav .nav-link.active svg { color: rgb(var(--tw-primary)) !important; }
+        body.trips-web .lq-nav .nav-link svg { width: 16px !important; height: 16px !important; }
+        body.trips-web .lq-nav .theme-toggle-btn {
+            width: 36px !important;
+            height: 36px !important;
+            padding: 0 !important;
+            border-radius: 9999px !important;
+            background: rgb(var(--tw-surface-lowest)) !important;
+            border: 1px solid rgb(var(--tw-outline-variant)) !important;
+            color: rgb(var(--tw-on-surface-variant)) !important;
+            box-shadow: 0 3px 10px -2px rgb(var(--tw-shadow) / .08),
+                        inset 0 1px 0 rgb(var(--tw-highlight) / .9) !important;
+        }
+        body.trips-web .lq-nav form[action*="logout"] .nav-link {
+            height: 32px !important;
+            padding: 0 12px !important;
+            background: rgb(var(--tw-error-container) / .6) !important;
+            color: rgb(var(--tw-on-error-container)) !important;
+        }
+        body.trips-web .lq-nav form[action*="logout"] .nav-link:hover {
+            background: rgb(var(--tw-error-container)) !important;
+        }
+        html[data-theme="dark"] body.trips-web .lq-nav .theme-toggle-btn {
+            background: rgb(var(--tw-surface-low)) !important;
+            color: rgb(var(--tw-on-surface)) !important;
+        }
+
+        body.trips-web #app-shell {
+            max-width: 1280px !important;
+            padding: 16px 24px 40px !important;
+        }
+
+        /* ---------- PAGE HEADER + ACTIONS ---------- */
+        body.trips-web .tw-page-head { margin-bottom: 12px !important; }
+        body.trips-web .tw-page-head > div { align-items: center; gap: 12px; flex-wrap: wrap; }
+        body.trips-web .tw-title {
+            margin: 0 !important;
+            font-family: "Hanken Grotesk", sans-serif !important;
+            font-size: 22px !important;
+            line-height: 27.5px !important;
+            font-weight: 700 !important;
+            letter-spacing: -.25px !important;
+            color: rgb(var(--tw-on-surface)) !important;
+        }
+        body.trips-web .tw-subtitle {
+            margin: 4px 0 0 !important;
+            font-family: "Hanken Grotesk", sans-serif !important;
+            font-size: 14px !important;
+            line-height: 20px !important;
+            font-weight: 400 !important;
+            color: rgb(var(--tw-on-surface-variant)) !important;
+        }
+        body.trips-web .tw-head-actions { gap: 8px !important; flex-wrap: wrap; }
+        body.trips-web .tw-btn {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 4px !important;
+            border-radius: 9999px !important;
+            font-family: "Hanken Grotesk", sans-serif !important;
+            font-size: 12px !important;
+            line-height: 16px !important;
+            font-weight: 600 !important;
+            letter-spacing: .2px !important;
+            text-decoration: none !important;
+            white-space: nowrap !important;
+            cursor: pointer;
+            transition: transform .16s cubic-bezier(.22, 1, .36, 1), box-shadow .2s ease, background-color .2s ease, color .2s ease !important;
+        }
+        body.trips-web .tw-btn .tw-ico { width: 16px !important; height: 16px !important; }
+        body.trips-web .tw-btn:hover { transform: translateY(-1px); }
+        body.trips-web .tw-btn:active { transform: scale(.97); }
+
+        body.trips-web .tw-btn-dashboard.lq-glass-btn {
+            height: 34px !important;
+            padding: 0 12px !important;
+            background: rgb(var(--tw-surface-lowest)) !important;
+            color: rgb(var(--tw-on-surface)) !important;
+            border: 1px solid rgb(var(--tw-outline-variant)) !important;
+            box-shadow: 0 6px 14px -4px rgb(var(--tw-shadow) / .08),
+                        inset 0 1px 0 rgb(var(--tw-highlight) / .95) !important;
+            -webkit-backdrop-filter: none !important;
+            backdrop-filter: none !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+        }
+        body.trips-web .tw-btn-dashboard:hover { background: rgb(var(--tw-surface-low)) !important; }
+        body.trips-web .tw-btn-dashboard .tw-ico { color: rgb(var(--tw-primary)); }
+
+        body.trips-web .tw-btn-export.lq-glass-btn {
+            height: 32px !important;
+            padding: 0 12px !important;
+            background: rgb(var(--tw-primary-container)) !important;
+            color: rgb(var(--tw-on-primary-container)) !important;
+            border: 1px solid transparent !important;
+            box-shadow: 0 8px 18px -4px rgb(var(--tw-primary) / .35) !important;
+            -webkit-backdrop-filter: none !important;
+            backdrop-filter: none !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+        }
+        body.trips-web .tw-btn-export:hover { background: rgb(var(--tw-primary)) !important; color: rgb(var(--tw-on-primary)) !important; }
+        body.trips-web .tw-btn-export #exportMenuChevron { width: 12px !important; height: 12px !important; opacity: .85; }
+
+        body.trips-web .tw-btn-add.app-chip {
+            height: 32px !important;
+            padding: 0 16px !important;
+            background: rgb(var(--tw-primary)) !important;
+            color: rgb(var(--tw-on-primary)) !important;
+            border: 1px solid transparent !important;
+            box-shadow: 0 10px 22px -6px rgb(var(--tw-primary) / .45),
+                        inset 0 1px 0 rgb(var(--tw-highlight) / .2) !important;
+            font-family: "Hanken Grotesk", sans-serif !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+        }
+        body.trips-web .tw-btn-add.app-chip:hover { background: rgb(var(--tw-primary-container)) !important; color: rgb(var(--tw-on-primary-container)) !important; }
+
+        /* ---------- FILTER CARD + MOCK DRAWER ---------- */
+        body.trips-web #tripFiltersForm.trips-filter-card {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 8px !important;
+            margin-bottom: 12px !important;
+            padding: 0 !important;
+            background: transparent !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+        body.trips-web .tw-filter-top {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 16px;
+            background: rgb(var(--tw-surface-lowest) / .95);
+            border: 1px solid rgb(var(--tw-outline-variant) / .6);
+            box-shadow: 0 12px 28px -12px rgb(var(--tw-primary) / .12),
+                        inset 0 1px 0 rgb(var(--tw-highlight) / .95);
+        }
+        body.trips-web .tw-search-row { display: flex; align-items: center; gap: 12px; margin: 0 !important; }
+        body.trips-web .tw-search-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1 1 0%;
+            min-width: 0;
+            height: 38px;
+            padding: 0 12px;
+            margin-bottom: 0 !important;
+            background: rgb(var(--tw-surface-low));
+            border: 1px solid rgb(var(--tw-outline-variant) / .7);
+            border-radius: 24px;
+            transition: border-color .16s ease, box-shadow .16s ease;
+        }
+        body.trips-web .tw-search-box:focus-within {
+            border-color: rgb(var(--tw-primary));
+            box-shadow: 0 0 0 2px rgb(var(--tw-primary) / .2);
+        }
+        body.trips-web .tw-search-icon {
+            position: static !important;
+            transform: none !important;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            color: rgb(var(--tw-primary));
+            font-size: 0 !important;
+        }
+        body.trips-web .tw-search-icon .tw-ico { width: 16px; height: 16px; }
+        body.trips-web .tw-search-box input#trip-search-input {
+            width: 100%;
+            height: 28px !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            color: rgb(var(--tw-on-surface)) !important;
+            font-family: "Hanken Grotesk", sans-serif !important;
+            font-size: 14px !important;
+            line-height: 20px !important;
+            font-weight: 400 !important;
+            box-shadow: none !important;
+            outline: none !important;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        body.trips-web .tw-search-box input#trip-search-input::placeholder { color: rgb(var(--tw-outline)) !important; opacity: 1; }
+        body.trips-web .tw-search-clear {
+            position: absolute !important;
+            right: 10px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            width: 22px !important;
+            height: 22px !important;
+            background: rgb(var(--tw-surface-container) / .8) !important;
+            color: rgb(var(--tw-on-surface-variant)) !important;
+            font-size: 11px !important;
+        }
+        body.trips-web .tw-sort-wrap { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        body.trips-web .tw-btn-sort.app-chip {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 4px !important;
+            height: 34px !important;
+            padding: 0 12px !important;
+            border-radius: 24px !important;
+            background: rgb(var(--tw-surface-low)) !important;
+            border: 1px solid rgb(var(--tw-outline-variant) / .7) !important;
+            color: rgb(var(--tw-on-surface)) !important;
+            font-family: "Hanken Grotesk", sans-serif !important;
+            font-size: 12px !important;
+            line-height: 16px !important;
+            font-weight: 600 !important;
+            letter-spacing: .2px !important;
+            box-shadow: none !important;
+            white-space: nowrap !important;
+            flex-shrink: 0;
+        }
+        body.trips-web .tw-btn-sort.app-chip:hover { background: rgb(var(--tw-surface-container) / .6) !important; }
+        body.trips-web .tw-btn-sort .tw-ico { width: 16px; height: 16px; }
+        body.trips-web .tw-btn-sort .tw-ico-cal { color: rgb(var(--tw-primary)); }
+        body.trips-web .tw-btn-sort .tw-ico-swap { width: 14px; height: 14px; color: rgb(var(--tw-on-surface-variant)); }
+
+        body.trips-web .tw-filters-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            height: 34px;
+            padding: 0 12px;
+            border-radius: 24px;
+            border: 1px solid rgb(var(--tw-secondary) / .2);
+            background: rgb(var(--tw-secondary-container));
+            color: rgb(var(--tw-on-secondary-container));
+            font-family: "Hanken Grotesk", sans-serif;
+            font-size: 12px;
+            line-height: 16px;
+            font-weight: 600;
+            letter-spacing: .2px;
+            white-space: nowrap;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform .16s cubic-bezier(.22, 1, .36, 1), box-shadow .2s ease, background-color .2s ease;
+        }
+        body.trips-web .tw-filters-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 10px -4px rgb(var(--tw-secondary) / .35); }
+        body.trips-web .tw-filters-btn:active { transform: scale(.97); }
+        body.trips-web .tw-filters-btn .tw-ico { width: 16px; height: 16px; }
+        body.trips-web .tw-filters-btn .tw-chev { transition: transform .32s cubic-bezier(.22, 1, .36, 1); width: 14px; height: 14px; }
+        body.trips-web .tw-filters-btn.is-open .tw-chev { transform: rotate(180deg); }
+
+        body.trips-web .tw-controls-row {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 12px !important;
+            margin-top: 0 !important;
+            flex-wrap: wrap;
+        }
+        body.trips-web .tw-seg.app-tabs {
+            position: relative !important;
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 0 !important;
+            width: 100% !important;
+            max-width: 448px !important;
+            flex: 0 1 448px !important;
+            padding: 4px !important;
+            border-radius: 9999px !important;
+            background: rgb(var(--tw-surface-low)) !important;
+            border: 1px solid rgb(var(--tw-outline-variant) / .6) !important;
+            overflow: visible !important;
+            scrollbar-width: none;
+        }
+        body.trips-web .tw-seg.app-tabs::-webkit-scrollbar { display: none; }
+        body.trips-web .tw-seg-thumb {
+            position: absolute !important;
+            top: 4px;
+            bottom: 4px;
+            left: 4px;
+            width: calc((100% - 8px) / 3);
+            border-radius: 9999px;
+            background: rgb(var(--tw-primary));
+            box-shadow: 0 6px 14px -4px rgb(var(--tw-primary) / .4);
+            pointer-events: none;
+            z-index: 0;
+            transition: transform 340ms cubic-bezier(.22, 1, .36, 1);
+        }
+        body.trips-web .tw-seg[data-active="all"] .tw-seg-thumb { transform: translateX(0); }
+        body.trips-web .tw-seg[data-active="delivery"] .tw-seg-thumb { transform: translateX(100%); }
+        body.trips-web .tw-seg[data-active="stock"] .tw-seg-thumb { transform: translateX(200%); }
+        body.trips-web .tw-seg .chip-type.app-chip {
+            position: relative;
+            z-index: 1;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            min-width: 0 !important;
+            height: 24px !important;
+            padding: 4px 12px !important;
+            border: 0 !important;
+            border-radius: 9999px !important;
+            background: transparent !important;
+            color: rgb(var(--tw-on-surface-variant)) !important;
+            font-family: "Hanken Grotesk", sans-serif !important;
+            font-size: 12px !important;
+            line-height: 16px !important;
+            font-weight: 600 !important;
+            letter-spacing: .2px !important;
+            box-shadow: none !important;
+            white-space: nowrap;
+            transform: none !important;
+            transition: color .2s ease !important;
+        }
+        body.trips-web .tw-seg .chip-type.app-chip:hover { color: rgb(var(--tw-on-surface)) !important; }
+        body.trips-web .tw-seg .chip-type.app-chip.active {
+            background: transparent !important;
+            color: rgb(var(--tw-on-primary)) !important;
+            border-color: transparent !important;
+            box-shadow: none !important;
+        }
+        body.trips-web .tw-result-meta {
+            display: inline-flex;
+            align-items: center;
+            margin-left: auto;
+            font-family: "PT Mono", monospace;
+            font-size: 12px;
+            line-height: 14px;
+            letter-spacing: .3px;
+            font-weight: 400;
+            color: rgb(var(--tw-on-surface-variant));
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        body.trips-web #filter-details { display: block; width: 100%; flex: 0 0 100%; position: static !important; }
+        body.trips-web #filter-details > summary { display: none !important; }
+        body.trips-web #filter-details:not([open]) > .tw-filter-panel { display: none !important; }
+        body.trips-web #filter-details[open] > .tw-filter-panel {
+            position: static !important;
+            display: block !important;
+            width: auto !important;
+            max-width: none !important;
+            max-height: none !important;
+            overflow: visible !important;
+            overscroll-behavior: auto !important;
+            margin: 0 !important;
+            padding: 12px !important;
+            z-index: auto !important;
+            background: rgb(var(--tw-surface-lowest)) !important;
+            border: 1px solid rgb(var(--tw-outline-variant) / .7) !important;
+            border-radius: 16px !important;
+            box-shadow: 0 14px 30px -12px rgb(var(--tw-primary) / .14),
+                        inset 0 1px 0 rgb(var(--tw-highlight) / .95) !important;
+            animation: twDrawerIn 260ms cubic-bezier(.22, 1, .36, 1) both;
+        }
+        @keyframes twDrawerIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        body.trips-web #filter-details .tw-filter-grid {
+            display: grid !important;
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            gap: 12px !important;
+            align-items: end !important;
+            overflow: visible !important;
+            flex: none !important;
+            min-height: 0 !important;
+            max-height: none !important;
+        }
+        body.trips-web .tw-filter-grid .tw-field { min-width: 0; display: flex; flex-direction: column; }
+        body.trips-web .tw-filter-grid .tw-customer-field,
+        body.trips-web .tw-filter-grid .tw-payment-field { grid-column: span 2 / span 2 !important; }
+        body.trips-web .tw-filter-grid .tw-actions.filter-actions {
+            grid-column: span 1 / span 1 !important;
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: flex-end !important;
+            gap: 8px !important;
+            position: static !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            z-index: auto !important;
+        }
+        body.trips-web .tw-filter-grid .label {
+            display: block !important;
+            margin: 0 0 4px 0 !important;
+            font-family: "PT Mono", monospace !important;
+            font-size: 12px !important;
+            line-height: 16px !important;
+            font-weight: 700 !important;
+            letter-spacing: .8px !important;
+            text-transform: uppercase !important;
+            color: rgb(var(--tw-on-surface-variant)) !important;
+        }
+        body.trips-web .tw-filter-grid .input {
+            width: 100% !important;
+            height: 36px !important;
+            min-height: 36px !important;
+            padding: 0 12px !important;
+            margin: 0 !important;
+            border: 1px solid rgb(var(--tw-outline-variant)) !important;
+            border-radius: 24px !important;
+            background: rgb(var(--tw-surface-low)) !important;
+            color: rgb(var(--tw-on-surface)) !important;
+            font-family: "Hanken Grotesk", sans-serif !important;
+            font-size: 14px !important;
+            line-height: 20px !important;
+            font-weight: 400 !important;
+            box-shadow: none !important;
+            outline: none !important;
+            transition: border-color .16s ease, box-shadow .16s ease !important;
+        }
+        body.trips-web .tw-filter-grid .input:focus {
+            border-color: rgb(var(--tw-primary)) !important;
+            box-shadow: 0 0 0 2px rgb(var(--tw-primary) / .18) !important;
+        }
+        body.trips-web .tw-filter-grid input[type="date"].input { padding-right: 8px !important; }
+        body.trips-web .tw-filter-grid select.input { padding-right: 26px !important; }
+        body.trips-web .tw-filter-grid .input::placeholder { color: rgb(var(--tw-outline)) !important; opacity: 1; }
+        body.trips-web .tw-filter-grid #customer_typeahead_list {
+            background: rgb(var(--tw-surface-lowest)) !important;
+            border-color: rgb(var(--tw-outline-variant)) !important;
+            border-radius: 14px !important;
+            box-shadow: 0 14px 30px -12px rgb(var(--tw-shadow) / .26) !important;
+            color: rgb(var(--tw-on-surface)) !important;
+            overflow-y: auto !important;
+            max-height: 240px !important;
+        }
+        body.trips-web #paymentStatusChips { gap: 6px !important; }
+        body.trips-web #paymentStatusChips .app-chip {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            height: 28px !important;
+            padding: 0 12px !important;
+            border: 1px solid rgb(var(--tw-outline-variant)) !important;
+            border-radius: 9999px !important;
+            background: rgb(var(--tw-surface-low)) !important;
+            color: rgb(var(--tw-on-surface-variant)) !important;
+            font-family: "Hanken Grotesk", sans-serif !important;
+            font-size: 12px !important;
+            line-height: 16px !important;
+            font-weight: 600 !important;
+            box-shadow: none !important;
+        }
+        body.trips-web #paymentStatusChips .app-chip:hover { background: rgb(var(--tw-surface-container) / .6) !important; }
+        body.trips-web #paymentStatusChips .app-chip.active {
+            background: rgb(var(--tw-primary)) !important;
+            border-color: rgb(var(--tw-primary)) !important;
+            color: rgb(var(--tw-on-primary)) !important;
+            box-shadow: 0 3px 8px -3px rgb(var(--tw-primary) / .4) !important;
+        }
+        body.trips-web .tw-filter-grid .filter-actions .tw-btn-apply,
+        body.trips-web .tw-filter-grid .filter-actions .tw-btn-clear {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 6px !important;
+            height: 36px !important;
+            min-height: 36px !important;
+            padding: 0 16px !important;
+            margin: 0 !important;
+            border-radius: 9999px !important;
+            font-family: "Hanken Grotesk", sans-serif !important;
+            font-size: 12px !important;
+            line-height: 16px !important;
+            font-weight: 600 !important;
+            letter-spacing: .2px !important;
+            text-decoration: none !important;
+            white-space: nowrap !important;
+            box-shadow: none !important;
+            transition: transform .16s cubic-bezier(.22, 1, .36, 1), background-color .2s ease, color .2s ease !important;
+        }
+        body.trips-web .tw-filter-grid .filter-actions .tw-btn-apply {
+            flex: 1 1 auto !important;
+            background: rgb(var(--tw-primary)) !important;
+            color: rgb(var(--tw-on-primary)) !important;
+            border: 1px solid rgb(var(--tw-primary)) !important;
+        }
+        body.trips-web .tw-filter-grid .filter-actions .tw-btn-apply:hover { background: rgb(var(--tw-primary-container)) !important; color: rgb(var(--tw-on-primary-container)) !important; }
+        body.trips-web .tw-filter-grid .filter-actions .tw-btn-clear {
+            flex: 0 0 auto !important;
+            background: rgb(var(--tw-surface-low)) !important;
+            color: rgb(var(--tw-on-surface)) !important;
+            border: 1px solid rgb(var(--tw-outline-variant)) !important;
+        }
+        body.trips-web .tw-filter-grid .filter-actions .tw-btn-clear:hover { background: rgb(var(--tw-surface-container) / .6) !important; }
+        body.trips-web .tw-filter-grid .tw-btn-apply:active,
+        body.trips-web .tw-filter-grid .tw-btn-clear:active { transform: scale(.97); }
+
+        /* ---------- KPI SUMMARY ---------- */
+        body.trips-web .tw-kpi-grid {
+            display: grid !important;
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            gap: 12px !important;
+            margin-bottom: 12px !important;
+            align-items: stretch;
+        }
+        body.trips-web .tw-kpi-card.app-stat {
+            position: relative;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            gap: 4px !important;
+            min-height: 121px;
+            height: 100%;
+            padding: 16px !important;
+            border-radius: 16px !important;
+            background: rgb(var(--tw-surface-lowest) / .95) !important;
+            border: 1px solid rgb(var(--tw-outline-variant) / .6) !important;
+            box-shadow: 0 10px 24px -10px rgb(var(--tw-shadow) / .1),
+                        inset 0 1px 0 rgb(var(--tw-highlight) / .95) !important;
+            overflow: hidden;
+            transition: transform .18s cubic-bezier(.22, 1, .36, 1), box-shadow .18s ease !important;
+        }
+        body.trips-web .tw-kpi-card.app-stat::before { display: none !important; content: none !important; }
+        body.trips-web .tw-kpi-card.app-stat:hover { transform: translateY(-1px); }
+        body.trips-web .tw-kpi-card .lbl {
+            display: block !important;
+            margin: 0 !important;
+            font-family: "PT Mono", monospace !important;
+            font-size: 12px !important;
+            line-height: 16px !important;
+            font-weight: 700 !important;
+            letter-spacing: .8px !important;
+            text-transform: uppercase !important;
+            color: rgb(var(--tw-on-surface-variant)) !important;
+        }
+        body.trips-web .tw-kpi-card .val {
+            display: block !important;
+            margin: 0 !important;
+            font-family: "Hanken Grotesk", sans-serif !important;
+            font-size: 22px !important;
+            line-height: 27.5px !important;
+            font-weight: 700 !important;
+            letter-spacing: -.25px !important;
+            color: rgb(var(--tw-on-surface)) !important;
+            white-space: nowrap;
+        }
+        body.trips-web .tw-kpi-card .kpi-sub {
+            display: block !important;
+            margin: 0 !important;
+            font-family: "PT Mono", monospace !important;
+            font-size: 12px !important;
+            line-height: 14px !important;
+            font-weight: 400 !important;
+            letter-spacing: .3px !important;
+            color: rgb(var(--tw-on-surface-variant)) !important;
+        }
+        body.trips-web .tw-kpi-card.tw-kpi-received .lbl,
+        body.trips-web .tw-kpi-card.tw-kpi-received .val { color: rgb(var(--tw-success)) !important; }
+        body.trips-web .tw-kpi-card.tw-kpi-pending .lbl,
+        body.trips-web .tw-kpi-card.tw-kpi-pending .val { color: rgb(var(--tw-warning)) !important; }
+        body.trips-web .tw-kpi-hero.app-stat {
+            background: linear-gradient(135deg, #123524 0%, #1E4D36 100%) !important;
+            border-color: #123524 !important;
+            box-shadow: 0 14px 30px -10px rgba(18, 53, 36, .4),
+                        inset 0 1px 0 rgba(255, 255, 255, .18) !important;
+        }
+        body.trips-web .tw-kpi-hero .lbl { color: #D3FAE0 !important; }
+        body.trips-web .tw-kpi-hero .val {
+            font-size: 36px !important;
+            line-height: 45px !important;
+            letter-spacing: -.75px !important;
+            color: #fff !important;
+        }
+        body.trips-web .tw-kpi-hero .kpi-sub {
+            font-family: "Hanken Grotesk", sans-serif !important;
+            font-size: 14px !important;
+            line-height: 20px !important;
+            letter-spacing: 0 !important;
+            color: #D3FAE0 !important;
+        }
+        body.trips-web .tw-kpi-stock.app-stat { grid-column: span 3 / span 3 !important; }
+
+        /* ---------- TABLE CARD ---------- */
+        body.trips-web .tw-table-shell {
+            background: rgb(var(--tw-surface-lowest) / .95);
+            border: 1px solid rgb(var(--tw-outline-variant) / .6);
+            border-radius: 16px;
+            box-shadow: 0 16px 36px -14px rgb(var(--tw-primary) / .14),
+                        inset 0 1px 0 rgb(var(--tw-highlight) / .95);
+            overflow: hidden;
+        }
+        body.trips-web .tw-table-shell .tw-table-card.trips-surface.app-surface {
+            background: transparent !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            -webkit-backdrop-filter: none !important;
+            backdrop-filter: none !important;
+            overflow: visible !important;
+            margin: 0 !important;
+        }
+        body.trips-web #tripsHeader {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 16px !important;
+            background: rgb(var(--tw-surface-low) / .5) !important;
+            border-bottom: 1px solid rgb(var(--tw-outline-variant) / .5) !important;
+        }
+        body.trips-web #tripsHeader .tw-table-heading {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            min-width: 0;
+            font-weight: 400 !important;
+            color: rgb(var(--tw-on-surface));
+        }
+        body.trips-web #tripsHeader .tw-table-title {
+            font-family: "Hanken Grotesk", sans-serif;
+            font-size: 18px;
+            line-height: 24px;
+            font-weight: 700;
+            letter-spacing: -.15px;
+            color: rgb(var(--tw-on-surface));
+            white-space: nowrap;
+        }
+        body.trips-web #tripsHeader .tw-table-meta {
+            font-family: "PT Mono", monospace;
+            font-size: 12px;
+            line-height: 16px;
+            font-weight: 400;
+            letter-spacing: .3px;
+            color: rgb(var(--tw-on-surface-variant));
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+        body.trips-web .tw-scroll-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+        body.trips-web .tw-scroll-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            height: 26px;
+            padding: 4px 8px;
+            border-radius: 9999px;
+            background: rgb(var(--tw-surface-lowest));
+            border: 1px solid rgb(var(--tw-outline-variant));
+            color: rgb(var(--tw-on-surface));
+            font-family: "Hanken Grotesk", sans-serif;
+            font-size: 12px;
+            line-height: 14px;
+            font-weight: 600;
+            letter-spacing: .3px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: transform .16s cubic-bezier(.22, 1, .36, 1), background-color .2s ease;
+        }
+        body.trips-web .tw-scroll-btn:hover { background: rgb(var(--tw-surface-low)); transform: translateY(-1px); }
+        body.trips-web .tw-scroll-btn .tw-ico { width: 14px; height: 14px; }
+
+        body.trips-web .tw-table-scroll {
+            max-height: none !important;
+            overflow-y: visible !important;
+            overflow-x: auto !important;
+            overscroll-behavior: auto !important;
+            scroll-behavior: smooth;
+            width: 100%;
+        }
+        body.trips-web .tw-table {
+            width: 100% !important;
+            min-width: 1020px !important;
+            border-collapse: collapse !important;
+            text-align: left;
+        }
+        body.trips-web .tw-table thead { position: static !important; }
+        body.trips-web .tw-table thead tr {
+            background: rgb(var(--tw-surface-low) / .8) !important;
+            border-bottom: 1px solid rgb(var(--tw-outline-variant) / .6) !important;
+        }
+        body.trips-web .tw-table thead th {
+            padding: 8px 8px !important;
+            background: transparent !important;
+            border: 0 !important;
+            font-family: "PT Mono", monospace !important;
+            font-size: 12px !important;
+            line-height: 16px !important;
+            font-weight: 700 !important;
+            letter-spacing: .8px !important;
+            text-transform: uppercase !important;
+            color: rgb(var(--tw-on-surface-variant)) !important;
+            white-space: nowrap !important;
+        }
+        body.trips-web .tw-table thead th:first-child { padding-left: 16px !important; }
+        body.trips-web .tw-table thead th:last-child { padding-right: 16px !important; }
+        body.trips-web .tw-table tbody tr {
+            border-bottom: 1px solid rgb(var(--tw-outline-variant) / .4) !important;
+            background: transparent;
+            transition: background-color .18s ease, box-shadow .22s ease;
+        }
+        body.trips-web .tw-table tbody tr:last-child { border-bottom: 0 !important; }
+        body.trips-web .tw-table tbody tr:hover {
+            background: rgb(var(--tw-surface-low) / .45) !important;
+            box-shadow: inset 4px 0 0 rgb(var(--tw-primary)) !important;
+        }
+        body.trips-web .tw-table tbody td {
+            padding: 12px 8px !important;
+            vertical-align: top !important;
+            border: 0 !important;
+            background: transparent !important;
+        }
+        body.trips-web .tw-table tbody td:first-child { padding-left: 16px !important; }
+        body.trips-web .tw-table tbody td:last-child { padding-right: 16px !important; }
+        body.trips-web .tw-date {
+            display: block;
+            font-family: "PT Mono", monospace;
+            font-size: 12px;
+            line-height: 16px;
+            font-weight: 400;
+            letter-spacing: .3px;
+            color: rgb(var(--tw-on-surface));
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+        body.trips-web .tw-vehicle-type {
+            display: block;
+            margin-top: 2px;
+            font-family: "Hanken Grotesk", sans-serif;
+            font-size: 12px;
+            line-height: 14px;
+            font-weight: 600;
+            letter-spacing: .3px;
+            color: rgb(var(--tw-on-surface-variant));
+        }
+        body.trips-web .tw-customer-name {
+            display: block;
+            max-width: 240px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-family: "Hanken Grotesk", sans-serif;
+            font-size: 16px;
+            line-height: 22px;
+            font-weight: 700;
+            color: rgb(var(--tw-on-surface));
+        }
+        body.trips-web .tw-place {
+            display: block;
+            max-width: 240px;
+            margin-top: 1px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-family: "Hanken Grotesk", sans-serif;
+            font-size: 14px;
+            line-height: 20px;
+            font-weight: 400;
+            color: rgb(var(--tw-on-surface-variant));
+        }
+        body.trips-web .tw-stock-icon { width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; color: rgb(var(--tw-secondary)); }
+        body.trips-web .tw-customer-stock { display: flex; align-items: flex-start; gap: 4px; }
+        body.trips-web .tw-customer-stock .tw-customer-name { font-style: italic; }
+        body.trips-web .tw-body-text {
+            display: block;
+            font-family: "Hanken Grotesk", sans-serif;
+            font-size: 14px;
+            line-height: 20px;
+            font-weight: 400;
+            color: rgb(var(--tw-on-surface));
+        }
+        body.trips-web .tw-body-muted { color: rgb(var(--tw-on-surface-variant)); }
+        body.trips-web .tw-drivers { max-width: 205px; }
+        body.trips-web .tw-material-name {
+            display: block;
+            font-family: "Hanken Grotesk", sans-serif;
+            font-size: 14px;
+            line-height: 20px;
+            font-weight: 400;
+            color: rgb(var(--tw-on-surface));
+        }
+        body.trips-web .tw-qty {
+            display: block;
+            margin-top: 2px;
+            font-family: "PT Mono", monospace;
+            font-size: 12px;
+            line-height: 14px;
+            font-weight: 400;
+            letter-spacing: .3px;
+            color: rgb(var(--tw-on-surface-variant));
+            white-space: nowrap;
+        }
+        body.trips-web .tw-amount {
+            display: block;
+            text-align: right;
+            font-family: "PT Mono", monospace;
+            font-size: 12px;
+            line-height: 18px;
+            font-weight: 400;
+            letter-spacing: .1px;
+            color: rgb(var(--tw-on-surface));
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+        body.trips-web .tw-amount .inr-sym { font-family: "Hanken Grotesk", sans-serif !important; font-size: 12px; }
+        body.trips-web .tw-amount.tw-received { color: rgb(var(--tw-success)); }
+        body.trips-web .tw-outstanding {
+            display: block;
+            text-align: right;
+            font-family: "Hanken Grotesk", sans-serif;
+            font-size: 16px;
+            line-height: 22px;
+            font-weight: 700;
+            color: rgb(var(--tw-on-surface));
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+        body.trips-web .tw-outstanding.is-due { color: rgb(var(--tw-warning)); }
+        body.trips-web .tw-outstanding .inr-sym { font-size: 16px; }
+        body.trips-web .tw-status-cell {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        body.trips-web .tw-trip-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-family: "Hanken Grotesk", sans-serif;
+            font-size: 12px;
+            line-height: 14px;
+            font-weight: 600;
+            letter-spacing: .3px;
+            color: rgb(var(--tw-on-surface));
+            white-space: nowrap;
+        }
+        body.trips-web .tw-trip-status .tw-ico { width: 14px; height: 14px; }
+        body.trips-web .tw-trip-status--completed .tw-ico { color: rgb(var(--tw-success)); }
+        body.trips-web .tw-trip-status--planned { color: rgb(var(--tw-secondary)); }
+        body.trips-web .tw-trip-status--progress { color: rgb(var(--tw-tertiary)); }
+        body.trips-web .tw-trip-status--cancelled { color: rgb(var(--tw-error)); }
+        body.trips-web .tw-pay-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            font-family: "Hanken Grotesk", sans-serif;
+            font-size: 12px;
+            line-height: 14px;
+            font-weight: 600;
+            letter-spacing: .3px;
+            white-space: nowrap;
+        }
+        body.trips-web .tw-pay-pill .tw-ico { width: 12px; height: 12px; }
+        body.trips-web .tw-pay-pill--unpaid { background: rgb(var(--tw-error-container)); color: rgb(var(--tw-on-error-container)); }
+        body.trips-web .tw-pay-pill--partial { background: rgb(var(--tw-secondary-container)); color: rgb(var(--tw-on-secondary-container)); }
+        body.trips-web .tw-pay-pill--paid { background: rgb(var(--tw-primary-container)); color: rgb(var(--tw-on-primary-container)); }
+        body.trips-web .tw-pay-pill--stock { background: rgb(var(--tw-tertiary-container)); color: rgb(var(--tw-on-tertiary-container)); }
+        .trips-web .tw-actions-cell {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 4px;
+            flex-wrap: nowrap;
+            white-space: nowrap;
+        }
+        body.trips-web .tw-row-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            height: 24px;
+            padding: 4px 8px;
+            border-radius: 9999px;
+            border: 1px solid transparent;
+            font-family: "Hanken Grotesk", sans-serif;
+            font-size: 12px;
+            line-height: 14px;
+            font-weight: 600;
+            letter-spacing: .3px;
+            white-space: nowrap;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform .16s cubic-bezier(.22, 1, .36, 1), background-color .2s ease, color .2s ease, box-shadow .2s ease;
+        }
+        body.trips-web .tw-row-btn .tw-ico { width: 12px; height: 12px; }
+        body.trips-web .tw-row-btn:hover { transform: translateY(-1px); }
+        body.trips-web .tw-row-btn:active { transform: scale(.96); }
+        body.trips-web .tw-row-btn--view {
+            background: rgb(var(--tw-surface-lowest));
+            border-color: rgb(var(--tw-outline-variant));
+            color: rgb(var(--tw-on-surface));
+            box-shadow: 0 1px 2px rgb(var(--tw-shadow) / .08);
+        }
+        body.trips-web .tw-row-btn--view .tw-ico { color: rgb(var(--tw-on-surface-variant)); }
+        body.trips-web .tw-row-btn--view:hover { background: rgb(var(--tw-surface-low)); }
+        body.trips-web .tw-row-btn--pay {
+            background: rgb(var(--tw-primary));
+            border-color: rgb(var(--tw-primary));
+            color: rgb(var(--tw-on-primary));
+            box-shadow: 0 1px 2px rgb(var(--tw-shadow) / .08);
+        }
+        body.trips-web .tw-row-btn--pay:hover { background: rgb(var(--tw-primary-container)); color: rgb(var(--tw-on-primary-container)); }
+        body.trips-web .tw-empty-cell { padding: 56px 16px !important; text-align: center !important; }
+        body.trips-web .tw-empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: rgb(var(--tw-on-surface-variant));
+        }
+        body.trips-web .tw-empty-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            margin-bottom: 4px;
+            border-radius: 9999px;
+            background: rgb(var(--tw-surface-low));
+            color: rgb(var(--tw-primary));
+        }
+        body.trips-web .tw-empty-icon .tw-ico { width: 22px; height: 22px; }
+        body.trips-web .tw-empty-title {
+            font-family: "Hanken Grotesk", sans-serif;
+            font-size: 16px;
+            line-height: 22px;
+            font-weight: 700;
+            color: rgb(var(--tw-on-surface));
+        }
+        body.trips-web .tw-empty-sub {
+            font-family: "Hanken Grotesk", sans-serif;
+            font-size: 14px;
+            line-height: 20px;
+            font-weight: 400;
+            color: rgb(var(--tw-on-surface-variant));
+        }
+
+        /* ---------- PAGINATION FOOTER (inside table card on desktop) ---------- */
+        body.trips-web .tw-pagination {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 8px !important;
+            padding: 12px 16px !important;
+            background: rgb(var(--tw-surface-low) / .4) !important;
+            border-top: 1px solid rgb(var(--tw-outline-variant) / .5) !important;
+        }
+        body.trips-web .tw-pagination.tw-pagination--single { display: flex !important; }
+        body.trips-web .tw-pagination .tw-page-indicator {
+            order: -1;
+            margin-right: auto !important;
+            padding: 0 !important;
+            font-family: "PT Mono", monospace !important;
+            font-size: 12px !important;
+            line-height: 16px !important;
+            font-weight: 400 !important;
+            letter-spacing: .3px;
+            color: rgb(var(--tw-on-surface-variant)) !important;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+        body.trips-web .tw-pagination .tw-page-link {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 4px !important;
+            height: 32px !important;
+            padding: 0 12px !important;
+            border-radius: 9999px !important;
+            border: 1px solid transparent !important;
+            font-family: "Hanken Grotesk", sans-serif !important;
+            font-size: 12px !important;
+            line-height: 16px !important;
+            font-weight: 600 !important;
+            letter-spacing: .2px !important;
+            text-decoration: none !important;
+            white-space: nowrap !important;
+            box-shadow: none !important;
+            transition: transform .16s cubic-bezier(.22, 1, .36, 1), background-color .2s ease, opacity .2s ease !important;
+        }
+        body.trips-web .tw-pagination .tw-page-link:hover { transform: translateY(-1px); }
+        body.trips-web .tw-pagination .tw-page-link:active { transform: scale(.97); }
+        body.trips-web .tw-pagination .tw-page-prev {
+            order: 0;
+            background: rgb(var(--tw-surface-lowest)) !important;
+            border-color: rgb(var(--tw-outline-variant)) !important;
+            color: rgb(var(--tw-on-surface)) !important;
+        }
+        body.trips-web .tw-pagination .tw-page-prev:hover { background: rgb(var(--tw-surface-low)) !important; }
+        body.trips-web .tw-pagination .tw-page-next {
+            order: 1;
+            background: rgb(var(--tw-primary)) !important;
+            border-color: rgb(var(--tw-primary)) !important;
+            color: rgb(var(--tw-on-primary)) !important;
+        }
+        body.trips-web .tw-pagination .tw-page-next:hover { background: rgb(var(--tw-primary-container)) !important; color: rgb(var(--tw-on-primary-container)) !important; }
+        body.trips-web .tw-pagination .tw-page-link.is-disabled { opacity: .42; pointer-events: none; }
+        body.trips-web .tw-pagination .tw-page-link .tw-ico { width: 14px; height: 14px; }
+
+        /* ---------- EXPORT DROPDOWN / MODAL POLISH ---------- */
+        body.trips-web #exportMenu.lq-dropdown {
+            background: rgb(var(--tw-surface-lowest) / .98) !important;
+            border: 1px solid rgb(var(--tw-outline-variant) / .7) !important;
+            box-shadow: 0 18px 36px -14px rgb(var(--tw-shadow) / .28) !important;
+            color: rgb(var(--tw-on-surface));
+        }
+        body.trips-web #exportMenu .lq-dropdown-item { color: rgb(var(--tw-on-surface)) !important; }
+        body.trips-web #exportMenu .lq-dropdown-item:hover { background: rgb(var(--tw-surface-low)) !important; }
+        body.trips-web #exportPreviewModal .lq-glass-panel { font-family: "Hanken Grotesk", sans-serif; }
+        body.trips-web #customer_typeahead_list > div {
+            color: rgb(var(--tw-on-surface)) !important;
+            border-bottom-color: rgb(var(--tw-outline-variant) / .4) !important;
+        }
+        body.trips-web #customer_typeahead_list > div:hover {
+            background: rgb(var(--tw-surface-low)) !important;
+        }
+    }
+    @media (min-width: 768px) and (max-width: 1023px) {
+        body.trips-web #filter-details .tw-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+        body.trips-web .tw-filter-grid .tw-actions.filter-actions { grid-column: span 2 / span 2 !important; }
+        body.trips-web .tw-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+        body.trips-web .tw-kpi-stock.app-stat { grid-column: span 1 / span 1 !important; }
+    }
 </style>
 {% endblock %}
 
@@ -88,10 +1311,10 @@
 {% block content %}
 
     <!-- HEADER -->
-    <div class="mb-4 md:mb-6" data-animate>
+    <div class="mb-4 md:mb-6 tw-page-head" data-animate>
         <div class="flex items-center justify-between gap-3">
             <div class="min-w-0">
-                <h1 class="text-xl md:text-3xl font-extrabold text-slate-900">
+                <h1 class="text-xl md:text-3xl font-extrabold text-slate-900 tw-title">
                     {% if category == 'hyva' %}
                         Hyva Trips
                     {% elif category == 'tractor' %}
@@ -104,21 +1327,25 @@
                         Trips
                     {% endif %}
                 </h1>
-                <p class="hidden md:block text-sm text-slate-500 mt-1">
+                <p class="hidden md:block text-sm text-slate-500 mt-1 tw-subtitle">
                     Manage {{ category|default:"all" }} trips, revenue and payment status
                 </p>
             </div>
             <!-- ACTIONS: Dashboard + Export Summary dropdown + Add Trip -->
-            <div class="flex items-center gap-2 shrink-0">
-                <a href="{% url 'core:dashboard' %}" class="lq-glass-btn" aria-label="Dashboard">
-                    🏠 <span class="hidden sm:inline">Dashboard</span>
+            <div class="flex items-center gap-2 shrink-0 tw-head-actions">
+                <a href="{% url 'core:dashboard' %}" class="lq-glass-btn tw-btn tw-btn-dashboard" aria-label="Dashboard">
+                    <span class="tw-mobile-only">🏠</span>
+                    <svg class="tw-ico tw-desktop-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                    <span class="hidden sm:inline">Dashboard</span>
                 </a>
                 <div class="relative shrink-0" id="exportMenuWrap">
-                    <button type="button" id="exportMenuBtn" class="lq-glass-btn lq-glass-btn-primary"
+                    <button type="button" id="exportMenuBtn" class="lq-glass-btn lq-glass-btn-primary tw-btn tw-btn-export"
                             aria-haspopup="true" aria-expanded="false">
-                        📤 <span class="hidden sm:inline">Export Summary</span>
+                        <span class="tw-mobile-only">📤</span>
+                        <svg class="tw-ico tw-desktop-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></svg>
+                        <span class="hidden sm:inline">Export Summary</span>
                         <svg id="exportMenuChevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none"
-                             viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                             viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                         </svg>
                     </button>
@@ -150,15 +1377,17 @@
                 </div>
                 {% if not request.is_viewer %}
                 <a href="{% url 'trips:create' %}"
-                   class="app-chip active h-10 px-4 md:px-5 whitespace-nowrap no-underline shrink-0">
-                    ＋ Add Trip
+                   class="app-chip active h-10 px-4 md:px-5 whitespace-nowrap no-underline shrink-0 tw-btn tw-btn-add">
+                    <span class="tw-mobile-only">＋ Add Trip</span>
+                    <svg class="tw-ico tw-desktop-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                    <span class="tw-desktop-meta">Add Trip</span>
                 </a>
                 {% endif %}
             </div>
         </div>
     </div>
 
-    <!-- FILTERS: type chips + advanced filter toggle -->
+    <!-- FILTERS: search + quick sort + segmented type + main filters drawer -->
     <form method="get" id="tripFiltersForm" class="trips-filter-card mb-4 md:mb-5" data-animate>
         {% if category %}
             <input type="hidden" name="category" value="{{ category }}">
@@ -172,530 +1401,594 @@
         <input type="hidden" name="customer" value="{{ selected_customer }}">
         <input type="hidden" name="payment_status" id="payment_status_input" value="{{ selected_payment_status }}">
 
-        <!-- SEARCH BAR: always visible (mobile + desktop) -->
-        <div class="md:flex md:items-center md:gap-3">
-            <div class="relative mb-2.5 md:mb-0 md:flex-1">
-                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
-                <input type="search"
-                       name="search"
-                       id="trip-search-input"
-                       value="{{ search }}"
-                       placeholder="Search customer, place, driver, vehicle…"
-                       enterkeyhint="search"
-                       autocomplete="off"
-                       class="input !h-11 !pl-10 !pr-10 !rounded-full md:!rounded-xl md:!bg-slate-50">
-                {% if search %}
-                    <button type="button" onclick="clearTripSearch()"
-                            class="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 text-slate-500 text-[12px] font-bold flex items-center justify-center">✕</button>
-                {% endif %}
-            </div>
-            <div class="hidden md:flex items-center gap-2 shrink-0">
-                <button type="button" onclick="toggleDateSort()" title="Date order badlo"
-                        class="app-chip shrink-0 whitespace-nowrap md:!h-11 md:!rounded-xl md:!px-4 {% if selected_sort == 'oldest' %}active{% endif %}">
-                    📅 {% if selected_sort == 'oldest' %}<span>Oldest ↑</span>{% else %}<span>Newest ↓</span>{% endif %}
+        <div class="tw-filter-top">
+            <!-- SEARCH ROW: search + quick sort + desktop filter toggle -->
+            <div class="tw-search-row md:flex md:items-center md:gap-3">
+                <div class="relative mb-2.5 md:mb-0 md:flex-1 tw-search-box">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm tw-search-icon"><span class="tw-mobile-only">🔍</span><svg class="tw-ico tw-desktop-only" aria-hidden="true"><use href="#i-search"/></svg></span>
+                    <input type="search"
+                           name="search"
+                           id="trip-search-input"
+                           value="{{ search }}"
+                           placeholder="Search customer, place, driver, vehicle…"
+                           enterkeyhint="search"
+                           autocomplete="off"
+                           class="input !h-11 !pl-10 !pr-10 !rounded-full md:!rounded-xl md:!bg-slate-50">
+                    {% if search %}
+                        <button type="button" onclick="clearTripSearch()"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 text-slate-500 text-[12px] font-bold flex items-center justify-center tw-search-clear">✕</button>
+                    {% endif %}
+                </div>
+                <div class="tw-sort-wrap tw-desktop-only">
+                    <button type="button" onclick="toggleDateSort()" title="Date order badlo"
+                            class="app-chip shrink-0 whitespace-nowrap tw-btn-sort {% if selected_sort == 'oldest' %}active{% endif %}">
+                        <svg class="tw-ico tw-ico-cal" aria-hidden="true"><use href="#i-calendar"/></svg>
+                        <span>{% if selected_sort == 'oldest' %}Oldest{% else %}Newest{% endif %}</span>
+                        <svg class="tw-ico tw-ico-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16"/><path d="m3 8 4-4 4 4"/><path d="M17 20V4"/><path d="m13 16 4 4 4-4"/></svg>
+                    </button>
+                </div>
+                <button type="button" id="filterDesktopBtn" class="tw-filters-btn tw-desktop-only" aria-expanded="false" aria-controls="filter-details">
+                    <svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                    <span id="filterDesktopLabel">Filters</span>
+                    <svg class="tw-ico tw-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
                 </button>
+            </div>
+
+            <div class="flex items-center gap-2 md:mt-3 md:justify-between md:flex-wrap tw-controls-row">
+                <div class="app-tabs flex-1 min-w-0 md:flex-none md:w-full md:max-w-md md:!rounded-full md:!p-1 tw-seg" data-active="{% if selected_transaction_type == 'INTERNAL_STOCK' %}stock{% elif selected_transaction_type == 'CUSTOMER_DELIVERY' %}delivery{% else %}all{% endif %}">
+                    <span class="tw-seg-thumb" aria-hidden="true"></span>
+                    <button type="button" data-value="ALL"
+                            class="app-chip chip-type {% if selected_transaction_type == 'ALL' %}active{% endif %}">
+                        All
+                    </button>
+                    <button type="button" data-value="CUSTOMER_DELIVERY"
+                            class="app-chip chip-type {% if selected_transaction_type == 'CUSTOMER_DELIVERY' %}active{% endif %}">
+                        Customer Delivery
+                    </button>
+                    <button type="button" data-value="INTERNAL_STOCK"
+                            class="app-chip chip-type {% if selected_transaction_type == 'INTERNAL_STOCK' %}active{% endif %}">
+                        Internal Stock
+                    </button>
+                </div>
+
+                <!-- QUICK DATE-SORT TOGGLE (mobile) -->
+                <button type="button" onclick="toggleDateSort()" title="Date order badlo"
+                        class="app-chip shrink-0 whitespace-nowrap md:hidden tw-mobile-only {% if selected_sort == 'oldest' %}active{% endif %}">
+                    📅 {% if selected_sort == 'oldest' %}<span class="hidden sm:inline">Oldest ↑</span><span class="sm:hidden">↑</span>{% else %}<span class="hidden sm:inline">Newest ↓</span><span class="sm:hidden">↓</span>{% endif %}
+                </button>
+
+                <span class="tw-result-meta tw-desktop-only">
+                    Showing {{ trips|length }} of {% if summary.is_internal_stock %}{{ summary.total_qty|floatformat:0 }}{% else %}{{ summary.total_count }}{% endif %} trips{% if summary.total_calculated_trips %} · Total {{ summary.total_calculated_trips }} actual{% endif %}
+                </span>
             </div>
         </div>
 
-        <div class="flex items-center gap-2 md:mt-3 md:justify-between md:flex-wrap">
-            <div class="app-tabs flex-1 min-w-0 md:flex-none md:w-full md:max-w-md md:!rounded-full md:!p-1">
-                <button type="button" data-value="ALL"
-                        class="app-chip chip-type {% if selected_transaction_type == 'ALL' %}active{% endif %}">
-                    All
-                </button>
-                <button type="button" data-value="CUSTOMER_DELIVERY"
-                        class="app-chip chip-type {% if selected_transaction_type == 'CUSTOMER_DELIVERY' %}active{% endif %}">
-                    Customer Delivery
-                </button>
-                <button type="button" data-value="INTERNAL_STOCK"
-                        class="app-chip chip-type {% if selected_transaction_type == 'INTERNAL_STOCK' %}active{% endif %}">
-                    Internal Stock
-                </button>
-            </div>
-
-            <!-- QUICK DATE-SORT TOGGLE (mobile) -->
-            <button type="button" onclick="toggleDateSort()" title="Date order badlo"
-                    class="app-chip shrink-0 whitespace-nowrap md:hidden {% if selected_sort == 'oldest' %}active{% endif %}">
-                📅 {% if selected_sort == 'oldest' %}<span class="hidden sm:inline">Oldest ↑</span><span class="sm:hidden">↑</span>{% else %}<span class="hidden sm:inline">Newest ↓</span><span class="sm:hidden">↓</span>{% endif %}
-            </button>
-
-            <details id="filter-details" class="relative shrink-0">
-                <summary class="app-chip active-soft cursor-pointer">
-                    <span id="filter-toggle">⚙ Filters</span>
-                    <span id="filtersCountBadge" class="text-[11px] font-bold">All</span>
-                </summary>
-                <div class="absolute right-0 top-[calc(100%+0.5rem)] z-30 w-[19rem] md:w-[38rem] max-w-[calc(100vw-3rem)] bg-white rounded-2xl border border-slate-200 shadow-xl p-3.5">
-                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-3.5">
-                        <div class="col-span-2 md:col-span-3 relative">
-                            <label class="label" for="customer_typeahead">Customer</label>
-                            <div class="relative">
-                                <input type="text" id="customer_typeahead"
-                                       placeholder="🔍 Type customer name..."
-                                       autocomplete="off"
-                                       class="input">
-                                <div id="customer_typeahead_list"
-                                     style="display:none; position:absolute; top:100%; left:0; right:0; z-index:50; max-height:240px; overflow-y:auto; background:#fff; border:1px solid #e2e8f0; border-radius:0.75rem; box-shadow:0 10px 25px rgba(15,23,42,.12);"></div>
-                            </div>
-                            <div style="display:none;">
-                                <select id="customer" name="customer" class="input">
-                                    <option value="">All Customers</option>
-                                    {% for customer in customers_list %}
-                                        <option value="{{ customer.id }}"
-                                            {% if selected_customer == customer.id|stringformat:"i" or selected_customer == customer.id %}
-                                                selected
-                                            {% endif %}>
-                                            {{ customer.name }}
-                                        </option>
-                                    {% endfor %}
-                                </select>
-                            </div>
+        <!-- FILTER DETAILS: mobile dropdown summary + desktop inline drawer -->
+        <details id="filter-details" class="relative shrink-0">
+            <summary class="app-chip active-soft cursor-pointer">
+                <span id="filter-toggle">⚙ Filters</span>
+                <span id="filtersCountBadge" class="text-[11px] font-bold">All</span>
+            </summary>
+            <div class="tw-filter-panel absolute right-0 top-[calc(100%+0.5rem)] z-30 w-[19rem] md:w-[38rem] max-w-[calc(100vw-3rem)] bg-white rounded-2xl border border-slate-200 shadow-xl p-3.5">
+                <div class="tw-filter-grid grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-3.5">
+                    <div class="col-span-2 md:col-span-3 relative tw-field tw-customer-field">
+                        <label class="label" for="customer_typeahead">Customer</label>
+                        <div class="relative">
+                            <input type="text" id="customer_typeahead"
+                                   placeholder="🔍 Type customer name..."
+                                   autocomplete="off"
+                                   class="input">
+                            <div id="customer_typeahead_list"
+                                 style="display:none; position:absolute; top:100%; left:0; right:0; z-index:50; max-height:240px; overflow-y:auto; background:#fff; border:1px solid #e2e8f0; border-radius:0.75rem; box-shadow:0 10px 25px rgba(15,23,42,.12);"></div>
                         </div>
-
-                        <div>
-                            <label class="label" for="material">Material</label>
-                            <select id="material" name="material" class="input">
-                                <option value="">
-                                    All Materials
-                                </option>
-                                {% for mat in materials_list %}
-                                    <option
-                                        value="{{ mat.id }}"
-                                        {% if selected_material == mat.id|stringformat:"i" or selected_material == mat.id %}
+                        <div style="display:none;">
+                            <select id="customer" name="customer" class="input">
+                                <option value="">All Customers</option>
+                                {% for customer in customers_list %}
+                                    <option value="{{ customer.id }}"
+                                        {% if selected_customer == customer.id|stringformat:"i" or selected_customer == customer.id %}
                                             selected
-                                        {% endif %}
-                                    >
-                                        {{ mat.name }}
+                                        {% endif %}>
+                                        {{ customer.name }}
                                     </option>
                                 {% endfor %}
                             </select>
-                        </div>
-
-                        <div>
-                            <label class="label" for="vehicle">Vehicle Type</label>
-                            <select id="vehicle" name="vehicle" class="input">
-                                <option value="">
-                                    All Vehicle Types
-                                </option>
-                                {% for vt in vehicles_list %}
-                                    <option
-                                        value="{{ vt.code }}"
-                                        {% if selected_vehicle == vt.code %}selected{% endif %}
-                                    >
-                                        {{ vt.name }}
-                                    </option>
-                                {% endfor %}
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="label" for="destination">Location</label>
-                            <select id="destination" name="destination" class="input">
-                                <option value="">
-                                    All Locations
-                                </option>
-                                {% for dest in destinations_list %}
-                                    <option
-                                        value="{{ dest }}"
-                                        {% if selected_destination == dest %}selected{% endif %}
-                                    >
-                                        {{ dest }}
-                                    </option>
-                                {% endfor %}
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="label" for="driver">Driver</label>
-                            <select id="driver" name="driver" class="input">
-                                <option value="">
-                                    All Drivers
-                                </option>
-                                {% for drv in drivers_list %}
-                                    <option
-                                        value="{{ drv.id }}"
-                                        {% if selected_driver == drv.id|stringformat:"i" or selected_driver == drv.id %}
-                                            selected
-                                        {% endif %}
-                                    >
-                                        {{ drv.name }}
-                                    </option>
-                                {% endfor %}
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="label" for="year">Year</label>
-                            <select id="year" name="year" class="input">
-                                <option value="">
-                                    All Years
-                                </option>
-                                {% for y in available_years %}
-                                    <option
-                                        value="{{ y }}"
-                                        {% if selected_year == y|stringformat:"i" or selected_year == y %}
-                                            selected
-                                        {% endif %}
-                                    >
-                                        {{ y }}
-                                    </option>
-                                {% endfor %}
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="label" for="month">Month</label>
-                            <select id="month" name="month" class="input">
-                                <option value="">
-                                    All Months
-                                </option>
-                                {% for val, name in month_choices %}
-                                    <option
-                                        value="{{ val }}"
-                                        {% if selected_month == val %}
-                                            selected
-                                        {% endif %}
-                                    >
-                                        {{ name }}
-                                    </option>
-                                {% endfor %}
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="label" for="from_date">Starting Date</label>
-                            <input type="date" id="from_date" name="from_date" class="input"
-                                   value="{{ from_date }}" placeholder="Se">
-                        </div>
-
-                        <div>
-                            <label class="label" for="to_date">Last Date</label>
-                            <input type="date" id="to_date" name="to_date" class="input"
-                                   value="{{ to_date }}" placeholder="Tak">
-                        </div>
-
-                        <div>
-                            <label class="label" for="trip_status">Trip Status</label>
-                            <select id="trip_status" name="trip_status" class="input">
-                                <option value="">
-                                    All Trip Status
-                                </option>
-                                {% for value, label in trip_status_choices %}
-                                    <option
-                                        value="{{ value }}"
-                                        {% if selected_trip_status == value %}
-                                            selected
-                                        {% endif %}
-                                    >
-                                        {{ label }}
-                                    </option>
-                                {% endfor %}
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="label" for="sort">Date Order</label>
-                            <select id="sort" name="sort" class="input">
-                                <option value="newest" {% if selected_sort == 'newest' or not selected_sort %}selected{% endif %}>
-                                    Newest First (Latest upar)
-                                </option>
-                                <option value="oldest" {% if selected_sort == 'oldest' %}selected{% endif %}>
-                                    Oldest First (Purani upar)
-                                </option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="label" for="sort2">Customer Order</label>
-                            <select id="sort2" name="sort2" class="input">
-                                <option value="" {% if selected_sort2 != 'a_z' and selected_sort2 != 'z_a' %}selected{% endif %}>
-                                    Default (No Order)
-                                </option>
-                                <option value="a_z" {% if selected_sort2 == 'a_z' %}selected{% endif %}>
-                                    Customer (A to Z)
-                                </option>
-                                <option value="z_a" {% if selected_sort2 == 'z_a' %}selected{% endif %}>
-                                    Customer (Z to A)
-                                </option>
-                            </select>
-                        </div>
-
-                        <div class="col-span-2">
-                            <label class="label">Payment Status</label>
-                            <div class="flex flex-wrap gap-1.5" id="paymentStatusChips">
-                                <button type="button" data-value=""
-                                        class="app-chip text-[11px] {% if not selected_payment_status %}active{% endif %}"
-                                        onclick="togglePayStatus(this)">
-                                    All
-                                </button>
-                                <button type="button" data-value="UNPAID"
-                                        class="app-chip text-[11px] {% if 'UNPAID' in selected_payment_status %}active{% endif %}"
-                                        onclick="togglePayStatus(this)">
-                                    Unpaid
-                                </button>
-                                <button type="button" data-value="PARTIAL"
-                                        class="app-chip text-[11px] {% if 'PARTIAL' in selected_payment_status %}active{% endif %}"
-                                        onclick="togglePayStatus(this)">
-                                    Partial
-                                </button>
-                                <button type="button" data-value="PAID"
-                                        class="app-chip text-[11px] {% if 'PAID' in selected_payment_status %}active{% endif %}"
-                                        onclick="togglePayStatus(this)">
-                                    Paid
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="col-span-2 md:col-span-3 flex flex-col sm:flex-row gap-2.5 pt-2.5 mt-1 border-t border-slate-100 filter-actions">
-                            <button type="submit"
-                                    class="h-11 md:h-10 px-5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
-                                🔍 Apply
-                            </button>
-                            <a href="{% url 'trips:list' %}{% if category %}?category={{ category }}{% endif %}"
-                               class="h-11 md:h-10 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm flex items-center justify-center transition active:scale-[0.98]">
-                                Clear
-                            </a>
                         </div>
                     </div>
+
+                    <div class="tw-field">
+                        <label class="label" for="material">Material</label>
+                        <select id="material" name="material" class="input">
+                            <option value="">
+                                All Materials
+                            </option>
+                            {% for mat in materials_list %}
+                                <option
+                                    value="{{ mat.id }}"
+                                    {% if selected_material == mat.id|stringformat:"i" or selected_material == mat.id %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ mat.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="tw-field">
+                        <label class="label" for="vehicle">Vehicle Type</label>
+                        <select id="vehicle" name="vehicle" class="input">
+                            <option value="">
+                                All Vehicle Types
+                            </option>
+                            {% for vt in vehicles_list %}
+                                <option
+                                    value="{{ vt.code }}"
+                                    {% if selected_vehicle == vt.code %}selected{% endif %}
+                                >
+                                    {{ vt.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="tw-field">
+                        <label class="label" for="destination">Location</label>
+                        <select id="destination" name="destination" class="input">
+                            <option value="">
+                                All Locations
+                            </option>
+                            {% for dest in destinations_list %}
+                                <option
+                                    value="{{ dest }}"
+                                    {% if selected_destination == dest %}selected{% endif %}
+                                >
+                                    {{ dest }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="tw-field">
+                        <label class="label" for="driver">Driver</label>
+                        <select id="driver" name="driver" class="input">
+                            <option value="">
+                                All Drivers
+                            </option>
+                            {% for drv in drivers_list %}
+                                <option
+                                    value="{{ drv.id }}"
+                                    {% if selected_driver == drv.id|stringformat:"i" or selected_driver == drv.id %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ drv.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="tw-field">
+                        <label class="label" for="year">Year</label>
+                        <select id="year" name="year" class="input">
+                            <option value="">
+                                All Years
+                            </option>
+                            {% for y in available_years %}
+                                <option
+                                    value="{{ y }}"
+                                    {% if selected_year == y|stringformat:"i" or selected_year == y %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ y }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="tw-field">
+                        <label class="label" for="month">Month</label>
+                        <select id="month" name="month" class="input">
+                            <option value="">
+                                All Months
+                            </option>
+                            {% for val, name in month_choices %}
+                                <option
+                                    value="{{ val }}"
+                                    {% if selected_month == val %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="tw-field">
+                        <label class="label" for="from_date">Starting Date</label>
+                        <input type="date" id="from_date" name="from_date" class="input"
+                               value="{{ from_date }}" placeholder="Se">
+                    </div>
+
+                    <div class="tw-field">
+                        <label class="label" for="to_date">Last Date</label>
+                        <input type="date" id="to_date" name="to_date" class="input"
+                               value="{{ to_date }}" placeholder="Tak">
+                    </div>
+
+                    <div class="tw-field">
+                        <label class="label" for="trip_status">Trip Status</label>
+                        <select id="trip_status" name="trip_status" class="input">
+                            <option value="">
+                                All Trip Status
+                            </option>
+                            {% for value, label in trip_status_choices %}
+                                <option
+                                    value="{{ value }}"
+                                    {% if selected_trip_status == value %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="tw-field">
+                        <label class="label" for="sort">Date Order</label>
+                        <select id="sort" name="sort" class="input">
+                            <option value="newest" {% if selected_sort == 'newest' or not selected_sort %}selected{% endif %}>
+                                Newest First (Latest upar)
+                            </option>
+                            <option value="oldest" {% if selected_sort == 'oldest' %}selected{% endif %}>
+                                Oldest First (Purani upar)
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="tw-field">
+                        <label class="label" for="sort2">Customer Order</label>
+                        <select id="sort2" name="sort2" class="input">
+                            <option value="" {% if selected_sort2 != 'a_z' and selected_sort2 != 'z_a' %}selected{% endif %}>
+                                Default (No Order)
+                            </option>
+                            <option value="a_z" {% if selected_sort2 == 'a_z' %}selected{% endif %}>
+                                Customer (A to Z)
+                            </option>
+                            <option value="z_a" {% if selected_sort2 == 'z_a' %}selected{% endif %}>
+                                Customer (Z to A)
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-span-2 tw-field tw-payment-field">
+                        <label class="label">Payment Status</label>
+                        <div class="flex flex-wrap gap-1.5" id="paymentStatusChips">
+                            <button type="button" data-value=""
+                                    class="app-chip text-[11px] {% if not selected_payment_status %}active{% endif %}"
+                                    onclick="togglePayStatus(this)">
+                                All
+                            </button>
+                            <button type="button" data-value="UNPAID"
+                                    class="app-chip text-[11px] {% if 'UNPAID' in selected_payment_status %}active{% endif %}"
+                                    onclick="togglePayStatus(this)">
+                                Unpaid
+                            </button>
+                            <button type="button" data-value="PARTIAL"
+                                    class="app-chip text-[11px] {% if 'PARTIAL' in selected_payment_status %}active{% endif %}"
+                                    onclick="togglePayStatus(this)">
+                                Partial
+                            </button>
+                            <button type="button" data-value="PAID"
+                                    class="app-chip text-[11px] {% if 'PAID' in selected_payment_status %}active{% endif %}"
+                                    onclick="togglePayStatus(this)">
+                                Paid
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-span-2 md:col-span-3 flex flex-col sm:flex-row gap-2.5 pt-2.5 mt-1 border-t border-slate-100 filter-actions tw-actions">
+                        <button type="submit"
+                                class="h-11 md:h-10 px-5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.98] tw-btn-apply">
+                            <svg class="tw-ico" style="width:14px;height:14px" aria-hidden="true"><use href="#i-search"/></svg>
+                            Apply
+                        </button>
+                        <a href="{% url 'trips:list' %}{% if category %}?category={{ category }}{% endif %}"
+                           class="h-11 md:h-10 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm flex items-center justify-center transition active:scale-[0.98] tw-btn-clear">
+                            Clear
+                        </a>
+                    </div>
                 </div>
-            </details>
-        </div>
+            </div>
+        </details>
     </form>
 
 
     <!-- SUMMARY STRIP -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3 mb-4 md:mb-5" data-animate>
-        <div class="app-stat trips-kpi-card trips-kpi-hero md:rounded-2xl md:p-5 md:bg-gradient-to-br md:from-[#123524] md:to-[#1E4D36] md:border-[#123524]">
-            <span class="lbl md:!text-[#D3FAE0]">Total Trips</span>
-            <span class="val md:!text-white md:!text-[34px] md:!leading-[40px]">{% if summary.is_internal_stock %}{{ summary.total_qty|floatformat:0 }}{% else %}{{ summary.total_count }}{% endif %}</span>
-            <span class="kpi-sub block text-[11px] font-semibold text-slate-400 md:!text-[#D3FAE0]/80 mt-1">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3 mb-4 md:mb-5 tw-kpi-grid" data-animate>
+        <div class="app-stat tw-kpi-card tw-kpi-hero">
+            <span class="lbl">Total Trips</span>
+            <span class="val">{% if summary.is_internal_stock %}{{ summary.total_qty|floatformat:0 }}{% else %}{{ summary.total_count }}{% endif %}</span>
+            <span class="kpi-sub block text-[11px] font-semibold text-slate-400 mt-1">
                 {{ summary.paid_count }} Paid · {{ summary.pending_count }} Pending
             </span>
         </div>
         {% if selected_transaction_type == 'INTERNAL_STOCK' %}
-            <div class="app-stat trips-kpi-card col-span-2 md:col-span-3 md:rounded-2xl md:p-5">
-                <span class="lbl">📦 Internal Stock</span>
+            <div class="app-stat tw-kpi-card tw-kpi-stock col-span-2">
+                <span class="lbl"><span class="tw-mobile-only">📦 </span>Internal Stock</span>
                 <span class="val">{{ summary.total_qty|floatformat:0 }}</span>
-                <span class="block text-[11px] font-semibold text-slate-400 mt-1">
+                <span class="kpi-sub block text-[11px] font-semibold text-slate-400 mt-1">
                     Stock transfer — no payment tracking
                 </span>
             </div>
         {% else %}
-            <div class="app-stat trips-kpi-card md:rounded-2xl md:p-5">
+            <div class="app-stat tw-kpi-card">
                 <span class="lbl">Total Amount</span>
-                <span class="val md:!text-[22px]">{% inr_icon %}{{ summary.total_revenue|inr:2 }}</span>
-                <span class="hidden md:block text-[11px] font-semibold text-slate-400 mt-1">Gross billed revenue</span>
+                <span class="val">{% inr_icon %}{{ summary.total_revenue|inr:2 }}</span>
+                <span class="kpi-sub hidden md:block text-[11px] font-semibold text-slate-400 mt-1">Gross billed revenue</span>
             </div>
-            <div class="app-stat trips-kpi-card md:rounded-2xl md:p-5">
+            {% widthratio summary.total_received summary.total_revenue 100 as collected_pct %}
+            <div class="app-stat tw-kpi-card tw-kpi-received">
                 <span class="lbl">Total Received</span>
-                <span class="val text-emerald-600 md:!text-[22px]">{% inr_icon %}{{ summary.total_received|inr:2 }}</span>
-                <span class="hidden md:block text-[11px] font-semibold text-slate-400 mt-1">Collected amount</span>
+                <span class="val text-emerald-600">{% inr_icon %}{{ summary.total_received|inr:2 }}</span>
+                <span class="kpi-sub hidden md:block text-[11px] font-semibold text-slate-400 mt-1">{{ collected_pct }}% collected</span>
             </div>
-            <div class="app-stat trips-kpi-card md:rounded-2xl md:p-5">
+            <div class="app-stat tw-kpi-card {% if summary.total_pending > 0 %}tw-kpi-pending{% endif %}">
                 <span class="lbl">Total Pending</span>
-                <span class="val md:!text-[22px] {% if summary.total_pending > 0 %}text-red-600{% else %}text-slate-900{% endif %}">{% inr_icon %}{{ summary.total_pending|inr:2 }}</span>
-                <span class="hidden md:block text-[11px] font-semibold text-slate-400 mt-1">{{ summary.pending_count }} trips due</span>
+                <span class="val {% if summary.total_pending > 0 %}text-red-600{% else %}text-slate-900{% endif %}">{% inr_icon %}{{ summary.total_pending|inr:2 }}</span>
+                <span class="kpi-sub hidden md:block text-[11px] font-semibold text-slate-400 mt-1">{{ summary.pending_count }} trips due</span>
             </div>
         {% endif %}
     </div>
 
     <!-- TRIPS -->
-    <div class="app-surface trips-surface overflow-hidden md:rounded-2xl md:border-slate-200 md:shadow-[0_16px_36px_-14px_rgba(18,53,36,0.14)]" data-animate>
-        <div id="tripsHeader" class="trips-surface-header px-4 py-3 md:px-5 md:py-4 border-b border-slate-100 flex items-center justify-between gap-3 md:bg-slate-50/70">
-            <div class="font-bold text-slate-900 text-base md:text-[18px]">
-                Trips {% if summary.is_internal_stock %}<span class="text-[13px] font-medium text-slate-500">({{ summary.total_qty|floatformat:0 }} trips)</span>{% elif summary.total_actual_count %}<span class="text-[13px] font-medium text-slate-500">({{ summary.total_actual_count }} actual)</span>{% else %}<span class="text-[13px] font-medium text-slate-500">({{ summary.total_count }} trips)</span>{% endif %}
-                {% if summary.total_calculated_trips %}
-                <span class="text-[13px] font-bold text-brand-600 ml-2">| Total: {{ summary.total_calculated_trips }} actual</span>
-                {% endif %}
-                {% if summary.total_actual_count %}
-                <span class="text-[10px] bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded font-bold ml-1 border border-amber-200">Actual: {{ summary.total_actual_count }}</span>
-                {% endif %}
-            </div>
-            <div class="hidden md:flex gap-2">
-                <button type="button" onclick="scrollToTop()"
-                        class="h-10 px-3.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-[13px] flex items-center gap-1 transition active:scale-[0.98]">
-                    ⬆ Start (Top)
-                </button>
-                <button type="button" onclick="scrollToBottom()"
-                        class="h-10 px-3.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-[13px] flex items-center gap-1 transition active:scale-[0.98]">
-                    ⬇ End (Bottom)
-                </button>
-            </div>
-        </div>
-
-        <!-- DESKTOP TABLE -->
-        <div class="hidden md:block">
-            <div class="max-h-[65vh] overflow-y-auto overscroll-contain scroll-smooth" id="tripsTableContainer" data-skel-zone>
-                <table class="w-full min-w-[1080px] text-sm border-collapse">
-                    <thead class="sticky top-0 z-10">
-                        <tr class="bg-slate-100/95 text-left whitespace-nowrap border-b border-slate-200">
-                            <th class="px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Date &amp; Vehicle</th>
-                            <th class="px-3 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Customer &amp; Place</th>
-                            <th class="px-3 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Drivers / Labour</th>
-                            <th class="px-3 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Material &amp; Qty</th>
-                            <th class="px-3 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-right">Revenue</th>
-                            <th class="px-3 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-right">Received</th>
-                            <th class="px-3 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-right">Outstanding</th>
-                            <th class="px-3 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-center">Status</th>
-                            <th class="px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-right">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-200/70">
-                        {% for trip in trips %}
-                            <tr class="hover:bg-slate-50/70 transition-colors align-top">
-                                <td class="px-4 py-4 whitespace-nowrap">
-                                    <div class="flex flex-col">
-                                        <span class="font-mono text-[12px] font-semibold tabular-nums text-slate-900">{{ trip.trip_date|date:"d-M-Y" }}</span>
-                                        <span class="text-[12px] font-semibold text-slate-500 mt-0.5">{{ trip.vehicle.registration_number|default:"—" }}</span>
-                                    </div>
-                                </td>
-                                <td class="px-3 py-4">
-                                    {% if trip.transaction_type == 'INTERNAL_STOCK' %}
-                                        <div class="flex items-start gap-2">
-                                            <span class="mt-0.5 text-slate-500" aria-hidden="true">📦</span>
-                                            <div class="flex flex-col min-w-0">
-                                                <span class="font-bold text-[15px] text-slate-900 italic">Internal Stock</span>
-                                                <span class="text-[13px] text-slate-500 truncate">{{ trip.destination|default:"Stock Yard" }}</span>
-                                            </div>
-                                        </div>
-                                    {% else %}
-                                        <div class="flex flex-col min-w-0">
-                                            <span class="font-bold text-[15px] text-slate-900 truncate" title="{{ trip.customer.name }}">{{ trip.customer.name }}</span>
-                                            <span class="text-[13px] text-slate-500 truncate">{{ trip.destination|default:"—" }}</span>
-                                        </div>
-                                    {% endif %}
-                                </td>
-                                <td class="px-3 py-4 text-[13px] text-slate-700">
-                                    {% if trip.drivers.all %}
-                                        {% for driver in trip.drivers.all %}
-                                            {{ driver.name }}{% if not forloop.last %}, {% endif %}
-                                        {% endfor %}
-                                    {% else %}
-                                        <span class="text-slate-400">—</span>
-                                    {% endif %}
-                                </td>
-                                <td class="px-3 py-4">
-                                    <div class="flex flex-col">
-                                        <span class="text-[13px] text-slate-900">{{ trip.material.name }}</span>
-                                        <span class="font-mono text-[11px] font-semibold tabular-nums text-slate-500 mt-0.5">
-                                            {% if trip.material.unit == 'PIECE' %}Qty {{ trip.quantity|floatformat:0 }} pcs{% else %}Qty {{ trip.quantity }}{% endif %}
-                                        </span>
-                                    </div>
-                                </td>
-                                <td class="px-3 py-4 text-right font-mono text-[12px] font-semibold tabular-nums text-slate-900 whitespace-nowrap">{% inr_icon %}{{ trip.total_amount|inr:2 }}</td>
-                                <td class="px-3 py-4 text-right font-mono text-[12px] font-semibold tabular-nums text-emerald-700 whitespace-nowrap">{% inr_icon %}{{ trip.total_received|inr:2 }}</td>
-                                <td class="px-3 py-4 text-right font-bold text-[15px] tabular-nums whitespace-nowrap {% if trip.outstanding_amount > 0 %}text-amber-700{% else %}text-slate-900{% endif %}">{% inr_icon %}{{ trip.outstanding_amount|inr:2 }}</td>
-                                <td class="px-3 py-4 text-center">
-                                    <div class="inline-flex flex-col items-center gap-1.5">
-                                        {% if trip.trip_status == 'PLANNED' %}
-                                            <span class="inline-flex items-center gap-1 text-[12px] font-semibold text-amber-700">⏱ Planned</span>
-                                        {% elif trip.trip_status == 'IN_PROGRESS' %}
-                                            <span class="inline-flex items-center gap-1 text-[12px] font-semibold text-blue-700">◔ In Progress</span>
-                                        {% elif trip.trip_status == 'COMPLETED' %}
-                                            <span class="inline-flex items-center gap-1 text-[12px] font-semibold text-emerald-700">● Completed</span>
-                                        {% elif trip.trip_status == 'CANCELLED' %}
-                                            <span class="inline-flex items-center gap-1 text-[12px] font-semibold text-red-700">✕ Cancelled</span>
-                                        {% endif %}
-                                        {% if trip.transaction_type == 'INTERNAL_STOCK' %}
-                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">Stock</span>
-                                        {% elif trip.calculated_payment_status == 'UNPAID' %}
-                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700">Unpaid</span>
-                                        {% elif trip.calculated_payment_status == 'PARTIAL' %}
-                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-50 text-orange-700">Partial</span>
-                                        {% elif trip.calculated_payment_status == 'PAID' %}
-                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">Paid</span>
-                                        {% endif %}
-                                    </div>
-                                </td>
-                                <td class="px-4 py-4 text-right whitespace-nowrap">
-                                    <div class="inline-flex items-center justify-end gap-2">
-                                        <a href="{% url 'trips:detail' trip.id %}"
-                                           class="inline-flex h-8 px-3 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-[12px] items-center gap-1 transition active:scale-[0.98]">
-                                            View
-                                        </a>
-                                        {% if not request.is_viewer and trip.transaction_type != 'INTERNAL_STOCK' and trip.outstanding_amount > 0 %}
-                                            <a href="{% url 'trips:payment_create' trip.id %}"
-                                               class="inline-flex h-8 px-3 rounded-full bg-[#123524] hover:bg-[#1E4D36] text-white font-semibold text-[12px] items-center gap-1 transition active:scale-[0.98]">
-                                                Pay
-                                            </a>
-                                        {% endif %}
-                                    </div>
-                                </td>
-                            </tr>
-                        {% empty %}
-                            <tr>
-                                <td colspan="9" class="px-4 py-12 text-center text-slate-500">No trips found.</td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- MOBILE TRIP LIST (inner box scrolling) -->
-        <div id="tripMobileScroll" class="md:hidden px-3 max-h-[65vh] overflow-y-auto" data-skel-zone data-skel-list=".app-row">
-            {% for trip in trips %}
-                <div class="app-row">
-                    <a href="{% url 'trips:detail' trip.id %}" class="flex-1 min-w-0">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="font-bold text-[15px] text-brand-600">{{ trip.trip_code }}</span>
-                            <span class="text-[11px] font-medium text-slate-400">{{ trip.trip_date|date:"d-M-Y" }}</span>
-                        </div>
-                        <div class="mt-0.5 text-sm font-semibold text-slate-900 truncate">
-                            {% if trip.transaction_type == 'INTERNAL_STOCK' %}📦 Internal Stock{% else %}{{ trip.customer.name }}{% endif %}
-                        </div>
-                        <div class="mt-0.5 text-[12px] text-slate-500 truncate">
-                            {{ trip.vehicle|vehicle_icon }} {{ trip.vehicle.registration_number|default:"—" }} · 📦 {{ trip.material.name }}{% if trip.destination %} · 📍 {{ trip.destination }}{% endif %}
-                            {% if trip.material.unit == 'PIECE' %} · {{ trip.quantity|floatformat:0 }} pcs{% endif %}
-                        </div>
-                        <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
-                            {% if trip.trip_status == 'PLANNED' %}
-                                <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-50 text-orange-800">Planned</span>
-                            {% elif trip.trip_status == 'IN_PROGRESS' %}
-                                <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700">In Progress</span>
-                            {% elif trip.trip_status == 'COMPLETED' %}
-                                <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">Completed</span>
-                            {% elif trip.trip_status == 'CANCELLED' %}
-                                <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700">Cancelled</span>
-                            {% endif %}
-                            {% if trip.transaction_type == 'INTERNAL_STOCK' %}
-                                <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500">Internal Stock</span>
-                            {% elif trip.calculated_payment_status == 'PAID' %}
-                                <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">Paid</span>
-                            {% elif trip.calculated_payment_status == 'PARTIAL' %}
-                                <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-50 text-orange-700">Partially Paid</span>
-                            {% else %}
-                                <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700">Unpaid</span>
-                            {% endif %}
-                        </div>
-                    </a>
-                    <div class="text-right shrink-0 pl-2">
-                        {% if trip.transaction_type == 'INTERNAL_STOCK' %}
-                            <div class="text-[15px] font-extrabold text-slate-900 whitespace-nowrap">{{ trip.quantity|floatformat }}</div>
-                            <div class="text-[11px] font-bold text-slate-400 whitespace-nowrap">📦 Stock Transfer</div>
-                        {% else %}
-                            <div class="text-[15px] font-extrabold text-slate-900 whitespace-nowrap">{% inr_icon %}{{ trip.total_amount|inr:2 }}</div>
-                            {% if trip.outstanding_amount > 0 %}
-                                <div class="text-[11px] font-bold text-red-600 whitespace-nowrap">{% inr_icon %}{{ trip.outstanding_amount|inr:2 }} due</div>
-                                {% if not request.is_viewer %}
-                                <a href="{% url 'trips:payment_create' trip.id %}"
-                                   class="mt-1.5 inline-flex h-8 px-3 rounded-full bg-sky-100 text-sky-700 font-bold text-[12px] items-center transition active:scale-[0.95]">
-                                    + Pay
-                                </a>
-                                {% endif %}
-                            {% else %}
-                                <div class="text-[11px] font-bold text-emerald-600 whitespace-nowrap">Settled</div>
-                            {% endif %}
+    <div class="tw-table-shell" data-animate>
+        <div class="app-surface trips-surface tw-table-card overflow-hidden md:rounded-2xl md:border-slate-200 md:shadow-[0_16px_36px_-14px_rgba(18,53,36,0.14)]">
+            <div id="tripsHeader" class="trips-surface-header px-4 py-3 md:px-5 md:py-4 border-b border-slate-100 flex items-center justify-between gap-3 md:bg-slate-50/70">
+                <div class="font-bold text-slate-900 text-base md:text-[18px] tw-table-heading">
+                    <span class="tw-table-title">Trips</span>
+                    <span class="tw-mobile-only">
+                        {% if summary.is_internal_stock %}<span class="text-[13px] font-medium text-slate-500">({{ summary.total_qty|floatformat:0 }} trips)</span>{% elif summary.total_actual_count %}<span class="text-[13px] font-medium text-slate-500">({{ summary.total_actual_count }} actual)</span>{% else %}<span class="text-[13px] font-medium text-slate-500">({{ summary.total_count }} trips)</span>{% endif %}
+                        {% if summary.total_calculated_trips %}
+                        <span class="text-[13px] font-bold text-brand-600 ml-2">| Total: {{ summary.total_calculated_trips }} actual</span>
                         {% endif %}
-                    </div>
+                        {% if summary.total_actual_count %}
+                        <span class="text-[10px] bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded font-bold ml-1 border border-amber-200">Actual: {{ summary.total_actual_count }}</span>
+                        {% endif %}
+                    </span>
+                    <span class="tw-table-meta tw-desktop-only">
+                        ({% if summary.is_internal_stock %}{{ summary.total_qty|floatformat:0 }}{% else %}{{ summary.total_count }}{% endif %} trips){% if summary.total_actual_count %} · {{ summary.total_actual_count }} actual{% endif %}{% if summary.total_calculated_trips %} · Total: {{ summary.total_calculated_trips }} actual{% endif %}
+                    </span>
                 </div>
-            {% empty %}
-                <div class="py-12 text-center text-sm text-slate-500">No trips found.</div>
-            {% endfor %}
+                <div class="tw-scroll-actions tw-desktop-only">
+                    <button type="button" onclick="scrollToTop()" class="tw-scroll-btn">
+                        <svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+                        <span>Start (Top)</span>
+                    </button>
+                    <button type="button" onclick="scrollToBottom()" class="tw-scroll-btn">
+                        <svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+                        <span>End (Bottom)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- DESKTOP TABLE -->
+            <div class="hidden md:block">
+                <div class="tw-table-scroll max-h-[65vh] overflow-y-auto overscroll-contain scroll-smooth" id="tripsTableContainer" data-skel-zone>
+                    <table class="tw-table w-full min-w-[1080px] text-sm border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100/95 text-left whitespace-nowrap border-b border-slate-200">
+                                <th class="px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Date &amp; Vehicle</th>
+                                <th class="px-3 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Customer &amp; Place</th>
+                                <th class="px-3 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Drivers / Labour</th>
+                                <th class="px-3 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Material &amp; Qty</th>
+                                <th class="px-3 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-right">Revenue</th>
+                                <th class="px-3 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-right">Received</th>
+                                <th class="px-3 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-right">Outstanding</th>
+                                <th class="px-3 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-center">Status</th>
+                                <th class="px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200/70">
+                            {% for trip in trips %}
+                                <tr class="hover:bg-slate-50/70 transition-colors align-top">
+                                    <td class="px-4 py-4 whitespace-nowrap">
+                                        <span class="tw-date">{{ trip.trip_date|date:"d-M-Y" }}</span>
+                                        <span class="tw-vehicle-type">{{ trip.vehicle.vehicle_type.name|default:trip.vehicle.registration_number|default:"—" }}</span>
+                                    </td>
+                                    <td class="px-3 py-4">
+                                        {% if trip.transaction_type == 'INTERNAL_STOCK' %}
+                                            <div class="tw-customer-stock">
+                                                <svg class="tw-stock-icon" aria-hidden="true"><use href="#i-box"/></svg>
+                                                <div class="flex flex-col min-w-0">
+                                                    <span class="tw-customer-name">Internal Stock</span>
+                                                    <span class="tw-place">{{ trip.destination|default:"Stock Yard" }}</span>
+                                                </div>
+                                            </div>
+                                        {% else %}
+                                            <div class="flex flex-col min-w-0">
+                                                <span class="tw-customer-name" title="{{ trip.customer.name }}">{{ trip.customer.name }}</span>
+                                                <span class="tw-place">{{ trip.destination|default:"—" }}</span>
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                    <td class="px-3 py-4">
+                                        {% if trip.drivers.all %}
+                                            <span class="tw-body-text tw-drivers">
+                                                {% for driver in trip.drivers.all %}
+                                                    {{ driver.name }}{% if not forloop.last %}, {% endif %}
+                                                {% endfor %}
+                                            </span>
+                                        {% else %}
+                                            <span class="tw-body-text tw-body-muted">—</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="px-3 py-4">
+                                        <div class="flex flex-col">
+                                            <span class="tw-material-name">{{ trip.material.name }}</span>
+                                            <span class="tw-qty">
+                                                {% if trip.material.unit == 'PIECE' %}Qty {{ trip.quantity|floatformat:0 }} pcs{% else %}Qty {{ trip.quantity }}{% endif %}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td class="px-3 py-4 text-right whitespace-nowrap">
+                                        <span class="tw-amount">{% inr_icon %}{{ trip.total_amount|inr:2 }}</span>
+                                    </td>
+                                    <td class="px-3 py-4 text-right whitespace-nowrap">
+                                        <span class="tw-amount tw-received">{% inr_icon %}{{ trip.total_received|inr:2 }}</span>
+                                    </td>
+                                    <td class="px-3 py-4 text-right whitespace-nowrap">
+                                        <span class="tw-outstanding {% if trip.outstanding_amount > 0 %}is-due{% endif %}">{% inr_icon %}{{ trip.outstanding_amount|inr:2 }}</span>
+                                    </td>
+                                    <td class="px-3 py-4 text-center">
+                                        <div class="tw-status-cell">
+                                            {% if trip.trip_status == 'PLANNED' %}
+                                                <span class="tw-trip-status tw-trip-status--planned"><svg class="tw-ico" aria-hidden="true"><use href="#i-clock"/></svg>Planned</span>
+                                            {% elif trip.trip_status == 'IN_PROGRESS' %}
+                                                <span class="tw-trip-status tw-trip-status--progress"><svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>In Progress</span>
+                                            {% elif trip.trip_status == 'COMPLETED' %}
+                                                <span class="tw-trip-status tw-trip-status--completed"><svg class="tw-ico" aria-hidden="true"><use href="#i-check-circle"/></svg>Completed</span>
+                                            {% elif trip.trip_status == 'CANCELLED' %}
+                                                <span class="tw-trip-status tw-trip-status--cancelled"><svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>Cancelled</span>
+                                            {% endif %}
+                                            {% if trip.transaction_type == 'INTERNAL_STOCK' %}
+                                                <span class="tw-pay-pill tw-pay-pill--stock"><svg class="tw-ico" aria-hidden="true"><use href="#i-box"/></svg>Stock</span>
+                                            {% elif trip.calculated_payment_status == 'UNPAID' %}
+                                                <span class="tw-pay-pill tw-pay-pill--unpaid"><svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>Unpaid</span>
+                                            {% elif trip.calculated_payment_status == 'PARTIAL' %}
+                                                <span class="tw-pay-pill tw-pay-pill--partial"><svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg>Partial</span>
+                                            {% elif trip.calculated_payment_status == 'PAID' %}
+                                                <span class="tw-pay-pill tw-pay-pill--paid"><svg class="tw-ico" aria-hidden="true"><use href="#i-check-circle"/></svg>Paid</span>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td class="px-4 py-4 text-right whitespace-nowrap">
+                                        <div class="tw-actions-cell">
+                                            <a href="{% url 'trips:detail' trip.id %}" class="tw-row-btn tw-row-btn--view">
+                                                <svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                                View
+                                            </a>
+                                            {% if not request.is_viewer and trip.transaction_type != 'INTERNAL_STOCK' and trip.outstanding_amount > 0 %}
+                                                <a href="{% url 'trips:payment_create' trip.id %}" class="tw-row-btn tw-row-btn--pay">
+                                                    <svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+                                                    Pay
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="9" class="tw-empty-cell px-4 py-12 text-center text-slate-500">
+                                        <div class="tw-empty">
+                                            <span class="tw-empty-icon"><svg class="tw-ico" aria-hidden="true"><use href="#i-truck"/></svg></span>
+                                            <span class="tw-empty-title">No trips found</span>
+                                            <span class="tw-empty-sub">Try changing the filters or search.</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- MOBILE TRIP LIST (inner box scrolling) -->
+            <div id="tripMobileScroll" class="md:hidden px-3 max-h-[65vh] overflow-y-auto" data-skel-zone data-skel-list=".app-row">
+                {% for trip in trips %}
+                    <div class="app-row">
+                        <a href="{% url 'trips:detail' trip.id %}" class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-bold text-[15px] text-brand-600">{{ trip.trip_code }}</span>
+                                <span class="text-[11px] font-medium text-slate-400">{{ trip.trip_date|date:"d-M-Y" }}</span>
+                            </div>
+                            <div class="mt-0.5 text-sm font-semibold text-slate-900 truncate">
+                                {% if trip.transaction_type == 'INTERNAL_STOCK' %}📦 Internal Stock{% else %}{{ trip.customer.name }}{% endif %}
+                            </div>
+                            <div class="mt-0.5 text-[12px] text-slate-500 truncate">
+                                {{ trip.vehicle|vehicle_icon }} {{ trip.vehicle.registration_number|default:"—" }} · 📦 {{ trip.material.name }}{% if trip.destination %} · 📍 {{ trip.destination }}{% endif %}
+                                {% if trip.material.unit == 'PIECE' %} · {{ trip.quantity|floatformat:0 }} pcs{% endif %}
+                            </div>
+                            <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                                {% if trip.trip_status == 'PLANNED' %}
+                                    <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-50 text-orange-800">Planned</span>
+                                {% elif trip.trip_status == 'IN_PROGRESS' %}
+                                    <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700">In Progress</span>
+                                {% elif trip.trip_status == 'COMPLETED' %}
+                                    <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">Completed</span>
+                                {% elif trip.trip_status == 'CANCELLED' %}
+                                    <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700">Cancelled</span>
+                                {% endif %}
+                                {% if trip.transaction_type == 'INTERNAL_STOCK' %}
+                                    <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500">Internal Stock</span>
+                                {% elif trip.calculated_payment_status == 'PAID' %}
+                                    <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">Paid</span>
+                                {% elif trip.calculated_payment_status == 'PARTIAL' %}
+                                    <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-50 text-orange-700">Partially Paid</span>
+                                {% else %}
+                                    <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700">Unpaid</span>
+                                {% endif %}
+                            </div>
+                        </a>
+                        <div class="text-right shrink-0 pl-2">
+                            {% if trip.transaction_type == 'INTERNAL_STOCK' %}
+                                <div class="text-[15px] font-extrabold text-slate-900 whitespace-nowrap">{{ trip.quantity|floatformat }}</div>
+                                <div class="text-[11px] font-bold text-slate-400 whitespace-nowrap">📦 Stock Transfer</div>
+                            {% else %}
+                                <div class="text-[15px] font-extrabold text-slate-900 whitespace-nowrap">{% inr_icon %}{{ trip.total_amount|inr:2 }}</div>
+                                {% if trip.outstanding_amount > 0 %}
+                                    <div class="text-[11px] font-bold text-red-600 whitespace-nowrap">{% inr_icon %}{{ trip.outstanding_amount|inr:2 }} due</div>
+                                    {% if not request.is_viewer %}
+                                    <a href="{% url 'trips:payment_create' trip.id %}"
+                                       class="mt-1.5 inline-flex h-8 px-3 rounded-full bg-sky-100 text-sky-700 font-bold text-[12px] items-center transition active:scale-[0.95]">
+                                        + Pay
+                                    </a>
+                                    {% endif %}
+                                {% else %}
+                                    <div class="text-[11px] font-bold text-emerald-600 whitespace-nowrap">Settled</div>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="py-12 text-center text-sm text-slate-500">No trips found.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- DESKTOP PAGINATION FOOTER (inside table card) -->
+        <div class="tw-pagination tw-desktop-only" data-animate>
+            <span class="tw-page-indicator">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_previous %}
+                <a href="?{% if base_query %}{{ base_query }}&{% endif %}page={{ page_obj.previous_page_number }}" class="tw-page-link tw-page-prev">
+                    <svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                    Prev
+                </a>
+            {% else %}
+                <span class="tw-page-link tw-page-prev is-disabled" aria-disabled="true">
+                    <svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                    Prev
+                </span>
+            {% endif %}
+            {% if page_obj.has_next %}
+                <a href="?{% if base_query %}{{ base_query }}&{% endif %}page={{ page_obj.next_page_number }}" class="tw-page-link tw-page-next">
+                    Next
+                    <svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 5 7 7-7 7"/><path d="M5 12h14"/></svg>
+                </a>
+            {% else %}
+                <span class="tw-page-link tw-page-next is-disabled" aria-disabled="true">
+                    Next
+                    <svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 5 7 7-7 7"/><path d="M5 12h14"/></svg>
+                </span>
+            {% endif %}
         </div>
     </div>
 
     {% if page_obj.paginator.num_pages > 1 %}
-    <div class="flex items-center justify-center gap-2 px-4 py-4" data-animate>
+    <div class="md:hidden tw-mobile-only flex items-center justify-center gap-2 px-4 py-4" data-animate>
         {% if page_obj.has_previous %}
             <a href="?{% if base_query %}{{ base_query }}&{% endif %}page={{ page_obj.previous_page_number }}"
                class="app-chip h-10 px-4">← Prev</a>
@@ -802,17 +2095,35 @@
                 const form = document.getElementById('tripFiltersForm');
                 const hidden = form.querySelector('input[name="transaction_type"]');
                 if (hidden) hidden.value = chip.dataset.value;
+                const seg = chip.closest('.tw-seg');
+                if (seg) {
+                    const activeKey = chip.dataset.value === 'CUSTOMER_DELIVERY' ? 'delivery'
+                        : (chip.dataset.value === 'INTERNAL_STOCK' ? 'stock' : 'all');
+                    seg.dataset.active = activeKey;
+                }
                 submitTripFilters(form);
             });
         });
 
-        // Filter toggle label
+        // Filter toggle label + desktop drawer button
         const filterDetails = document.getElementById('filter-details');
         const filterToggle = document.getElementById('filter-toggle');
-        if (filterDetails && filterToggle) {
-            filterDetails.addEventListener('toggle', () => {
-                filterToggle.textContent = filterDetails.open ? 'Hide' : 'Filters';
-            });
+        const filterDesktopBtn = document.getElementById('filterDesktopBtn');
+        if (filterDetails) {
+            if (filterToggle) {
+                filterDetails.addEventListener('toggle', () => {
+                    filterToggle.textContent = filterDetails.open ? 'Hide' : 'Filters';
+                });
+            }
+            if (filterDesktopBtn) {
+                filterDetails.addEventListener('toggle', () => {
+                    filterDesktopBtn.classList.toggle('is-open', filterDetails.open);
+                    filterDesktopBtn.setAttribute('aria-expanded', filterDetails.open ? 'true' : 'false');
+                });
+                filterDesktopBtn.addEventListener('click', () => {
+                    filterDetails.open = !filterDetails.open;
+                });
+            }
         }
 
         // MULTI-SELECT PAYMENT STATUS CHIPS
@@ -1024,6 +2335,10 @@ function toggleDateSort() {
             if (typeEl && typeEl.value && typeEl.value !== 'CUSTOMER_DELIVERY') count++;
 
             badge.textContent = count > 0 ? (count + ' active') : 'All';
+            const desktopLabel = document.getElementById('filterDesktopLabel');
+            if (desktopLabel) {
+                desktopLabel.textContent = count > 0 ? ('Filters · ' + count + ' active') : 'Filters';
+            }
         });
     </script>
 
