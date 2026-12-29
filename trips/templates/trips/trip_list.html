@@ -164,23 +164,32 @@
         <input type="hidden" name="payment_status" id="payment_status_input" value="{{ selected_payment_status }}">
 
         <!-- SEARCH BAR: always visible (mobile + desktop) -->
-        <div class="relative mb-2.5">
-            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
-            <input type="search"
-                   name="search"
-                   value="{{ search }}"
-                   placeholder="Search customer, place, driver, vehicle…"
-                   enterkeyhint="search"
-                   autocomplete="off"
-                   class="input !h-11 !pl-10 !pr-10 !rounded-full">
-            {% if search %}
-                <button type="button" onclick="clearTripSearch()"
-                        class="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 text-slate-500 text-[12px] font-bold flex items-center justify-center">✕</button>
-            {% endif %}
+        <div class="md:flex md:items-center md:gap-3">
+            <div class="relative mb-2.5 md:mb-0 md:flex-1">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+                <input type="search"
+                       name="search"
+                       id="trip-search-input"
+                       value="{{ search }}"
+                       placeholder="Search customer, place, driver, vehicle…"
+                       enterkeyhint="search"
+                       autocomplete="off"
+                       class="input !h-11 !pl-10 !pr-10 !rounded-full md:!rounded-xl md:!bg-slate-50">
+                {% if search %}
+                    <button type="button" onclick="clearTripSearch()"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 text-slate-500 text-[12px] font-bold flex items-center justify-center">✕</button>
+                {% endif %}
+            </div>
+            <div class="hidden md:flex items-center gap-2 shrink-0">
+                <button type="button" onclick="toggleDateSort()" title="Date order badlo"
+                        class="app-chip shrink-0 whitespace-nowrap md:!h-11 md:!rounded-xl md:!px-4 {% if selected_sort == 'oldest' %}active{% endif %}">
+                    📅 {% if selected_sort == 'oldest' %}<span>Oldest ↑</span>{% else %}<span>Newest ↓</span>{% endif %}
+                </button>
+            </div>
         </div>
 
-        <div class="flex items-center gap-2">
-            <div class="app-tabs flex-1 min-w-0">
+        <div class="flex items-center gap-2 md:mt-3 md:justify-between md:flex-wrap">
+            <div class="app-tabs flex-1 min-w-0 md:flex-none md:w-full md:max-w-md md:!rounded-full md:!p-1">
                 <button type="button" data-value="ALL"
                         class="app-chip chip-type {% if selected_transaction_type == 'ALL' %}active{% endif %}">
                     All
@@ -195,9 +204,9 @@
                 </button>
             </div>
 
-            <!-- QUICK DATE-SORT TOGGLE -->
+            <!-- QUICK DATE-SORT TOGGLE (mobile) -->
             <button type="button" onclick="toggleDateSort()" title="Date order badlo"
-                    class="app-chip shrink-0 whitespace-nowrap {% if selected_sort == 'oldest' %}active{% endif %}">
+                    class="app-chip shrink-0 whitespace-nowrap md:hidden {% if selected_sort == 'oldest' %}active{% endif %}">
                 📅 {% if selected_sort == 'oldest' %}<span class="hidden sm:inline">Oldest ↑</span><span class="sm:hidden">↑</span>{% else %}<span class="hidden sm:inline">Newest ↓</span><span class="sm:hidden">↓</span>{% endif %}
             </button>
 
@@ -443,17 +452,18 @@
         </div>
     </form>
 
+
     <!-- SUMMARY STRIP -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3 mb-4 md:mb-5" data-animate>
-        <div class="app-stat">
-            <span class="lbl">Total Trips</span>
-            <span class="val">{% if summary.is_internal_stock %}{{ summary.total_qty|floatformat:0 }}{% else %}{{ summary.total_count }}{% endif %}</span>
-            <span class="block text-[11px] font-semibold text-slate-400 mt-1">
+        <div class="app-stat md:rounded-2xl md:p-5 md:bg-gradient-to-br md:from-[#123524] md:to-[#1E4D36] md:border-[#123524]">
+            <span class="lbl md:!text-[#D3FAE0]">Total Trips</span>
+            <span class="val md:!text-white md:!text-[34px] md:!leading-[40px]">{% if summary.is_internal_stock %}{{ summary.total_qty|floatformat:0 }}{% else %}{{ summary.total_count }}{% endif %}</span>
+            <span class="block text-[11px] font-semibold text-slate-400 md:!text-[#D3FAE0]/80 mt-1">
                 {{ summary.paid_count }} Paid · {{ summary.pending_count }} Pending
             </span>
         </div>
         {% if selected_transaction_type == 'INTERNAL_STOCK' %}
-            <div class="app-stat col-span-2 md:col-span-3">
+            <div class="app-stat col-span-2 md:col-span-3 md:rounded-2xl md:p-5">
                 <span class="lbl">📦 Internal Stock</span>
                 <span class="val">{{ summary.total_qty|floatformat:0 }}</span>
                 <span class="block text-[11px] font-semibold text-slate-400 mt-1">
@@ -461,25 +471,28 @@
                 </span>
             </div>
         {% else %}
-            <div class="app-stat">
+            <div class="app-stat md:rounded-2xl md:p-5">
                 <span class="lbl">Total Amount</span>
-                <span class="val">{% inr_icon %}{{ summary.total_revenue|inr:2 }}</span>
+                <span class="val md:!text-[22px]">{% inr_icon %}{{ summary.total_revenue|inr:2 }}</span>
+                <span class="hidden md:block text-[11px] font-semibold text-slate-400 mt-1">Gross billed revenue</span>
             </div>
-            <div class="app-stat">
+            <div class="app-stat md:rounded-2xl md:p-5">
                 <span class="lbl">Total Received</span>
-                <span class="val text-emerald-600">{% inr_icon %}{{ summary.total_received|inr:2 }}</span>
+                <span class="val text-emerald-600 md:!text-[22px]">{% inr_icon %}{{ summary.total_received|inr:2 }}</span>
+                <span class="hidden md:block text-[11px] font-semibold text-slate-400 mt-1">Collected amount</span>
             </div>
-            <div class="app-stat">
+            <div class="app-stat md:rounded-2xl md:p-5">
                 <span class="lbl">Total Pending</span>
-                <span class="val {% if summary.total_pending > 0 %}text-red-600{% endif %}">{% inr_icon %}{{ summary.total_pending|inr:2 }}</span>
+                <span class="val md:!text-[22px] {% if summary.total_pending > 0 %}text-red-600{% else %}text-slate-900{% endif %}">{% inr_icon %}{{ summary.total_pending|inr:2 }}</span>
+                <span class="hidden md:block text-[11px] font-semibold text-slate-400 mt-1">{{ summary.pending_count }} trips due</span>
             </div>
         {% endif %}
     </div>
 
     <!-- TRIPS -->
-    <div class="app-surface overflow-hidden" data-animate>
-        <div id="tripsHeader" class="px-4 py-3 md:px-5 md:py-3.5 border-b border-slate-100 flex items-center justify-between gap-3">
-            <div class="font-bold text-slate-900 text-base">
+    <div class="app-surface overflow-hidden md:rounded-2xl md:border-slate-200 md:shadow-[0_16px_36px_-14px_rgba(18,53,36,0.14)]" data-animate>
+        <div id="tripsHeader" class="px-4 py-3 md:px-5 md:py-4 border-b border-slate-100 flex items-center justify-between gap-3 md:bg-slate-50/70">
+            <div class="font-bold text-slate-900 text-base md:text-[18px]">
                 Trips {% if summary.is_internal_stock %}<span class="text-[13px] font-medium text-slate-500">({{ summary.total_qty|floatformat:0 }} trips)</span>{% elif summary.total_actual_count %}<span class="text-[13px] font-medium text-slate-500">({{ summary.total_actual_count }} actual)</span>{% else %}<span class="text-[13px] font-medium text-slate-500">({{ summary.total_count }} trips)</span>{% endif %}
                 {% if summary.total_calculated_trips %}
                 <span class="text-[13px] font-bold text-brand-600 ml-2">| Total: {{ summary.total_calculated_trips }} actual</span>
@@ -490,11 +503,11 @@
             </div>
             <div class="hidden md:flex gap-2">
                 <button type="button" onclick="scrollToTop()"
-                        class="h-10 px-3.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-[13px] flex items-center gap-1 transition active:scale-[0.98]">
+                        class="h-10 px-3.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-[13px] flex items-center gap-1 transition active:scale-[0.98]">
                     ⬆ Start (Top)
                 </button>
                 <button type="button" onclick="scrollToBottom()"
-                        class="h-10 px-3.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-[13px] flex items-center gap-1 transition active:scale-[0.98]">
+                        class="h-10 px-3.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-[13px] flex items-center gap-1 transition active:scale-[0.98]">
                     ⬇ End (Bottom)
                 </button>
             </div>
@@ -503,97 +516,105 @@
         <!-- DESKTOP TABLE -->
         <div class="hidden md:block">
             <div class="max-h-[65vh] overflow-y-auto overscroll-contain scroll-smooth" id="tripsTableContainer" data-skel-zone>
-                <table class="w-full min-w-[1050px] text-xs">
+                <table class="w-full min-w-[1080px] text-sm border-collapse">
                     <thead class="sticky top-0 z-10">
-                        <tr class="bg-slate-100 text-left whitespace-nowrap">
-                            <th class="px-1.5 py-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-r border-slate-300 whitespace-nowrap">Date</th>
-                            <th class="px-1.5 py-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-r border-slate-300 whitespace-nowrap min-w-[120px]">Customer</th>
-                            <th class="px-1.5 py-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-r border-slate-300 whitespace-nowrap min-w-[100px]">Destination</th>
-                            <th class="px-1.5 py-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-r border-slate-300 whitespace-nowrap">Vehicle</th>
-                            <th class="px-1.5 py-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-r border-slate-300 whitespace-nowrap min-w-[120px]">Drivers / Labour</th>
-                            <th class="px-1.5 py-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-r border-slate-300 whitespace-nowrap">Material</th>
-                            <th class="px-1.5 py-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-r border-slate-300 whitespace-nowrap">Quantity</th>
-                            <th class="px-1.5 py-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-right border-r border-slate-300 whitespace-nowrap">Revenue</th>
-                            <th class="px-1.5 py-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-right border-r border-slate-300 whitespace-nowrap">Received</th>
-                            <th class="px-1.5 py-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-right border-r border-slate-300 whitespace-nowrap">Outstanding</th>
-                            <th class="px-1.5 py-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-r border-slate-300 whitespace-nowrap">Trip Status</th>
-                            <th class="px-1.5 py-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-r border-slate-300 whitespace-nowrap">Payment</th>
-                            <th class="px-1.5 py-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-r border-slate-300 whitespace-nowrap">Action</th>
+                        <tr class="bg-slate-100/95 text-left whitespace-nowrap border-b border-slate-200">
+                            <th class="px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Date &amp; Vehicle</th>
+                            <th class="px-3 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Customer &amp; Place</th>
+                            <th class="px-3 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Drivers / Labour</th>
+                            <th class="px-3 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Material &amp; Qty</th>
+                            <th class="px-3 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-right">Revenue</th>
+                            <th class="px-3 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-right">Received</th>
+                            <th class="px-3 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-right">Outstanding</th>
+                            <th class="px-3 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-center">Status</th>
+                            <th class="px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-right">Action</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-200">
+                    <tbody class="divide-y divide-slate-200/70">
                         {% for trip in trips %}
-                            <tr class="hover:bg-slate-50/60 transition whitespace-nowrap text-[12px]">
-                                <td class="px-1.5 py-2 whitespace-nowrap border-r border-slate-300">{{ trip.trip_date|date:"d-M-Y" }}</td>
-                                <td class="px-1.5 py-2 border-r border-slate-300 whitespace-nowrap">
+                            <tr class="hover:bg-slate-50/70 transition-colors align-top">
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <div class="flex flex-col">
+                                        <span class="font-mono text-[12px] font-semibold tabular-nums text-slate-900">{{ trip.trip_date|date:"d-M-Y" }}</span>
+                                        <span class="text-[12px] font-semibold text-slate-500 mt-0.5">{{ trip.vehicle.registration_number|default:"—" }}</span>
+                                    </div>
+                                </td>
+                                <td class="px-3 py-4">
                                     {% if trip.transaction_type == 'INTERNAL_STOCK' %}
-                                        <span class="text-slate-500 font-semibold italic">📦 Internal Stock</span>
+                                        <div class="flex items-start gap-2">
+                                            <span class="mt-0.5 text-slate-500" aria-hidden="true">📦</span>
+                                            <div class="flex flex-col min-w-0">
+                                                <span class="font-bold text-[15px] text-slate-900 italic">Internal Stock</span>
+                                                <span class="text-[13px] text-slate-500 truncate">{{ trip.destination|default:"Stock Yard" }}</span>
+                                            </div>
+                                        </div>
                                     {% else %}
-                                        <div class="truncate max-w-[120px] font-bold" title="{{ trip.customer.name }}">{{ trip.customer.name }}</div>
+                                        <div class="flex flex-col min-w-0">
+                                            <span class="font-bold text-[15px] text-slate-900 truncate" title="{{ trip.customer.name }}">{{ trip.customer.name }}</span>
+                                            <span class="text-[13px] text-slate-500 truncate">{{ trip.destination|default:"—" }}</span>
+                                        </div>
                                     {% endif %}
                                 </td>
-                                <td class="px-1.5 py-2 border-r border-slate-300 whitespace-normal min-w-[100px] max-w-[140px] break-words">{{ trip.destination|default:"—" }}</td>
-                                <td class="px-1.5 py-2 border-r border-slate-300 whitespace-nowrap">{{ trip.vehicle.registration_number }}</td>
-                                <td class="px-1.5 py-2 text-slate-600 border-r border-slate-300 whitespace-normal min-w-[120px] max-w-[160px] break-words">
-                                        {% if trip.drivers.all %}
-                                            {% for driver in trip.drivers.all %}
-                                                {{ driver.name }}{% if not forloop.last %}, {% endif %}
-                                            {% endfor %}
-                                        {% else %}
-                                            <span class="text-slate-400 italic">—</span>
+                                <td class="px-3 py-4 text-[13px] text-slate-700">
+                                    {% if trip.drivers.all %}
+                                        {% for driver in trip.drivers.all %}
+                                            {{ driver.name }}{% if not forloop.last %}, {% endif %}
+                                        {% endfor %}
+                                    {% else %}
+                                        <span class="text-slate-400">—</span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-3 py-4">
+                                    <div class="flex flex-col">
+                                        <span class="text-[13px] text-slate-900">{{ trip.material.name }}</span>
+                                        <span class="font-mono text-[11px] font-semibold tabular-nums text-slate-500 mt-0.5">
+                                            {% if trip.material.unit == 'PIECE' %}Qty {{ trip.quantity|floatformat:0 }} pcs{% else %}Qty {{ trip.quantity }}{% endif %}
+                                        </span>
+                                    </div>
+                                </td>
+                                <td class="px-3 py-4 text-right font-mono text-[12px] font-semibold tabular-nums text-slate-900 whitespace-nowrap">{% inr_icon %}{{ trip.total_amount|inr:2 }}</td>
+                                <td class="px-3 py-4 text-right font-mono text-[12px] font-semibold tabular-nums text-emerald-700 whitespace-nowrap">{% inr_icon %}{{ trip.total_received|inr:2 }}</td>
+                                <td class="px-3 py-4 text-right font-bold text-[15px] tabular-nums whitespace-nowrap {% if trip.outstanding_amount > 0 %}text-amber-700{% else %}text-slate-900{% endif %}">{% inr_icon %}{{ trip.outstanding_amount|inr:2 }}</td>
+                                <td class="px-3 py-4 text-center">
+                                    <div class="inline-flex flex-col items-center gap-1.5">
+                                        {% if trip.trip_status == 'PLANNED' %}
+                                            <span class="inline-flex items-center gap-1 text-[12px] font-semibold text-amber-700">⏱ Planned</span>
+                                        {% elif trip.trip_status == 'IN_PROGRESS' %}
+                                            <span class="inline-flex items-center gap-1 text-[12px] font-semibold text-blue-700">◔ In Progress</span>
+                                        {% elif trip.trip_status == 'COMPLETED' %}
+                                            <span class="inline-flex items-center gap-1 text-[12px] font-semibold text-emerald-700">● Completed</span>
+                                        {% elif trip.trip_status == 'CANCELLED' %}
+                                            <span class="inline-flex items-center gap-1 text-[12px] font-semibold text-red-700">✕ Cancelled</span>
                                         {% endif %}
-                                    </td>
-                                <td class="px-1.5 py-2 border-r border-slate-300 whitespace-nowrap">{{ trip.material.name }}</td>
-                                <td class="px-1.5 py-2 border-r border-slate-300 whitespace-nowrap">
-                                    {% if trip.material.unit == 'PIECE' %}
-                                        <span class="text-[11px] text-slate-400">1</span>
-                                        <span class="text-[10px] text-slate-500 ml-0.5">·</span>
-                                        <span class="text-[11px] font-semibold text-slate-700 ml-0.5">{{ trip.quantity|floatformat:0 }} pcs</span>
-                                    {% else %}
-                                        {{ trip.quantity }}
-                                    {% endif %}
+                                        {% if trip.transaction_type == 'INTERNAL_STOCK' %}
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">Stock</span>
+                                        {% elif trip.calculated_payment_status == 'UNPAID' %}
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700">Unpaid</span>
+                                        {% elif trip.calculated_payment_status == 'PARTIAL' %}
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-50 text-orange-700">Partial</span>
+                                        {% elif trip.calculated_payment_status == 'PAID' %}
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">Paid</span>
+                                        {% endif %}
+                                    </div>
                                 </td>
-                                <td class="px-1.5 py-2 text-right font-semibold whitespace-nowrap border-r border-slate-300">{% inr_icon %}{{ trip.total_amount|inr:2 }}</td>
-                                <td class="px-1.5 py-2 text-right font-semibold whitespace-nowrap text-emerald-700 border-r border-slate-300">{% inr_icon %}{{ trip.total_received|inr:2 }}</td>
-                                <td class="px-1.5 py-2 text-right font-semibold whitespace-nowrap {% if trip.outstanding_amount > 0 %}text-red-600{% endif %} border-r border-slate-300">{% inr_icon %}{{ trip.outstanding_amount|inr:2 }}</td>
-                                <td class="px-1.5 py-2 border-r border-slate-300 whitespace-nowrap">
-                                    {% if trip.trip_status == 'PLANNED' %}
-                                        <span class="inline-block px-1.5 py-1 rounded-full text-[11px] font-bold bg-orange-50 text-orange-800">Planned</span>
-                                    {% elif trip.trip_status == 'IN_PROGRESS' %}
-                                        <span class="inline-block px-1.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700">In Progress</span>
-                                    {% elif trip.trip_status == 'COMPLETED' %}
-                                        <span class="inline-block px-1.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">Completed</span>
-                                    {% elif trip.trip_status == 'CANCELLED' %}
-                                        <span class="inline-block px-1.5 py-1 rounded-full text-[11px] font-bold bg-red-50 text-red-700">Cancelled</span>
-                                    {% endif %}
-                                </td>
-                                <td class="px-1.5 py-2 border-r border-slate-300 whitespace-nowrap">
-                                    {% if trip.transaction_type == 'INTERNAL_STOCK' %}
-                                        <span class="text-slate-400 italic">—</span>
-                                    {% elif trip.calculated_payment_status == 'UNPAID' %}
-                                        <span class="inline-block px-1.5 py-1 rounded-full text-[11px] font-bold bg-red-50 text-red-700">Unpaid</span>
-                                    {% elif trip.calculated_payment_status == 'PARTIAL' %}
-                                        <span class="inline-block px-1.5 py-1 rounded-full text-[11px] font-bold bg-orange-50 text-orange-700">Partially Paid</span>
-                                    {% elif trip.calculated_payment_status == 'PAID' %}
-                                        <span class="inline-block px-1.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">Paid</span>
-                                    {% endif %}
-                                </td>
-                                <td class="px-1.5 py-2 whitespace-nowrap border-r border-slate-300">
-                                    <a href="{% url 'trips:detail' trip.id %}"
-                                       class="inline-flex h-7 px-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-[11px] items-center gap-1 transition active:scale-[0.98]">
-                                        View
-                                    </a>
-                                    {% if not request.is_viewer and trip.transaction_type != 'INTERNAL_STOCK' and trip.outstanding_amount > 0 %}
-                                        <a href="{% url 'trips:payment_create' trip.id %}"
-                                           class="inline-flex h-7 px-1.5 rounded-lg bg-brand-500 hover:bg-brand-600 text-white font-semibold text-[11px] items-center gap-1 transition active:scale-[0.98] ml-1">
-                                            + Pay
+                                <td class="px-4 py-4 text-right whitespace-nowrap">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <a href="{% url 'trips:detail' trip.id %}"
+                                           class="inline-flex h-8 px-3 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-[12px] items-center gap-1 transition active:scale-[0.98]">
+                                            View
                                         </a>
-                                    {% endif %}
+                                        {% if not request.is_viewer and trip.transaction_type != 'INTERNAL_STOCK' and trip.outstanding_amount > 0 %}
+                                            <a href="{% url 'trips:payment_create' trip.id %}"
+                                               class="inline-flex h-8 px-3 rounded-full bg-[#123524] hover:bg-[#1E4D36] text-white font-semibold text-[12px] items-center gap-1 transition active:scale-[0.98]">
+                                                Pay
+                                            </a>
+                                        {% endif %}
+                                    </div>
                                 </td>
                             </tr>
                         {% empty %}
                             <tr>
-                                <td colspan="14" class="px-4 py-12 text-center text-slate-500">No trips found.</td>
+                                <td colspan="9" class="px-4 py-12 text-center text-slate-500">No trips found.</td>
                             </tr>
                         {% endfor %}
                     </tbody>
