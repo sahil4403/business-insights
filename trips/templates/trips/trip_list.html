@@ -1215,6 +1215,7 @@
         --tw-trips-head-top: 262px;
         --tw-thead-top: 313px;
         --tw-footer-bottom: 0px;
+        --tw-footer-h: 58px;
     }
     body.trips-web #tripsResults {
         position: static;
@@ -1479,7 +1480,8 @@
         body.trips-web #scroll-topbar { display: none !important; }
         body.trips-web #app-shell {
             max-width: none !important;
-            padding: 0 12px calc(var(--tw-footer-bottom, 68px) + 28px + env(safe-area-inset-bottom, 0px)) !important;
+            /* room for fixed bottom nav (tw-footer-bottom) + sticky pagination footer */
+            padding: 0 12px calc(var(--tw-footer-bottom, 68px) + var(--tw-footer-h, 44px) + 12px + env(safe-area-inset-bottom, 0px)) !important;
         }
 
         /* ---------- COMPACT TRANSLUCENT TOP BAR ---------- */
@@ -4448,6 +4450,8 @@ function toggleDateSort() {
                     var barBottom = 0;
                     if (bar) barBottom = parseFloat(window.getComputedStyle(bar).bottom) || 0;
                     body.style.setProperty('--tw-footer-bottom', px(barH + Math.max(0, barBottom) + 8));
+                    var foot = document.querySelector('.tw-panel-footer');
+                    body.style.setProperty('--tw-footer-h', px(visibleHeight(foot) || 44));
                     return;
                 }
                 var headH = visibleHeight(document.querySelector('.tw-page-head'));
@@ -4458,6 +4462,8 @@ function toggleDateSort() {
                 body.style.setProperty('--tw-trips-head-top', px(navH + headH + formH));
                 body.style.setProperty('--tw-thead-top', px(navH + headH + formH + tripsHeadH));
                 body.style.setProperty('--tw-footer-bottom', '0px');
+                var footD = document.querySelector('.tw-panel-footer');
+                body.style.setProperty('--tw-footer-h', px(visibleHeight(footD) || 58));
             }
             function updateMobileStickyState() {
                 var body = document.body;
