@@ -155,6 +155,7 @@
             --tw-highlight: 225 245 235;
         }
 
+        body.trips-web .lq-nav { background: rgb(var(--tw-bg)) !important; }
         body.trips-web .tw-desktop-only { display: inline-flex !important; }
         body.trips-web .tw-mobile-only { display: none !important; }
         body.trips-web .tw-desktop-meta { display: inline !important; }
@@ -175,7 +176,7 @@
 
         body.trips-web #app-shell {
             max-width: 1280px !important;
-            padding: 16px 24px 40px !important;
+            padding: 16px 24px 24px !important;
         }
 
         /* ---------- PAGE HEADER + ACTIONS ---------- */
@@ -848,7 +849,7 @@
             border-collapse: collapse !important;
             text-align: left;
         }
-        body.trips-web .tw-table thead { position: static !important; }
+        body.trips-web .tw-table thead { position: static !important; } /* overridden by fixed-panel rules below */
         body.trips-web .tw-table thead tr {
             background: rgb(var(--tw-surface-low) / .8) !important;
             border-bottom: 1px solid rgb(var(--tw-outline-variant) / .6) !important;
@@ -1200,6 +1201,105 @@
     }
 
     .tw-count-num { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; }
+
+    /* ===== FIXED-HEIGHT TRIPS PANEL (sticky summary + panel, internal scroll) ===== */
+    body.trips-web {
+        --tw-sticky-top: 76px;
+        --tw-panel-bottom: 24px; /* #app-shell desktop padding-bottom */
+    }
+    /* Summary strip (Total Trips / Total Amount / Received / Pending) + Trips panel
+       stick together 12px below the top nav and fill down to the bottom. */
+    body.trips-web #tripsResults {
+        position: sticky;
+        top: calc(var(--tw-sticky-top) + 12px);
+        z-index: 20;
+        align-self: start;
+        display: flex;
+        flex-direction: column;
+        height: calc(100dvh - var(--tw-sticky-top) - 12px - var(--tw-panel-bottom));
+        max-height: calc(100dvh - var(--tw-sticky-top) - 12px - var(--tw-panel-bottom));
+    }
+    body.trips-web #tripsResults > .tw-kpi-grid { flex: 0 0 auto; }
+    body.trips-web .tw-table-shell {
+        flex: 1 1 auto;
+        min-height: 360px;
+        display: flex;
+        flex-direction: column;
+    }
+    /* Fallback (short viewport / mobile when rows < 360px): summary cards scroll
+       normally, only the Trips box sticks below the nav. Toggled by JS. */
+    body.trips-web.tw-sticky-fallback #tripsResults {
+        position: static;
+        display: block;
+        height: auto;
+        max-height: none;
+    }
+    body.trips-web.tw-sticky-fallback .tw-table-shell {
+        position: sticky;
+        top: calc(var(--tw-sticky-top) + 12px);
+        z-index: 20;
+        align-self: start;
+        height: calc(100dvh - var(--tw-sticky-top) - 12px - var(--tw-panel-bottom));
+        max-height: calc(100dvh - var(--tw-sticky-top) - 12px - var(--tw-panel-bottom));
+    }
+    body.trips-web .tw-table-card {
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto;
+        max-height: none;
+        overflow: visible !important;
+    }
+    body.trips-web #tripsHeader { flex: 0 0 auto; }
+    body.trips-web .tw-rows-scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+        overscroll-behavior: auto;
+        -webkit-overflow-scrolling: touch;
+        position: relative;
+        background: rgb(var(--tw-surface-lowest));
+    }
+    body.trips-web .tw-panel-footer {
+        flex: 0 0 auto;
+        border-top: 1px solid rgb(var(--tw-outline-variant) / .45);
+        background: rgb(var(--tw-surface-lowest));
+    }
+    /* Desktop table header sticks inside scroll area */
+    body.trips-web .tw-rows-scroll .tw-table thead th {
+        position: sticky !important;
+        top: 0;
+        z-index: 5;
+        background: #f1f5f9 !important;
+    }
+    [data-theme="dark"] body.trips-web .tw-rows-scroll .tw-table thead th {
+        background: #1e293b !important;
+    }
+    body.trips-web .tw-rows-scroll .tw-table thead { position: static !important; }
+    /* Keep table horizontal scroll unified with rows */
+    body.trips-web .tw-table-scroll { overflow: visible !important; max-height: none !important; }
+    /* Mobile footer safe area */
+    body.trips-web .tw-m-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 768px) {
+        body.trips-web .tw-m-pagination { display: none !important; }
+    }
+    @media (max-width: 767px) {
+        body.trips-web { --tw-panel-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); /* mobile #app-shell padding-bottom */ }
+        body.trips-web #tripsResults {
+            top: calc(var(--tw-sticky-top) + 12px);
+            height: calc(100dvh - var(--tw-sticky-top) - 12px - var(--tw-panel-bottom));
+            max-height: calc(100dvh - var(--tw-sticky-top) - 12px - var(--tw-panel-bottom));
+        }
+        body.trips-web .tw-table-card { border-radius: 16px; }
+        body.trips-web .tw-rows-scroll { overflow-x: hidden; }
+    }
     /* AJAX tab/results swap (web + mobile) */
     body.trips-web .tw-results { position: relative; will-change: transform, opacity; }
     body.trips-web .tw-results.is-loading { opacity: .72; }
@@ -2797,9 +2897,11 @@
                 </div>
             </div>
 
+            <!-- SCROLL BODY (rows/cards only) -->
+            <div class="tw-rows-scroll" id="tripsRowsScroll">
             <!-- DESKTOP TABLE -->
             <div class="hidden md:block">
-                <div class="tw-table-scroll max-h-[65vh] overflow-y-auto overscroll-contain scroll-smooth" id="tripsTableContainer" data-skel-zone>
+                <div class="tw-table-scroll" id="tripsTableContainer" data-skel-zone>
                     <table class="tw-table w-full min-w-[1080px] text-sm border-collapse">
                         <thead>
                             <tr class="bg-slate-100/95 text-left whitespace-nowrap border-b border-slate-200">
@@ -2967,51 +3069,62 @@
                     </div>
                 {% endfor %}
             </div>
+            </div>
+
         </div>
 
-        <!-- DESKTOP PAGINATION FOOTER (inside table card) -->
-        <div class="tw-pagination tw-desktop-only" data-animate>
-            <span class="tw-page-indicator">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-            {% if page_obj.has_previous %}
-                <a href="?{% if base_query %}{{ base_query }}&{% endif %}page={{ page_obj.previous_page_number }}" class="tw-page-link tw-page-prev">
-                    <svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-                    Prev
-                </a>
-            {% else %}
-                <span class="tw-page-link tw-page-prev is-disabled" aria-disabled="true">
-                    <svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-                    Prev
+        <!-- PANEL FOOTER (desktop + mobile) -->
+        <div class="tw-panel-footer" data-animate>
+            <div class="tw-pagination tw-desktop-only">
+                <span class="tw-page-indicator">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_previous %}
+                    <a href="?{% if base_query %}{{ base_query }}&{% endif %}page={{ page_obj.previous_page_number }}" class="tw-page-link tw-page-prev">
+                        <svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                        Prev
+                    </a>
+                {% else %}
+                    <span class="tw-page-link tw-page-prev is-disabled" aria-disabled="true">
+                        <svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                        Prev
+                    </span>
+                {% endif %}
+                {% if page_obj.has_next %}
+                    <a href="?{% if base_query %}{{ base_query }}&{% endif %}page={{ page_obj.next_page_number }}" class="tw-page-link tw-page-next">
+                        Next
+                        <svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 5 7 7-7 7"/><path d="M5 12h14"/></svg>
+                    </a>
+                {% else %}
+                    <span class="tw-page-link tw-page-next is-disabled" aria-disabled="true">
+                        Next
+                        <svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 5 7 7-7 7"/><path d="M5 12h14"/></svg>
+                    </span>
+                {% endif %}
+            </div>
+            {% if page_obj.paginator.num_pages > 1 %}
+            <div class="md:hidden tw-mobile-only tw-m-pagination">
+                {% if page_obj.has_previous %}
+                    <a href="?{% if base_query %}{{ base_query }}&{% endif %}page={{ page_obj.previous_page_number }}"
+                       class="app-chip h-10 px-4">← Prev</a>
+                {% else %}
+                    <span class="app-chip h-10 px-4 opacity-50 pointer-events-none">← Prev</span>
+                {% endif %}
+                <span class="text-[13px] font-bold text-slate-600 px-2">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
                 </span>
-            {% endif %}
-            {% if page_obj.has_next %}
-                <a href="?{% if base_query %}{{ base_query }}&{% endif %}page={{ page_obj.next_page_number }}" class="tw-page-link tw-page-next">
-                    Next
-                    <svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 5 7 7-7 7"/><path d="M5 12h14"/></svg>
-                </a>
+                {% if page_obj.has_next %}
+                    <a href="?{% if base_query %}{{ base_query }}&{% endif %}page={{ page_obj.next_page_number }}"
+                       class="app-chip h-10 px-4">Next →</a>
+                {% else %}
+                    <span class="app-chip h-10 px-4 opacity-50 pointer-events-none">Next →</span>
+                {% endif %}
+            </div>
             {% else %}
-                <span class="tw-page-link tw-page-next is-disabled" aria-disabled="true">
-                    Next
-                    <svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 5 7 7-7 7"/><path d="M5 12h14"/></svg>
-                </span>
+            <div class="md:hidden tw-mobile-only tw-m-pagination">
+                <span class="text-[13px] font-bold text-slate-600 px-2">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            </div>
             {% endif %}
         </div>
     </div>
-
-    {% if page_obj.paginator.num_pages > 1 %}
-    <div class="md:hidden tw-mobile-only flex items-center justify-center gap-2 px-4 py-4" data-animate>
-        {% if page_obj.has_previous %}
-            <a href="?{% if base_query %}{{ base_query }}&{% endif %}page={{ page_obj.previous_page_number }}"
-               class="app-chip h-10 px-4">← Prev</a>
-        {% endif %}
-        <span class="text-[13px] font-bold text-slate-600 px-2">
-            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
-        </span>
-        {% if page_obj.has_next %}
-            <a href="?{% if base_query %}{{ base_query }}&{% endif %}page={{ page_obj.next_page_number }}"
-               class="app-chip h-10 px-4">Next →</a>
-        {% endif %}
-    </div>
-    {% endif %}
     </div>
 
     <!-- EXPORT PREVIEW MODAL — LIQUID GLASS -->
@@ -3435,6 +3548,10 @@ function downloadExportCsv() {
                 }
                 __bindTripsResultLinks(curResults);
                 animateCountups(document, prevCountupValues);
+                var rowsScroll = document.getElementById('tripsRowsScroll') || document.getElementById('tripsTableContainer');
+                if (rowsScroll) rowsScroll.scrollTop = 0;
+                if (window.__setTripsStickyTop) window.__setTripsStickyTop();
+                else if (window.__updateTripsStickyLayout) window.__updateTripsStickyLayout();
             };
 
             if (opts && opts.swap) {
@@ -3773,6 +3890,70 @@ function toggleDateSort() {
     </script>
     <script>
         (function () {
+            function updateTripsStickyLayout(){
+                var body = document.body;
+                if (!body) return;
+                var kpi = document.querySelector('#tripsResults > .tw-kpi-grid');
+                var hasCards = false, kpiH = 0;
+                if (kpi) {
+                    var kcs = window.getComputedStyle(kpi);
+                    if (kcs.display !== 'none' && kcs.visibility !== 'hidden') {
+                        var kr = kpi.getBoundingClientRect();
+                        if (kr.height > 0) {
+                            hasCards = true;
+                            kpiH = kr.height + (parseFloat(kcs.marginTop) || 0) + (parseFloat(kcs.marginBottom) || 0);
+                        }
+                    }
+                }
+                if (!hasCards) {
+                    body.classList.remove('tw-sticky-fallback');
+                    return;
+                }
+                var stickyTop = parseFloat(window.getComputedStyle(body).getPropertyValue('--tw-sticky-top')) || 0;
+                var appShell = document.getElementById('app-shell');
+                var bottomPad = appShell ? (parseFloat(window.getComputedStyle(appShell).paddingBottom) || 0) : 0;
+                var gapTop = 12;
+                var availGroup = window.innerHeight - stickyTop - gapTop - bottomPad;
+                var footer = document.querySelector('.tw-panel-footer');
+                var footerH = footer ? footer.getBoundingClientRect().height : 0;
+                var header = document.getElementById('tripsHeader');
+                var headerH = 0;
+                if (header) {
+                    var hcs = window.getComputedStyle(header);
+                    if (hcs.display !== 'none' && hcs.visibility !== 'hidden') headerH = header.getBoundingClientRect().height;
+                }
+                var shell = document.querySelector('.tw-table-shell');
+                var borderV = 0;
+                if (shell) {
+                    var scs = window.getComputedStyle(shell);
+                    borderV = (parseFloat(scs.borderTopWidth) || 0) + (parseFloat(scs.borderBottomWidth) || 0);
+                }
+                var rowsAvail = availGroup - kpiH - footerH - headerH - borderV;
+                if (rowsAvail < 360) body.classList.add('tw-sticky-fallback');
+                else body.classList.remove('tw-sticky-fallback');
+            }
+            function setTripsStickyTop(){
+                var h = 0;
+                var navs = document.querySelectorAll('.lq-nav, .tw-m-topbar-wrap');
+                for (var i = 0; i < navs.length; i++) {
+                    var el = navs[i];
+                    var cs = window.getComputedStyle(el);
+                    if (cs.display !== 'none' && cs.position !== 'static' && cs.visibility !== 'hidden') {
+                        var nh = Math.round(el.getBoundingClientRect().height || 0);
+                        if (nh > 0) { h = nh; break; }
+                    }
+                }
+                if (!h) h = 8;
+                document.body.style.setProperty('--tw-sticky-top', h + 'px');
+                updateTripsStickyLayout();
+            }
+            setTripsStickyTop();
+            window.addEventListener('resize', setTripsStickyTop);
+            window.addEventListener('load', setTripsStickyTop);
+            setTimeout(setTripsStickyTop, 60);
+            window.__setTripsStickyTop = setTripsStickyTop;
+            window.__updateTripsStickyLayout = updateTripsStickyLayout;
+
             if (window.__bindTripsResultLinks) window.__bindTripsResultLinks(document);
             if (window.animateCountups) window.animateCountups(document, null);
             window.addEventListener('popstate', function () {
