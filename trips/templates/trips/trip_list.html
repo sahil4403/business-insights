@@ -2534,7 +2534,7 @@
                 </span>
                 <span>Back to Dashboard</span>
             </a>
-            <span class="tw-m-hero-count" id="mobileHeroCount"><span class="tw-count-num" data-countup data-count-key="hero-count" data-count-value="{% if summary.is_internal_stock %}{{ summary.total_qty|floatformat:0 }}{% else %}{{ summary.total_count }}{% endif %}" data-count-decimals="0">{% if summary.is_internal_stock %}{{ summary.total_qty|floatformat:0 }}{% else %}{{ summary.total_count }}{% endif %}</span> Trips</span>
+            <span class="tw-m-hero-count" id="mobileHeroCount"><span class="tw-count-num" data-countup data-count-key="hero-count" data-count-value="{{ summary.total_calculated_trips }}" data-count-decimals="0">{{ summary.total_calculated_trips }}</span> Trips</span>
         </div>
 
         <div class="tw-m-hero-main">
