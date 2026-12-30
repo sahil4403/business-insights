@@ -1,0 +1,228 @@
+<!-- Dashboard loading skeleton (Trips -> Dashboard transition). Scoped. -->
+<style>
+.sr-dash-skel{display:none;position:relative}
+.sr-dash-skel.is-on{display:block}
+.sr-dash-skel__desktop{display:none}
+.sr-dash-skel__mobile{display:block}
+@media (min-width:768px){.sr-dash-skel__desktop{display:block}.sr-dash-skel__mobile{display:none}}
+.sr-dash-skel .sk{background:#dfe6ef;border-radius:10px;position:relative;overflow:hidden}
+[data-theme="dark"] .sr-dash-skel .sk{background:rgba(255,255,255,.12)}
+.sr-dash-skel .sk-line{height:12px;border-radius:6px}
+.sr-dash-skel .sk-line.lg{height:18px}
+.sr-dash-skel .sk-line.xl{height:28px;border-radius:8px}
+.sr-dash-skel .sk-line.sm{height:10px}
+.sr-dash-skel .sk-pill{height:32px;border-radius:999px}
+.sr-dash-skel .sk-card{border-radius:16px;border:1px solid #e8edf3;background:#fff}
+[data-theme="dark"] .sr-dash-skel .sk-card{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)}
+.sr-dash-skel .sk-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid rgba(148,163,184,.22)}
+[data-theme="dark"] .sr-dash-skel .sk-row{border-bottom-color:rgba(255,255,255,.06)}
+.sr-dash-skel .sk-row:last-child{border-bottom:0}
+@media (prefers-reduced-motion:no-preference){
+  .sr-dash-skel .sk::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:srDashShimmer 1.4s linear infinite}
+  [data-theme="dark"] .sr-dash-skel .sk::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent)}
+  @keyframes srDashShimmer{100%{transform:translateX(100%)}}
+}
+@media (prefers-reduced-motion:reduce){.sr-dash-skel .sk::after{display:none!important;animation:none!important}}
+/* fade helpers for source page */
+body.sr-dash-leaving #app-shell > *:not(#srDashSkel){opacity:0;transition:opacity 150ms ease;pointer-events:none}
+body.sr-dash-leaving #app-shell{position:relative}
+/* destination crossfade */
+#srDashSkel.sr-dash-skel--fadeout{opacity:0;transition:opacity 300ms ease}
+body.sr-dash-arriving #app-shell > *:not(#srDashSkel){opacity:0 !important}
+body.sr-dash-arriving #srDashSkel{display:block}
+</style>
+
+<div id="srDashSkel" class="sr-dash-skel" aria-hidden="true">
+  <!-- Desktop skeleton -->
+  <div class="sr-dash-skel__desktop">
+    <div style="margin-bottom:24px">
+      <div class="sk sk-line xl" style="width:min(520px,70%);margin-bottom:10px"></div>
+      <div class="sk sk-line" style="width:min(420px,60%);margin-bottom:14px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div class="sk sk-pill" style="width:110px"></div>
+        <div class="sk sk-pill" style="width:130px"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      <div class="sk sk-pill" style="width:56px"></div>
+      <div class="sk sk-pill" style="width:110px"></div>
+    </div>
+    <div class="sk-card" style="padding:16px;margin-bottom:24px">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:end">
+        <div><div class="sk sk-line sm" style="width:70px;margin-bottom:8px"></div><div class="sk" style="height:42px;border-radius:10px"></div></div>
+        <div><div class="sk sk-line sm" style="width:60px;margin-bottom:8px"></div><div class="sk" style="height:42px;border-radius:10px"></div></div>
+        <div style="display:flex;gap:10px"><div class="sk" style="height:42px;border-radius:10px;flex:1"></div><div class="sk" style="height:42px;border-radius:10px;flex:1"></div></div>
+      </div>
+    </div>
+    <div class="sk-card" style="overflow:hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid rgba(148,163,184,.22)">
+        <div class="sk sk-line lg" style="width:220px"></div>
+        <div class="sk sk-pill" style="width:140px;height:40px"></div>
+      </div>
+      <div class="sk-row"><div class="sk" style="width:36px;height:36px;border-radius:10px;flex-shrink:0"></div><div style="flex:1"><div class="sk sk-line" style="width:45%;margin-bottom:8px"></div><div class="sk sk-line sm" style="width:30%"></div></div><div class="sk sk-line" style="width:90px"></div><div class="sk sk-pill" style="width:72px;height:28px"></div></div>
+      <div class="sk-row"><div class="sk" style="width:36px;height:36px;border-radius:10px;flex-shrink:0"></div><div style="flex:1"><div class="sk sk-line" style="width:38%;margin-bottom:8px"></div><div class="sk sk-line sm" style="width:26%"></div></div><div class="sk sk-line" style="width:90px"></div><div class="sk sk-pill" style="width:72px;height:28px"></div></div>
+      <div class="sk-row"><div class="sk" style="width:36px;height:36px;border-radius:10px;flex-shrink:0"></div><div style="flex:1"><div class="sk sk-line" style="width:50%;margin-bottom:8px"></div><div class="sk sk-line sm" style="width:34%"></div></div><div class="sk sk-line" style="width:90px"></div><div class="sk sk-pill" style="width:72px;height=28px"></div></div>
+      <div class="sk-row"><div class="sk" style="width:36px;height:36px;border-radius:10px;flex-shrink:0"></div><div style="flex:1"><div class="sk sk-line" style="width:42%;margin-bottom:8px"></div><div class="sk sk-line sm" style="width:28%"></div></div><div class="sk sk-line" style="width:90px"></div><div class="sk sk-pill" style="width:72px;height:28px"></div></div>
+      <div class="sk-row"><div class="sk" style="width:36px;height:36px;border-radius:10px;flex-shrink:0"></div><div style="flex:1"><div class="sk sk-line" style="width:46%;margin-bottom:8px"></div><div class="sk sk-line sm" style="width:24%"></div></div><div class="sk sk-line" style="width:90px"></div><div class="sk sk-pill" style="width:72px;height:28px"></div></div>
+    </div>
+  </div>
+
+  <!-- Mobile skeleton -->
+  <div class="sr-dash-skel__mobile">
+    <div style="padding:4px 2px 0">
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <div class="sk sk-pill" style="width:108px;height:34px"></div>
+        <div class="sk sk-pill" style="width:120px;height:34px"></div>
+      </div>
+      <div class="sk sk-line xl" style="width:78%;margin-bottom:8px"></div>
+      <div class="sk sk-line" style="width:92%;margin-bottom:6px"></div>
+      <div class="sk sk-line" style="width:65%;margin-bottom:16px"></div>
+      <div class="sk sk-pill" style="width:100%;height:48px;border-radius:999px;margin-bottom:18px"></div>
+      <div class="sk-card" style="padding:14px;margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:12px"><div class="sk sk-line" style="width:90px"></div><div class="sk sk-line" style="width:60px"></div></div>
+        <div class="sk" style="height:160px;border-radius:14px"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+        <div class="sk-card" style="padding:14px"><div class="sk sk-line sm" style="width:60%;margin-bottom:10px"></div><div class="sk sk-line lg" style="width:80%"></div></div>
+        <div class="sk-card" style="padding:14px"><div class="sk sk-line sm" style="width:60%;margin-bottom:10px"></div><div class="sk sk-line lg" style="width:80%"></div></div>
+      </div>
+      <div class="sk-card" style="overflow:hidden">
+        <div style="padding:14px 16px;border-bottom:1px solid rgba(148,163,184,.22)"><div class="sk sk-line" style="width:120px"></div></div>
+        <div class="sk-row"><div style="flex:1"><div class="sk sk-line" style="width:55%;margin-bottom:8px"></div><div class="sk sk-line sm" style="width:35%"></div></div><div class="sk sk-line" style="width:70px"></div></div>
+        <div class="sk-row"><div style="flex:1"><div class="sk sk-line" style="width:48%;margin-bottom:8px"></div><div class="sk sk-line sm" style="width:40%"></div></div><div class="sk sk-line" style="width:70px"></div></div>
+        <div class="sk-row"><div style="flex:1"><div class="sk sk-line" style="width:60%;margin-bottom:8px"></div><div class="sk sk-line sm" style="width:30%"></div></div><div class="sk sk-line" style="width:70px"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  if (window.__srDashSkelInit) return; window.__srDashSkelInit = true;
+  var KEY = 'sr-dash-skel';
+  var MIN_MS = 250;
+  var FAIL_MS = 8000;
+
+  function getSkel(){ return document.getElementById('srDashSkel'); }
+  function showSkel(fadeIn){
+    var el = getSkel(); if(!el) return;
+    el.classList.remove('sr-dash-skel--fadeout');
+    el.classList.add('is-on');
+    if (fadeIn) {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 150ms ease';
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.style.opacity='1'; }); });
+    } else {
+      el.style.opacity = '';
+      el.style.transition = '';
+    }
+  }
+  function hideSkel(immediate){
+    var el = getSkel(); if(!el || !el.classList.contains('is-on')) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (immediate || reduce) { el.classList.remove('is-on','sr-dash-skel--fadeout'); return; }
+    el.classList.add('sr-dash-skel--fadeout');
+    setTimeout(function(){ el.classList.remove('is-on','sr-dash-skel--fadeout'); }, 320);
+  }
+  function clearFlag(){ try{ sessionStorage.removeItem(KEY); }catch(e){} }
+
+  // Destination page (dashboard): if flag set, keep skeleton until ready + min time.
+  function maybeRevealOnDashboard(){
+    var el = getSkel(); if(!el) return;
+    var isDashboard = document.body.classList.contains('home-desktop') || document.body.classList.contains('home-mobile-page');
+    // only act as destination skeleton when this page is dashboard
+    var isDest = isDashboard;
+    var ts = 0;
+    try { ts = parseInt(sessionStorage.getItem(KEY) || '0', 10) || 0; } catch(e){}
+    if (!ts) return;
+    // show immediately
+    showSkel(false);
+    document.body.classList.add('sr-dash-arriving');
+    var shell = document.getElementById('app-shell');
+    var started = ts;
+    var done = false;
+    function reveal(){
+      if (done) return; done = true;
+      clearFlag();
+      var elapsed = Date.now() - started;
+      var wait = Math.max(0, MIN_MS - elapsed);
+      setTimeout(function(){
+        if (shell) {
+          Array.prototype.forEach.call(shell.children, function(ch){
+            if (ch.id !== 'srDashSkel') { ch.style.opacity = '0'; ch.style.transition = 'opacity 300ms ease'; }
+          });
+        }
+        document.body.classList.remove('sr-dash-arriving');
+        // force reflow then fade in
+        if (shell) { void shell.offsetHeight; }
+        if (shell) {
+          Array.prototype.forEach.call(shell.children, function(ch){
+            if (ch.id !== 'srDashSkel') { ch.style.opacity = '1'; }
+          });
+        }
+        hideSkel(false);
+        setTimeout(function(){ if(shell){ Array.prototype.forEach.call(shell.children, function(ch){ if(ch.id!=='srDashSkel'){ ch.style.opacity=''; ch.style.transition=''; } }); } }, 350);
+      }, wait);
+    }
+    if (document.readyState === 'complete') reveal();
+    else window.addEventListener('load', reveal, {once:true});
+    setTimeout(function(){ reveal(); }, FAIL_MS);
+  }
+
+  // bfcache/pageshow: never leave skeleton stuck
+  window.addEventListener('pageshow', function(){
+    var ts = 0; try { ts = parseInt(sessionStorage.getItem(KEY)||'0',10)||0; }catch(e){}
+    // if coming back via bfcache or normal, clear stuck source state
+    document.body.classList.remove('sr-dash-leaving');
+    document.body.classList.remove('sr-dash-arriving');
+    var shell = document.getElementById('app-shell');
+    if (shell) { Array.prototype.forEach.call(shell.children, function(ch){ if(ch.id!=='srDashSkel'){ ch.style.opacity=''; ch.style.transition=''; ch.style.pointerEvents=''; } }); }
+    // if no flag or stale, hide
+    if (!ts || (Date.now() - ts > FAIL_MS + 2000)) { clearFlag(); hideSkel(true); }
+  });
+
+  // Source page: intercept Back to Dashboard link
+  function bindSourceLinks(){
+    document.addEventListener('click', function(e){
+      if (e.defaultPrevented) return;
+      if (e.button !== 0) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target && e.target.closest ? e.target.closest('#btn-back-dashboard[href]') : null;
+      if (!a) return;
+      var href = a.getAttribute('href');
+      if (!href) return;
+      // only normal same-tab navigation
+      if (a.target && a.target !== '_self') return;
+      e.preventDefault();
+      if (window.__srDashNavGoing) return;
+      window.__srDashNavGoing = true;
+      try { sessionStorage.setItem(KEY, String(Date.now())); } catch(err){}
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var shell = document.getElementById('app-shell');
+      // fade out current content, show skeleton
+      showSkel(!reduce);
+      document.body.classList.add('sr-dash-leaving');
+      var go = function(){ window.location.href = href; };
+      var delay = reduce ? 0 : 150; // let fade start
+      // ensure min skeleton visibility: navigate after 250ms from click
+      var navDelay = Math.max(delay, MIN_MS);
+      setTimeout(go, navDelay);
+      // fallback if navigation blocked
+      setTimeout(function(){
+        // if still here after 8s, restore
+        window.__srDashNavGoing = false;
+        clearFlag();
+        document.body.classList.remove('sr-dash-leaving');
+        if (shell) { Array.prototype.forEach.call(shell.children, function(ch){ if(ch.id!=='srDashSkel'){ ch.style.opacity=''; ch.style.transition=''; ch.style.pointerEvents=''; } }); }
+        hideSkel(true);
+      }, FAIL_MS);
+    }, true);
+  }
+
+  bindSourceLinks();
+  // Destination reveal on dashboard pages
+  if (document.body.classList.contains('home-desktop') || document.body.classList.contains('home-mobile-page')) {
+    maybeRevealOnDashboard();
+  }
+})();
+</script>

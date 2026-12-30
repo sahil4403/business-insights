@@ -171,112 +171,7 @@
             outline-offset: 2px;
         }
 
-        /* ---------- APP SHELL / FLOATING CREAM NAV (mock header) ---------- */
-        body.trips-web .lq-nav {
-            background: rgb(var(--tw-bg) / .9) !important;
-            -webkit-backdrop-filter: blur(12px) !important;
-            backdrop-filter: blur(12px) !important;
-            border-bottom: 1px solid rgb(var(--tw-outline-variant) / .4) !important;
-            box-shadow: none !important;
-            padding: 8px 24px !important;
-            height: auto !important;
-            min-height: 0 !important;
-        }
-        body.trips-web .lq-nav > div {
-            max-width: 1280px !important;
-            height: 58px !important;
-            padding: 8px 16px !important;
-            gap: 16px !important;
-            border-radius: 24px !important;
-            background: rgb(var(--tw-surface-lowest) / .95) !important;
-            border: 1px solid rgb(var(--tw-outline-variant) / .6) !important;
-            box-shadow: 0 10px 28px -10px rgb(var(--tw-shadow) / .12),
-                        inset 0 1px 0 rgb(var(--tw-highlight) / .95) !important;
-            box-sizing: border-box;
-        }
-        body.trips-web .lq-nav > div > a:first-child { gap: 10px !important; flex-shrink: 0; }
-        body.trips-web .lq-nav > div > a:first-child > span:first-child {
-            width: 40px !important;
-            height: 40px !important;
-            border-radius: 14px !important;
-            background: linear-gradient(135deg, rgb(var(--tw-secondary)), rgb(var(--tw-tertiary))) !important;
-            box-shadow: 0 8px 18px -4px rgba(0, 104, 116, .45),
-                        inset 0 1px 1px rgba(255, 255, 255, .4) !important;
-            color: #fff !important;
-        }
-        body.trips-web .lq-nav > div > a:first-child .leading-tight > span:first-child {
-            font-family: "Hanken Grotesk", sans-serif !important;
-            font-size: 16px !important;
-            line-height: 20px !important;
-            font-weight: 700 !important;
-            letter-spacing: 0 !important;
-            color: rgb(var(--tw-on-surface)) !important;
-        }
-        body.trips-web .lq-nav > div > a:first-child .leading-tight > span:last-child {
-            font-family: "PT Mono", monospace !important;
-            font-size: 10px !important;
-            line-height: 13px !important;
-            font-weight: 400 !important;
-            letter-spacing: .5px !important;
-            color: rgb(var(--tw-on-surface-variant)) !important;
-        }
-        body.trips-web .lq-nav .nav-scroll { gap: 2px !important; }
-        body.trips-web .lq-nav .nav-link {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            gap: 4px !important;
-            height: 28px !important;
-            padding: 0 8px !important;
-            border-radius: 9999px !important;
-            border: 0 !important;
-            background: transparent !important;
-            color: rgb(var(--tw-on-surface-variant)) !important;
-            font-family: "Hanken Grotesk", sans-serif !important;
-            font-size: 12px !important;
-            line-height: 16px !important;
-            font-weight: 600 !important;
-            letter-spacing: .2px !important;
-            white-space: nowrap !important;
-            text-decoration: none !important;
-            box-shadow: none !important;
-            transition: background-color .16s ease, color .16s ease !important;
-        }
-        body.trips-web .lq-nav .nav-link:hover {
-            background: rgb(var(--tw-surface-low)) !important;
-            color: rgb(var(--tw-on-surface)) !important;
-        }
-        body.trips-web .lq-nav .nav-link.active {
-            background: rgb(var(--tw-surface-container-high)) !important;
-            color: rgb(var(--tw-on-surface)) !important;
-            box-shadow: inset 0 1px 0 rgb(var(--tw-highlight) / .8) !important;
-        }
-        body.trips-web .lq-nav .nav-link.active svg { color: rgb(var(--tw-primary)) !important; }
-        body.trips-web .lq-nav .nav-link svg { width: 16px !important; height: 16px !important; }
-        body.trips-web .lq-nav .theme-toggle-btn {
-            width: 36px !important;
-            height: 36px !important;
-            padding: 0 !important;
-            border-radius: 9999px !important;
-            background: rgb(var(--tw-surface-lowest)) !important;
-            border: 1px solid rgb(var(--tw-outline-variant)) !important;
-            color: rgb(var(--tw-on-surface-variant)) !important;
-            box-shadow: 0 3px 10px -2px rgb(var(--tw-shadow) / .08),
-                        inset 0 1px 0 rgb(var(--tw-highlight) / .9) !important;
-        }
-        body.trips-web .lq-nav form[action*="logout"] .nav-link {
-            height: 32px !important;
-            padding: 0 12px !important;
-            background: rgb(var(--tw-error-container) / .6) !important;
-            color: rgb(var(--tw-on-error-container)) !important;
-        }
-        body.trips-web .lq-nav form[action*="logout"] .nav-link:hover {
-            background: rgb(var(--tw-error-container)) !important;
-        }
-        html[data-theme="dark"] body.trips-web .lq-nav .theme-toggle-btn {
-            background: rgb(var(--tw-surface-low)) !important;
-            color: rgb(var(--tw-on-surface)) !important;
-        }
+        /* Top nav styles moved to static/css/app-nav.css (shared by Home, Customers, Trips). */
 
         body.trips-web #app-shell {
             max-width: 1280px !important;
@@ -593,24 +488,49 @@
 
         body.trips-web #filter-details { display: block; width: 100%; flex: 0 0 100%; position: static !important; }
         body.trips-web #filter-details > summary { display: none !important; }
-        body.trips-web #filter-details:not([open]) > .tw-filter-panel { display: none !important; }
-        body.trips-web #filter-details[open] > .tw-filter-panel {
+        /* Animating outer shell (no padding/border/margin to avoid end-jump) */
+        body.trips-web #filter-details > .tw-filter-panel {
             position: static !important;
-            display: block !important;
+            display: grid !important;
+            grid-template-rows: 0fr;
             width: auto !important;
             max-width: none !important;
             max-height: none !important;
-            overflow: visible !important;
-            overscroll-behavior: auto !important;
             margin: 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            overflow: visible !important;
+            opacity: 0;
+            transform: translateY(-8px);
+            pointer-events: none;
+            transition:
+                grid-template-rows 450ms cubic-bezier(0.32, 0.72, 0, 1),
+                opacity 450ms cubic-bezier(0.32, 0.72, 0, 1),
+                transform 450ms cubic-bezier(0.32, 0.72, 0, 1);
+        }
+        body.trips-web #filter-details.is-filter-open > .tw-filter-panel {
+            grid-template-rows: 1fr;
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        body.trips-web #filter-details:not([open]):not(.is-filter-open) > .tw-filter-panel {
+            display: none !important;
+        }
+        body.trips-web .tw-filter-panel-inner {
+            min-height: 0;
+            overflow: hidden;
             padding: 12px !important;
-            z-index: auto !important;
             background: rgb(var(--tw-surface-lowest)) !important;
             border: 1px solid rgb(var(--tw-outline-variant) / .7) !important;
             border-radius: 16px !important;
             box-shadow: 0 14px 30px -12px rgb(var(--tw-primary) / .14),
                         inset 0 1px 0 rgb(var(--tw-highlight) / .95) !important;
-            animation: twDrawerIn 260ms cubic-bezier(.22, 1, .36, 1) both;
+        }
+        body.trips-web #filter-details.is-filter-visible > .tw-filter-panel > .tw-filter-panel-inner {
+            overflow: visible;
         }
         @keyframes twDrawerIn {
             from { opacity: 0; transform: translateY(-6px); }
@@ -1047,10 +967,10 @@
         body.trips-web .tw-amount {
             display: block;
             text-align: right;
-            font-family: "PT Mono", monospace;
-            font-size: 12px;
+            font-family: "Hanken Grotesk", sans-serif;
+            font-size: 13px;
             line-height: 18px;
-            font-weight: 400;
+            font-weight: 700;
             letter-spacing: .1px;
             color: rgb(var(--tw-on-surface));
             white-space: nowrap;
@@ -1278,6 +1198,1008 @@
         body.trips-web .tw-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
         body.trips-web .tw-kpi-stock.app-stat { grid-column: span 1 / span 1 !important; }
     }
+
+    .tw-count-num { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; }
+    /* AJAX tab/results swap (web + mobile) */
+    body.trips-web .tw-results { position: relative; will-change: transform, opacity; }
+    body.trips-web .tw-results.is-loading { opacity: .72; }
+    body.trips-web .tw-results.tw-swap-out-left  { animation: twSwapOutLeft 300ms cubic-bezier(0.32,0.72,0,1) both; }
+    body.trips-web .tw-results.tw-swap-out-right { animation: twSwapOutRight 300ms cubic-bezier(0.32,0.72,0,1) both; }
+    body.trips-web .tw-results.tw-swap-in-left   { animation: twSwapInLeft 300ms cubic-bezier(0.32,0.72,0,1) both; }
+    body.trips-web .tw-results.tw-swap-in-right  { animation: twSwapInRight 300ms cubic-bezier(0.32,0.72,0,1) both; }
+    @keyframes twSwapOutLeft  { from { opacity:1; transform:translateX(0); }    to { opacity:0; transform:translateX(-24px); } }
+    @keyframes twSwapOutRight { from { opacity:1; transform:translateX(0); }    to { opacity:0; transform:translateX(24px); } }
+    @keyframes twSwapInLeft   { from { opacity:0; transform:translateX(24px); } to { opacity:1; transform:translateX(0); } }
+    @keyframes twSwapInRight  { from { opacity:0; transform:translateX(-24px);} to { opacity:1; transform:translateX(0); } }
+    @media (prefers-reduced-motion: reduce) {
+        body.trips-web .tw-results.tw-swap-out-left,
+        body.trips-web .tw-results.tw-swap-out-right,
+        body.trips-web .tw-results.tw-swap-in-left,
+        body.trips-web .tw-results.tw-swap-in-right { animation: none !important; }
+        body.trips-web .tw-results.is-loading { opacity: .72; }
+    }
+
+    /* ================= MOBILE (matches approved mobile mock) ================= */
+    @media (max-width: 767px) {
+        body.trips-web {
+            --tw-bg: 239 243 246;
+            --tw-surface-lowest: 255 253 248;
+            --tw-surface-low: 250 245 235;
+            --tw-surface-container: 237 227 206;
+            --tw-surface-container-high: 230 219 196;
+            --tw-surface-high: 230 219 196;
+            --tw-surface-highest: 223 211 185;
+            --tw-on-surface: 29 28 21;
+            --tw-on-surface-variant: 73 71 63;
+            --tw-outline: 114 121 115;
+            --tw-outline-variant: 203 193 172;
+            --tw-primary: 18 53 36;
+            --tw-on-primary: 255 255 255;
+            --tw-primary-container: 30 77 54;
+            --tw-on-primary-container: 211 250 224;
+            --tw-secondary: 129 85 11;
+            --tw-on-secondary: 255 255 255;
+            --tw-secondary-container: 255 238 220;
+            --tw-on-secondary-container: 99 63 0;
+            --tw-tertiary: 31 78 95;
+            --tw-on-tertiary: 255 255 255;
+            --tw-tertiary-container: 223 244 255;
+            --tw-on-tertiary-container: 0 53 69;
+            --tw-error: 186 26 26;
+            --tw-on-error: 255 255 255;
+            --tw-error-container: 255 218 214;
+            --tw-on-error-container: 147 0 10;
+            --tw-success: 21 128 61;
+            --tw-warning: 180 83 9;
+            --tw-shadow: 27 26 42;
+            --tw-highlight: 255 255 255;
+
+            min-height: 100vh;
+            background: rgb(var(--tw-bg)) !important;
+            color: rgb(var(--tw-on-surface)) !important;
+            font-family: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif !important;
+        }
+
+        html[data-theme="dark"] body.trips-web {
+            --tw-bg: 14 26 20;
+            --tw-surface-lowest: 9 18 13;
+            --tw-surface-low: 20 38 29;
+            --tw-surface-container: 25 46 36;
+            --tw-surface-container-high: 34 59 47;
+            --tw-surface-high: 34 59 47;
+            --tw-surface-highest: 43 72 58;
+            --tw-on-surface: 243 234 216;
+            --tw-on-surface-variant: 200 193 180;
+            --tw-outline: 139 146 140;
+            --tw-outline-variant: 55 77 65;
+            --tw-primary: 169 207 183;
+            --tw-on-primary: 18 53 36;
+            --tw-primary-container: 30 77 54;
+            --tw-on-primary-container: 211 250 224;
+            --tw-secondary: 246 188 107;
+            --tw-on-secondary: 69 43 0;
+            --tw-secondary-container: 99 63 0;
+            --tw-on-secondary-container: 255 238 220;
+            --tw-tertiary: 160 205 225;
+            --tw-on-tertiary: 0 53 69;
+            --tw-tertiary-container: 31 78 95;
+            --tw-on-tertiary-container: 223 244 255;
+            --tw-error: 255 180 171;
+            --tw-on-error: 105 0 5;
+            --tw-error-container: 147 0 10;
+            --tw-on-error-container: 255 218 214;
+            --tw-success: 111 227 162;
+            --tw-warning: 246 188 107;
+            --tw-shadow: 0 0 0;
+            --tw-highlight: 225 245 235;
+        }
+
+        body.trips-web .inr-sym { font-family: "Hanken Grotesk", sans-serif !important; }
+        body.trips-web .tw-m-ico { width: 16px; height: 16px; flex-shrink: 0; }
+        body.trips-web a:focus-visible,
+        body.trips-web button:focus-visible,
+        body.trips-web input:focus-visible,
+        body.trips-web select:focus-visible,
+        body.trips-web summary:focus-visible {
+            outline: 2px solid rgb(var(--tw-primary)) !important;
+            outline-offset: 2px;
+        }
+
+        /* Hide desktop-origin chrome on mobile */
+        body.trips-web .tw-page-head { display: none !important; }
+        body.trips-web .tw-kpi-grid { display: none !important; }
+        body.trips-web #tripsHeader { display: none !important; }
+        body.trips-web #scroll-topbar { display: none !important; }
+        body.trips-web #app-shell {
+            max-width: none !important;
+            padding: 0 12px calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+        }
+
+        /* ---------- COMPACT TRANSLUCENT TOP BAR ---------- */
+        body.trips-web .tw-m-topbar-wrap {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            margin: 0 -12px 12px;
+            padding: calc(12px + env(safe-area-inset-top, 0px)) 12px 0;
+            background: rgb(var(--tw-bg));
+        }
+        body.trips-web .tw-m-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-height: 56px;
+            padding: 10px 12px;
+            border-radius: 24px;
+            background: rgb(var(--tw-surface-lowest) / .9);
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgb(var(--tw-outline-variant) / .6);
+            box-shadow: 0 10px 28px -10px rgb(var(--tw-shadow) / .12),
+                        inset 0 1px 0 rgb(var(--tw-highlight) / .95);
+        }
+        body.trips-web .tw-m-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            text-decoration: none;
+            color: inherit;
+        }
+        body.trips-web .tw-m-brand-logo {
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            background: linear-gradient(135deg, #81550B, #1F4E5F);
+            box-shadow: 0 6px 14px -4px rgba(0, 104, 116, .45),
+                        inset 0 1px 1px rgba(255, 255, 255, .4);
+        }
+        body.trips-web .tw-m-brand-logo .tw-m-ico { width: 18px; height: 18px; }
+        body.trips-web .tw-m-brand-text { display: flex; flex-direction: column; min-width: 0; }
+        body.trips-web .tw-m-brand-name {
+            font-family: "Hanken Grotesk", sans-serif;
+            font-size: 16px;
+            line-height: 20px;
+            font-weight: 700;
+            color: rgb(var(--tw-on-surface));
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        body.trips-web .tw-m-brand-sub {
+            font-family: "PT Mono", monospace;
+            font-size: 10px;
+            line-height: 16px;
+            font-weight: 700;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+            color: rgb(var(--tw-on-surface-variant));
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        body.trips-web .tw-m-topbar-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+        body.trips-web .tw-m-top-btn {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: rgb(var(--tw-surface-lowest));
+            color: rgb(var(--tw-on-surface-variant));
+            border: 1px solid rgb(var(--tw-outline-variant));
+            box-shadow: 0 3px 8px -2px rgb(var(--tw-shadow) / .08),
+                        inset 0 1px 0 rgb(var(--tw-highlight) / .9);
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform .16s cubic-bezier(.22, 1, .36, 1), background-color .18s ease;
+        }
+        body.trips-web .tw-m-top-btn:active { transform: scale(.94); }
+        body.trips-web .tw-m-top-btn.is-logout {
+            background: rgb(var(--tw-error-container) / .7);
+            border-color: transparent;
+            color: rgb(var(--tw-on-error-container));
+            box-shadow: none;
+        }
+        body.trips-web .tw-m-logout-form { display: contents; margin: 0; }
+
+        /* ---------- GREEN HERO SUMMARY BANNER ---------- */
+        body.trips-web .tw-m-hero {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 0 0 8px;
+            padding: 16px;
+            border-radius: 16px;
+            color: #fff;
+            background: linear-gradient(135deg, #123524, #1E4D36);
+            box-shadow: 0 18px 38px -12px rgba(18, 53, 36, .45),
+                        inset 0 1px 0 rgba(255, 255, 255, .18);
+        }
+        body.trips-web .tw-m-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        body.trips-web .tw-m-hero-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            height: 28px;
+            padding: 4px 12px 4px 4px;
+            border-radius: 999px;
+            background: #FFFDF8;
+            color: #123524;
+            text-decoration: none;
+            font-size: 12px;
+            line-height: 14px;
+            font-weight: 600;
+            letter-spacing: .3px;
+            white-space: nowrap;
+            box-shadow: 0 6px 16px -4px rgba(0, 0, 0, .28),
+                        inset 0 1px 0 rgba(255, 255, 255, .95);
+            transition: transform .16s cubic-bezier(.22, 1, .36, 1);
+        }
+        body.trips-web .tw-m-hero-back:active { transform: scale(.97); }
+        body.trips-web .tw-m-hero-back-ico {
+            width: 20px;
+            height: 20px;
+            border-radius: 999px;
+            background: rgba(18, 53, 36, .1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #123524;
+        }
+        body.trips-web .tw-m-hero-back-ico .tw-m-ico { width: 14px; height: 14px; }
+        body.trips-web .tw-m-hero-count {
+            display: inline-flex;
+            align-items: center;
+            height: 24px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .15);
+            border: 1px solid rgba(255, 255, 255, .2);
+            color: #D3FAE0;
+            font-family: "PT Mono", monospace;
+            font-size: 12px;
+            line-height: 14px;
+            font-weight: 600;
+            letter-spacing: .3px;
+            white-space: nowrap;
+        }
+        body.trips-web .tw-m-hero-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+        body.trips-web .tw-m-hero-eyebrow {
+            font-family: "PT Mono", monospace;
+            font-size: 12px;
+            line-height: 16px;
+            font-weight: 700;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+            color: #D3FAE0;
+        }
+        body.trips-web .tw-m-hero-amount {
+            margin: 0;
+            font-size: clamp(28px, 9vw, 36px);
+            line-height: 1.16;
+            font-weight: 700;
+            letter-spacing: -.75px;
+            color: #fff;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        body.trips-web .tw-m-hero-sub {
+            margin: 0;
+            font-size: 14px;
+            line-height: 20px;
+            font-weight: 400;
+            color: #D3FAE0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        body.trips-web .tw-m-hero-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            padding-top: 4px;
+        }
+        body.trips-web .tw-m-hero-actions > :only-child { grid-column: 1 / -1; }
+        body.trips-web .tw-m-hero-btn {
+            height: 34px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            border: 0;
+            font-family: "Hanken Grotesk", sans-serif;
+            font-size: 12px;
+            line-height: 16px;
+            font-weight: 600;
+            letter-spacing: .2px;
+            text-decoration: none;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: transform .16s cubic-bezier(.22, 1, .36, 1);
+        }
+        body.trips-web .tw-m-hero-btn:active { transform: scale(.97); }
+        body.trips-web .tw-m-hero-btn .tw-m-ico { width: 16px; height: 16px; }
+        body.trips-web .tw-m-hero-btn--filter {
+            background: #fff;
+            color: #123524;
+            box-shadow: 0 6px 16px -4px rgba(0, 0, 0, .25);
+        }
+        body.trips-web .tw-m-hero-btn--add {
+            background: rgba(255, 255, 255, .15);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, .25);
+        }
+        body.trips-web .tw-m-hero-chev { transition: transform .32s cubic-bezier(.22, 1, .36, 1); }
+        body.trips-web .tw-m-hero-btn.is-open .tw-m-hero-chev { transform: rotate(180deg); }
+
+        /* ---------- FORM AS MOBILE STACK (drawer -> search -> segment) ---------- */
+        body.trips-web #tripFiltersForm.trips-filter-card {
+            display: flex !important;
+            flex-direction: column !important;
+            flex-wrap: nowrap !important;
+            align-items: stretch !important;
+            gap: 12px !important;
+            margin: 0 0 12px !important;
+            padding: 0 !important;
+            background: transparent !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+        body.trips-web .tw-filter-top { display: contents !important; }
+
+        /* Downward filter drawer (reuses real details/panel) */
+        body.trips-web #filter-details {
+            order: 1;
+            display: block;
+            width: 100%;
+            flex: none !important;
+            margin: 0;
+            position: static !important;
+        }
+        body.trips-web #filter-details > summary { display: none !important; }
+        /* Animating outer shell (no padding/border/margin to avoid end-jump) */
+        body.trips-web #filter-details > .tw-filter-panel {
+            position: static !important;
+            display: grid !important;
+            grid-template-rows: 0fr;
+            width: auto !important;
+            max-width: none !important;
+            max-height: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            overflow: visible !important;
+            opacity: 0;
+            transform: translateY(-8px);
+            pointer-events: none;
+            transition:
+                grid-template-rows 450ms cubic-bezier(0.32, 0.72, 0, 1),
+                opacity 450ms cubic-bezier(0.32, 0.72, 0, 1),
+                transform 450ms cubic-bezier(0.32, 0.72, 0, 1);
+        }
+        body.trips-web #filter-details.is-filter-open > .tw-filter-panel {
+            grid-template-rows: 1fr;
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        body.trips-web #filter-details:not([open]):not(.is-filter-open) > .tw-filter-panel {
+            display: none !important;
+        }
+        body.trips-web .tw-filter-panel-inner {
+            min-height: 0;
+            overflow: hidden;
+            padding: 12px !important;
+            background: rgb(var(--tw-surface-lowest)) !important;
+            border: 1px solid rgb(var(--tw-outline-variant) / .7) !important;
+            border-radius: 16px !important;
+            box-shadow: 0 14px 30px -12px rgb(var(--tw-primary) / .14),
+                        inset 0 1px 0 rgb(var(--tw-highlight) / .95) !important;
+        }
+        body.trips-web #filter-details.is-filter-visible > .tw-filter-panel > .tw-filter-panel-inner {
+            overflow: visible;
+        }
+        body.trips-web #filter-details[open] > .tw-filter-panel > .tw-filter-grid {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 8px !important;
+            align-items: start !important;
+            overflow: visible !important;
+            flex: none !important;
+            min-height: 0 !important;
+            max-height: none !important;
+        }
+        body.trips-web .tw-filter-grid .tw-field { min-width: 0; display: flex; flex-direction: column; }
+        body.trips-web .tw-filter-grid .tw-customer-field,
+        body.trips-web .tw-filter-grid .tw-payment-field,
+        body.trips-web .tw-filter-grid .tw-actions.filter-actions { grid-column: 1 / -1 !important; }
+        body.trips-web .tw-filter-grid .label {
+            display: block !important;
+            margin: 0 0 4px 0 !important;
+            font-family: "PT Mono", monospace !important;
+            font-size: 12px !important;
+            line-height: 16px !important;
+            font-weight: 700 !important;
+            letter-spacing: .8px !important;
+            text-transform: uppercase !important;
+            color: rgb(var(--tw-on-surface-variant)) !important;
+        }
+        body.trips-web .tw-filter-grid .input {
+            width: 100% !important;
+            height: 34px !important;
+            min-height: 34px !important;
+            padding: 0 10px !important;
+            margin: 0 !important;
+            border: 1px solid rgb(var(--tw-outline-variant)) !important;
+            border-radius: 18px !important;
+            background: rgb(var(--tw-surface-low)) !important;
+            color: rgb(var(--tw-on-surface)) !important;
+            font-family: "Hanken Grotesk", sans-serif !important;
+            font-size: 14px !important;
+            line-height: 20px !important;
+            font-weight: 400 !important;
+            box-shadow: none !important;
+            outline: none !important;
+            transition: border-color .16s ease, box-shadow .16s ease !important;
+        }
+        body.trips-web .tw-filter-grid select.input { padding-right: 26px !important; }
+        body.trips-web .tw-filter-grid input[type="date"].input { padding-right: 8px !important; }
+        body.trips-web .tw-filter-grid .input:focus {
+            border-color: rgb(var(--tw-primary)) !important;
+            box-shadow: 0 0 0 2px rgb(var(--tw-primary) / .18) !important;
+        }
+        body.trips-web .tw-filter-grid .input::placeholder { color: rgb(var(--tw-outline)) !important; opacity: 1; }
+        body.trips-web #customer_typeahead_list {
+            background: rgb(var(--tw-surface-lowest)) !important;
+            border: 1px solid rgb(var(--tw-outline-variant)) !important;
+            border-radius: 14px !important;
+            box-shadow: 0 14px 30px -12px rgb(var(--tw-shadow) / .26) !important;
+            color: rgb(var(--tw-on-surface)) !important;
+            overflow-y: auto !important;
+            z-index: 60 !important;
+        }
+        body.trips-web #customer_typeahead_list > div {
+            color: rgb(var(--tw-on-surface)) !important;
+            border-bottom-color: rgb(var(--tw-outline-variant) / .4) !important;
+            font-family: "Hanken Grotesk", sans-serif !important;
+        }
+        body.trips-web #customer_typeahead_list > div:hover { background: rgb(var(--tw-surface-low)) !important; }
+        body.trips-web #paymentStatusChips { display: flex; flex-wrap: wrap; gap: 6px !important; }
+        body.trips-web #paymentStatusChips .app-chip {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            height: 30px !important;
+            padding: 0 12px !important;
+            border: 1px solid rgb(var(--tw-outline-variant)) !important;
+            border-radius: 999px !important;
+            background: rgb(var(--tw-surface-low)) !important;
+            color: rgb(var(--tw-on-surface-variant)) !important;
+            font-family: "Hanken Grotesk", sans-serif !important;
+            font-size: 12px !important;
+            line-height: 16px !important;
+            font-weight: 600 !important;
+            box-shadow: none !important;
+        }
+        body.trips-web #paymentStatusChips .app-chip.active {
+            background: rgb(var(--tw-primary)) !important;
+            border-color: rgb(var(--tw-primary)) !important;
+            color: rgb(var(--tw-on-primary)) !important;
+            box-shadow: 0 3px 8px -3px rgb(var(--tw-primary) / .4) !important;
+        }
+        body.trips-web .tw-filter-grid .filter-actions {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: stretch !important;
+            gap: 8px !important;
+            position: static !important;
+            margin: 0 !important;
+            padding: 4px 0 0 0 !important;
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            z-index: auto !important;
+        }
+        body.trips-web .tw-filter-grid .filter-actions .tw-btn-apply,
+        body.trips-web .tw-filter-grid .filter-actions .tw-btn-clear {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            flex: 1 1 0% !important;
+            gap: 4px !important;
+            height: 34px !important;
+            min-height: 34px !important;
+            padding: 0 12px !important;
+            margin: 0 !important;
+            border-radius: 999px !important;
+            font-family: "Hanken Grotesk", sans-serif !important;
+            font-size: 12px !important;
+            line-height: 16px !important;
+            font-weight: 600 !important;
+            letter-spacing: .2px !important;
+            text-decoration: none !important;
+            white-space: nowrap !important;
+            box-shadow: none !important;
+            transition: transform .16s cubic-bezier(.22, 1, .36, 1), background-color .2s ease !important;
+        }
+        body.trips-web .tw-filter-grid .filter-actions .tw-btn-apply {
+            background: rgb(var(--tw-primary)) !important;
+            color: rgb(var(--tw-on-primary)) !important;
+            border: 1px solid rgb(var(--tw-primary)) !important;
+        }
+        body.trips-web .tw-filter-grid .filter-actions .tw-btn-clear {
+            background: rgb(var(--tw-surface-low)) !important;
+            color: rgb(var(--tw-on-surface)) !important;
+            border: 1px solid rgb(var(--tw-outline-variant)) !important;
+        }
+        body.trips-web .tw-filter-grid .filter-actions .tw-btn-apply:active,
+        body.trips-web .tw-filter-grid .filter-actions .tw-btn-clear:active { transform: scale(.97); }
+        body.trips-web .tw-filter-grid .filter-actions .tw-btn-apply .tw-ico { width: 14px; height: 14px; }
+
+        /* Search pill + Export pill row */
+        body.trips-web .tw-search-row {
+            order: 2;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 8px !important;
+            flex: none !important;
+            width: 100% !important;
+            height: 34px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        body.trips-web .tw-search-box {
+            display: inline-flex !important;
+            align-items: center;
+            gap: 4px;
+            flex: 0 0 auto;
+            width: auto;
+            min-width: 0;
+            height: 34px !important;
+            padding: 0 12px !important;
+            margin: 0 !important;
+            border: 1px solid rgb(var(--tw-outline-variant) / .7) !important;
+            border-radius: 24px !important;
+            background: rgb(var(--tw-surface-lowest)) !important;
+            box-shadow: 0 4px 12px -4px rgb(var(--tw-shadow) / .06) !important;
+            overflow: hidden;
+            transition: flex-grow .34s cubic-bezier(.22, 1, .36, 1), border-color .16s ease, box-shadow .16s ease;
+        }
+        body.trips-web .tw-search-box.is-open { flex: 1 1 auto; }
+        body.trips-web .tw-search-box:focus-within {
+            border-color: rgb(var(--tw-primary)) !important;
+            box-shadow: 0 0 0 2px rgb(var(--tw-primary) / .18) !important;
+        }
+        body.trips-web .tw-search-box .tw-search-icon {
+            position: static !important;
+            transform: none !important;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            color: rgb(var(--tw-primary)) !important;
+            line-height: 1 !important;
+        }
+        body.trips-web .tw-search-box .tw-search-icon .tw-ico { width: 16px; height: 16px; }
+        body.trips-web .tw-m-search-toggle {
+            display: inline-flex;
+            align-items: center;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            font-family: "Hanken Grotesk", sans-serif;
+            font-size: 12px;
+            line-height: 16px;
+            font-weight: 600;
+            letter-spacing: .2px;
+            color: rgb(var(--tw-on-surface));
+            white-space: nowrap;
+        }
+        body.trips-web .tw-search-box.is-open .tw-m-search-toggle { display: none !important; }
+        body.trips-web .tw-search-box input#trip-search-input {
+            display: none;
+            flex: 1 1 auto;
+            min-width: 0;
+            width: 100%;
+            height: 30px !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            color: rgb(var(--tw-on-surface)) !important;
+            font-family: "Hanken Grotesk", sans-serif !important;
+            font-size: 14px !important;
+            line-height: 20px !important;
+            font-weight: 400 !important;
+            box-shadow: none !important;
+            outline: none !important;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        body.trips-web .tw-search-box.is-open input#trip-search-input { display: block; }
+        body.trips-web .tw-search-box input#trip-search-input::placeholder { color: rgb(var(--tw-outline)) !important; opacity: 1; }
+        body.trips-web .tw-search-clear,
+        body.trips-web .tw-m-search-close {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 22px !important;
+            height: 22px !important;
+            flex-shrink: 0;
+            padding: 0;
+            border: 0;
+            border-radius: 999px !important;
+            background: rgb(var(--tw-surface-container) / .8) !important;
+            color: rgb(var(--tw-on-surface-variant)) !important;
+            font-size: 11px !important;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        body.trips-web .tw-search-clear {
+            position: static !important;
+            transform: none !important;
+        }
+        body.trips-web .tw-search-box.is-open .tw-search-clear,
+        body.trips-web .tw-search-box.is-open .tw-m-search-close { display: inline-flex; }
+        body.trips-web .tw-m-search-close .tw-m-ico { width: 12px; height: 12px; }
+
+        body.trips-web .tw-m-export-wrap { position: relative; flex-shrink: 0; }
+        body.trips-web .tw-m-export-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            height: 34px;
+            padding: 8px 12px;
+            border-radius: 24px;
+            background: rgb(var(--tw-surface-lowest));
+            border: 1px solid rgb(var(--tw-outline-variant) / .7);
+            box-shadow: 0 4px 12px -4px rgb(var(--tw-shadow) / .06);
+            color: rgb(var(--tw-on-surface));
+            font-family: "Hanken Grotesk", sans-serif;
+            font-size: 12px;
+            line-height: 16px;
+            font-weight: 600;
+            letter-spacing: .2px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: transform .16s cubic-bezier(.22, 1, .36, 1);
+        }
+        body.trips-web .tw-m-export-btn:active { transform: scale(.96); }
+        body.trips-web .tw-m-export-btn .tw-m-ico { width: 16px; height: 16px; color: rgb(var(--tw-primary)); }
+        body.trips-web .tw-m-export-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 6px);
+            z-index: 60;
+            width: 230px;
+            padding: 6px;
+            border-radius: 14px;
+            background: rgb(var(--tw-surface-lowest));
+            border: 1px solid rgb(var(--tw-outline-variant) / .7);
+            box-shadow: 0 18px 36px -14px rgb(var(--tw-shadow) / .28),
+                        inset 0 1px 0 rgb(var(--tw-highlight) / .95);
+        }
+        body.trips-web .tw-m-export-menu.is-open { display: block; animation: twMDrawerIn 180ms ease both; }
+        body.trips-web .tw-m-export-item {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2px;
+            width: 100%;
+            padding: 8px 10px;
+            border: 0;
+            border-radius: 10px;
+            background: transparent;
+            color: rgb(var(--tw-on-surface));
+            text-align: left;
+            cursor: pointer;
+            font-family: "Hanken Grotesk", sans-serif;
+            font-size: 13px;
+            line-height: 18px;
+            font-weight: 600;
+        }
+        body.trips-web .tw-m-export-item:hover,
+        body.trips-web .tw-m-export-item:active { background: rgb(var(--tw-surface-low)); }
+        body.trips-web .tw-m-export-item small {
+            display: block;
+            font-size: 11px;
+            line-height: 15px;
+            font-weight: 500;
+            color: rgb(var(--tw-on-surface-variant));
+        }
+
+        /* 3-way sliding segmented control */
+        body.trips-web .tw-controls-row {
+            order: 3;
+            display: block !important;
+            flex: none !important;
+            width: 100% !important;
+            height: 32px;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        body.trips-web .tw-controls-row > .tw-mobile-only { display: none !important; }
+        body.trips-web .tw-seg.app-tabs {
+            position: relative !important;
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 0 !important;
+            width: 100% !important;
+            max-width: none !important;
+            flex: none !important;
+            height: 32px;
+            margin: 0 !important;
+            padding: 4px !important;
+            border-radius: 24px !important;
+            background: rgb(var(--tw-surface-lowest)) !important;
+            border: 1px solid rgb(var(--tw-outline-variant) / .7) !important;
+            box-shadow: 0 4px 12px -4px rgb(var(--tw-shadow) / .06) !important;
+            overflow: visible !important;
+            scrollbar-width: none;
+        }
+        body.trips-web .tw-seg.app-tabs::-webkit-scrollbar { display: none; }
+        body.trips-web .tw-seg-thumb {
+            display: block !important;
+            position: absolute !important;
+            top: 4px;
+            bottom: 4px;
+            left: 4px;
+            width: calc((100% - 8px) / 3);
+            border-radius: 10.4px;
+            background: rgb(var(--tw-primary));
+            box-shadow: 0 4px 10px -2px rgb(var(--tw-primary) / .35);
+            pointer-events: none;
+            z-index: 0;
+            transition: transform 340ms cubic-bezier(.22, 1, .36, 1);
+        }
+        body.trips-web .tw-seg[data-active="all"] .tw-seg-thumb { transform: translateX(0); }
+        body.trips-web .tw-seg[data-active="delivery"] .tw-seg-thumb { transform: translateX(100%); }
+        body.trips-web .tw-seg[data-active="stock"] .tw-seg-thumb { transform: translateX(200%); }
+        body.trips-web .tw-seg .chip-type.app-chip {
+            position: relative;
+            z-index: 1;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            height: 100% !important;
+            padding: 4px 0 !important;
+            margin: 0 !important;
+            border: 0 !important;
+            border-radius: 20px !important;
+            background: transparent !important;
+            color: rgb(var(--tw-on-surface-variant)) !important;
+            font-family: "Hanken Grotesk", sans-serif !important;
+            font-size: 12px !important;
+            line-height: 14px !important;
+            font-weight: 600 !important;
+            letter-spacing: .3px !important;
+            box-shadow: none !important;
+            white-space: nowrap !important;
+            transform: none !important;
+            transition: color .2s ease !important;
+        }
+        body.trips-web .tw-seg .chip-type.app-chip.active { color: rgb(var(--tw-on-primary)) !important; }
+
+        /* ---------- MOBILE LIST CARD ---------- */
+        body.trips-web .tw-table-shell { margin: 0 !important; }
+        body.trips-web .trips-surface.tw-table-card {
+            padding-top: 0 !important;
+            background: rgb(var(--tw-surface-lowest) / .95) !important;
+            border: 1px solid rgb(var(--tw-outline-variant) / .6) !important;
+            border-radius: 16px !important;
+            box-shadow: 0 14px 32px -12px rgb(var(--tw-primary) / .12),
+                        inset 0 1px 0 rgb(var(--tw-highlight) / .95) !important;
+            overflow: hidden !important;
+        }
+        body.trips-web #tripMobileScroll {
+            display: block !important;
+            max-height: none !important;
+            height: auto !important;
+            overflow: visible !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        body.trips-web .tw-m-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-height: 64px;
+            padding: 12px;
+            text-decoration: none;
+            color: inherit;
+            border-bottom: 1px solid rgb(var(--tw-outline-variant) / .4);
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color .16s ease;
+        }
+        body.trips-web .tw-m-row:last-child { border-bottom: 0; }
+        body.trips-web .tw-m-row:active { background: rgb(var(--tw-surface-low) / .6); }
+        body.trips-web .tw-m-row-main { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; }
+        body.trips-web .tw-m-row-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 999px;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        body.trips-web .tw-m-row-icon .tw-m-ico { width: 18px; height: 18px; }
+        body.trips-web .tw-m-row-icon.is-stock { background: rgb(var(--tw-tertiary-container)); color: rgb(var(--tw-on-tertiary-container)); }
+        body.trips-web .tw-m-row-icon.is-hyva { background: rgb(var(--tw-primary)); color: rgb(var(--tw-on-primary)); }
+        body.trips-web .tw-m-row-icon.is-tractor { background: rgb(var(--tw-secondary-container)); color: rgb(var(--tw-on-secondary-container)); }
+        body.trips-web .tw-m-row-icon.is-halfton { background: rgb(var(--tw-surface-container-high)); color: rgb(var(--tw-on-surface)); }
+        body.trips-web .tw-m-row-icon.is-jcb { background: rgb(var(--tw-secondary-container)); color: rgb(var(--tw-on-secondary-container)); }
+        body.trips-web .tw-m-row-icon.is-default { background: rgb(var(--tw-surface-container-high)); color: rgb(var(--tw-on-surface)); }
+        body.trips-web .tw-m-row-info { display: flex; flex-direction: column; min-width: 0; }
+        body.trips-web .tw-m-row-title {
+            font-size: 16px;
+            line-height: 22px;
+            font-weight: 700;
+            color: rgb(var(--tw-on-surface));
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        body.trips-web .tw-m-row-title.is-stock { font-style: italic; }
+        body.trips-web .tw-m-row-sub {
+            font-size: 12px;
+            line-height: 14px;
+            font-weight: 600;
+            letter-spacing: .3px;
+            color: rgb(var(--tw-on-surface-variant));
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        body.trips-web .tw-m-row-side { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+        body.trips-web .tw-m-row-figures { display: flex; flex-direction: column; align-items: flex-end; }
+        body.trips-web .tw-m-row-amount {
+            font-size: 16px;
+            line-height: 22px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            color: rgb(var(--tw-on-surface));
+        }
+        body.trips-web .tw-m-row-status {
+            font-family: "PT Mono", monospace;
+            font-size: 12px;
+            line-height: 16px;
+            font-weight: 700;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            color: rgb(var(--tw-on-surface-variant));
+        }
+        body.trips-web .tw-m-row.is-paid .tw-m-row-amount,
+        body.trips-web .tw-m-row.is-paid .tw-m-row-status { color: rgb(var(--tw-success)); }
+        body.trips-web .tw-m-row.is-unpaid .tw-m-row-amount,
+        body.trips-web .tw-m-row.is-partial .tw-m-row-amount { color: rgb(var(--tw-warning)); }
+        body.trips-web .tw-m-row.is-unpaid .tw-m-row-status,
+        body.trips-web .tw-m-row.is-partial .tw-m-row-status { color: rgb(var(--tw-on-error-container)); }
+        body.trips-web .tw-m-row-chev { width: 16px; height: 16px; flex-shrink: 0; color: rgb(var(--tw-on-surface-variant)); }
+        body.trips-web .tw-m-empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 40px 16px;
+            text-align: center;
+        }
+        body.trips-web .tw-m-empty-ico {
+            width: 48px;
+            height: 48px;
+            border-radius: 999px;
+            background: rgb(var(--tw-surface-low));
+            color: rgb(var(--tw-on-surface-variant));
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 4px;
+        }
+        body.trips-web .tw-m-empty-title { font-size: 15px; line-height: 20px; font-weight: 700; color: rgb(var(--tw-on-surface)); }
+        body.trips-web .tw-m-empty-sub { font-size: 12px; line-height: 16px; font-weight: 600; color: rgb(var(--tw-on-surface-variant)); }
+
+        /* Mobile pagination */
+        body.trips-web .tw-m-pagination { margin: 12px 0 0 !important; padding: 0 !important; }
+        body.trips-web .tw-m-pagination .app-chip {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            height: 34px !important;
+            padding: 0 14px !important;
+            border-radius: 999px !important;
+            background: rgb(var(--tw-surface-lowest)) !important;
+            border: 1px solid rgb(var(--tw-outline-variant) / .7) !important;
+            color: rgb(var(--tw-on-surface)) !important;
+            font-family: "Hanken Grotesk", sans-serif !important;
+            font-size: 12px !important;
+            line-height: 16px !important;
+            font-weight: 600 !important;
+            letter-spacing: .2px !important;
+            text-decoration: none !important;
+            box-shadow: 0 4px 12px -4px rgb(var(--tw-shadow) / .06) !important;
+        }
+        body.trips-web .tw-m-pagination .tw-m-page-info {
+            font-family: "PT Mono", monospace;
+            font-size: 11px;
+            line-height: 16px;
+            font-weight: 700;
+            letter-spacing: .4px;
+            color: rgb(var(--tw-on-surface-variant));
+        }
+
+        /* Mobile export preview modal inherits the local font */
+        body.trips-web #exportPreviewModal .lq-glass-panel { font-family: "Hanken Grotesk", sans-serif; }
+
+        /* ---------- BOTTOM NAV (mock forest glass pill) ---------- */
+        body.trips-web nav.lq-bar {
+            width: calc(100% - 16px) !important;
+            bottom: calc(env(safe-area-inset-bottom, 0px) + 10px) !important;
+            padding: 4px !important;
+            border-radius: 16px !important;
+            background: rgb(var(--tw-surface-lowest) / .95) !important;
+            border: 1px solid rgb(var(--tw-outline-variant) / .7) !important;
+            box-shadow: 0 12px 32px -8px rgb(var(--tw-shadow) / .18),
+                        inset 0 1px 0 rgb(var(--tw-highlight) / .95) !important;
+            -webkit-backdrop-filter: blur(12px) !important;
+            backdrop-filter: blur(12px) !important;
+        }
+        body.trips-web .lq-bar.app-hidden {
+            transform: translateX(-50%) !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+        }
+        body.trips-web .lq-bar .lq-blob { display: none !important; }
+        body.trips-web .lq-bar .lq-link {
+            padding: 4px 0 !important;
+            gap: 2px !important;
+            border-radius: 24px !important;
+            color: rgb(var(--tw-on-surface-variant)) !important;
+            font-family: "Hanken Grotesk", sans-serif !important;
+            font-size: 12px !important;
+            line-height: 14px !important;
+            font-weight: 600 !important;
+            letter-spacing: .3px !important;
+        }
+        body.trips-web .lq-bar .lq-link svg { width: 16px !important; height: 16px !important; transform: none !important; }
+        body.trips-web .lq-bar .lq-link span { transform: none !important; }
+        body.trips-web .lq-bar .lq-link.lq-hover { color: rgb(var(--tw-on-surface)) !important; }
+        body.trips-web .lq-bar .lq-link.active {
+            background: rgb(var(--tw-surface-container-high)) !important;
+            color: rgb(var(--tw-primary)) !important;
+        }
+    }
 </style>
 {% endblock %}
 
@@ -1309,6 +2231,76 @@
 {% endblock %}
 
 {% block content %}
+{% include 'partials/dashboard_skeleton.html' %}
+
+    <!-- MOBILE TOP BAR (mock-matched, mobile only) -->
+    <div class="tw-m-topbar-wrap tw-mobile-only" data-animate>
+        <header class="tw-m-topbar" aria-label="Mobile trips top bar">
+            <a href="{% url 'core:dashboard' %}" class="tw-m-brand" aria-label="Shri Raj, go to dashboard">
+                <span class="tw-m-brand-logo" aria-hidden="true">
+                    <svg class="tw-m-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-logo"/></svg>
+                </span>
+                <span class="tw-m-brand-text">
+                    <span class="tw-m-brand-name">Shri Raj</span>
+                    <span class="tw-m-brand-sub">Materials Supplier</span>
+                </span>
+            </a>
+            <div class="tw-m-topbar-actions">
+                <button type="button" onclick="__toggleTheme()" title="Dark mode on/off" aria-label="Toggle dark mode" class="tw-m-top-btn">
+                    <svg class="tw-m-ico theme-icon-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    <svg class="tw-m-ico theme-icon-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                </button>
+                {% if user.is_superuser %}
+                <a href="/staff/" class="tw-m-top-btn" aria-label="Staff">
+                    <svg class="tw-m-ico" aria-hidden="true"><use href="#i-users"/></svg>
+                </a>
+                {% endif %}
+                {% if not request.is_viewer %}
+                <a href="{% url 'core:admin_reauth' %}" target="_blank" class="tw-m-top-btn" aria-label="Admin settings">
+                    <svg class="tw-m-ico" aria-hidden="true"><use href="#i-settings"/></svg>
+                </a>
+                {% endif %}
+                <form method="post" action="{% url 'authentication:logout' %}" class="tw-m-logout-form">{% csrf_token %}
+                    <button type="submit" class="tw-m-top-btn is-logout" aria-label="Logout">
+                        <svg class="tw-m-ico" aria-hidden="true"><use href="#i-logout"/></svg>
+                    </button>
+                </form>
+            </div>
+        </header>
+    </div>
+
+    <!-- MOBILE HERO SUMMARY (mock-matched, mobile only) -->
+    <section class="tw-m-hero tw-mobile-only" aria-labelledby="twMobileTripsTitle" data-animate>
+        <div class="tw-m-hero-top">
+            <a id="btn-back-dashboard" href="{% url 'core:dashboard' %}" class="tw-m-hero-back" data-no-skeleton>
+                <span class="tw-m-hero-back-ico" aria-hidden="true">
+                    <svg class="tw-m-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                </span>
+                <span>Back to Dashboard</span>
+            </a>
+            <span class="tw-m-hero-count" id="mobileHeroCount"><span class="tw-count-num" data-countup data-count-key="hero-count" data-count-value="{% if summary.is_internal_stock %}{{ summary.total_qty|floatformat:0 }}{% else %}{{ summary.total_count }}{% endif %}" data-count-decimals="0">{% if summary.is_internal_stock %}{{ summary.total_qty|floatformat:0 }}{% else %}{{ summary.total_count }}{% endif %}</span> Trips</span>
+        </div>
+
+        <div class="tw-m-hero-main">
+            <span class="tw-m-hero-eyebrow">Trips · Total Revenue</span>
+            <h1 id="twMobileTripsTitle" class="tw-m-hero-amount"><span id="mobileHeroRevenue" data-countup data-count-value="{{ summary.total_revenue }}" data-count-decimals="0" data-count-money="1">{% inr_icon %}<span class="tw-count-num">{{ summary.total_revenue|inr:0 }}</span></span></h1>
+            <p class="tw-m-hero-sub" id="mobileHeroSub">Received <span class="tw-m-hero-inline" data-countup data-count-key="hero-received" data-count-value="{{ summary.total_received }}" data-count-decimals="0" data-count-money="1">{% inr_icon %}<span class="tw-count-num">{{ summary.total_received|inr:0 }}</span></span> · Pending <span class="tw-m-hero-inline" data-countup data-count-key="hero-pending" data-count-value="{{ summary.total_pending }}" data-count-decimals="0" data-count-money="1">{% inr_icon %}<span class="tw-count-num">{{ summary.total_pending|inr:0 }}</span></span></p>
+        </div>
+
+        <div class="tw-m-hero-actions">
+            <button id="mobileFilterBtn" type="button" aria-expanded="false" aria-controls="filter-details" class="tw-m-hero-btn tw-m-hero-btn--filter">
+                <svg class="tw-m-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                <span id="mobileFilterLabel">Filters</span>
+                <svg class="tw-m-ico tw-m-hero-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            {% if not request.is_viewer %}
+            <a href="{% url 'trips:create' %}" class="tw-m-hero-btn tw-m-hero-btn--add">
+                <svg class="tw-m-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                <span>Add Trip</span>
+            </a>
+            {% endif %}
+        </div>
+    </section>
 
     <!-- HEADER -->
     <div class="mb-4 md:mb-6 tw-page-head" data-animate>
@@ -1402,10 +2394,13 @@
         <input type="hidden" name="payment_status" id="payment_status_input" value="{{ selected_payment_status }}">
 
         <div class="tw-filter-top">
-            <!-- SEARCH ROW: search + quick sort + desktop filter toggle -->
+            <!-- SEARCH ROW: search + quick sort + desktop filter toggle + mobile export -->
             <div class="tw-search-row md:flex md:items-center md:gap-3">
-                <div class="relative mb-2.5 md:mb-0 md:flex-1 tw-search-box">
-                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm tw-search-icon"><span class="tw-mobile-only">🔍</span><svg class="tw-ico tw-desktop-only" aria-hidden="true"><use href="#i-search"/></svg></span>
+                <div class="relative mb-2.5 md:mb-0 md:flex-1 tw-search-box" id="tripSearchShell">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm tw-search-icon" aria-hidden="true">
+                        <svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    </span>
+                    <button type="button" id="mobileSearchToggle" class="tw-m-search-toggle tw-mobile-only" aria-expanded="false" aria-controls="trip-search-input">Search</button>
                     <input type="search"
                            name="search"
                            id="trip-search-input"
@@ -1416,8 +2411,11 @@
                            class="input !h-11 !pl-10 !pr-10 !rounded-full md:!rounded-xl md:!bg-slate-50">
                     {% if search %}
                         <button type="button" onclick="clearTripSearch()"
-                                class="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 text-slate-500 text-[12px] font-bold flex items-center justify-center tw-search-clear">✕</button>
+                                class="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 text-slate-500 text-[12px] font-bold flex items-center justify-center tw-search-clear" aria-label="Clear search">✕</button>
                     {% endif %}
+                    <button type="button" id="mobileSearchClose" class="tw-m-search-close tw-mobile-only" aria-label="Close search">
+                        <svg class="tw-m-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
                 </div>
                 <div class="tw-sort-wrap tw-desktop-only">
                     <button type="button" onclick="toggleDateSort()" title="Date order badlo"
@@ -1432,6 +2430,27 @@
                     <span id="filterDesktopLabel">Filters</span>
                     <svg class="tw-ico tw-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
                 </button>
+
+                <div class="tw-m-export-wrap tw-mobile-only" id="mobileExportWrap">
+                    <button type="button" id="mobileExportBtn" class="tw-m-export-btn" aria-haspopup="true" aria-expanded="false" aria-controls="mobileExportMenu">
+                        <svg class="tw-m-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></svg>
+                        <span>Export</span>
+                    </button>
+                    <div id="mobileExportMenu" class="tw-m-export-menu" role="menu" aria-labelledby="mobileExportBtn">
+                        <button type="button" role="menuitem" class="tw-m-export-item" onclick="mobileExportAction(openExportPreview)">
+                            <span>Preview Report</span>
+                            <small>Pehle dekho, phir download karo</small>
+                        </button>
+                        <button type="button" role="menuitem" class="tw-m-export-item" onclick="mobileExportAction(downloadExport)">
+                            <span>Excel Report (.xlsx)</span>
+                            <small>Formatting + totals ke saath</small>
+                        </button>
+                        <button type="button" role="menuitem" class="tw-m-export-item" onclick="mobileExportAction(downloadExportCsv)">
+                            <span>CSV File (.csv)</span>
+                            <small>Simple data export</small>
+                        </button>
+                    </div>
+                </div>
             </div>
 
             <div class="flex items-center gap-2 md:mt-3 md:justify-between md:flex-wrap tw-controls-row">
@@ -1439,15 +2458,15 @@
                     <span class="tw-seg-thumb" aria-hidden="true"></span>
                     <button type="button" data-value="ALL"
                             class="app-chip chip-type {% if selected_transaction_type == 'ALL' %}active{% endif %}">
-                        All
+                        <span class="tw-desktop-only">All</span><span class="tw-mobile-only">All</span>
                     </button>
                     <button type="button" data-value="CUSTOMER_DELIVERY"
                             class="app-chip chip-type {% if selected_transaction_type == 'CUSTOMER_DELIVERY' %}active{% endif %}">
-                        Customer Delivery
+                        <span class="tw-desktop-only">Customer Delivery</span><span class="tw-mobile-only">Delivery</span>
                     </button>
                     <button type="button" data-value="INTERNAL_STOCK"
                             class="app-chip chip-type {% if selected_transaction_type == 'INTERNAL_STOCK' %}active{% endif %}">
-                        Internal Stock
+                        <span class="tw-desktop-only">Internal Stock</span><span class="tw-mobile-only">Stock</span>
                     </button>
                 </div>
 
@@ -1457,7 +2476,7 @@
                     📅 {% if selected_sort == 'oldest' %}<span class="hidden sm:inline">Oldest ↑</span><span class="sm:hidden">↑</span>{% else %}<span class="hidden sm:inline">Newest ↓</span><span class="sm:hidden">↓</span>{% endif %}
                 </button>
 
-                <span class="tw-result-meta tw-desktop-only">
+                <span class="tw-result-meta tw-desktop-only" id="tripsResultMeta">
                     Showing {{ trips|length }} of {% if summary.is_internal_stock %}{{ summary.total_qty|floatformat:0 }}{% else %}{{ summary.total_count }}{% endif %} trips{% if summary.total_calculated_trips %} · Total {{ summary.total_calculated_trips }} actual{% endif %}
                 </span>
             </div>
@@ -1469,7 +2488,8 @@
                 <span id="filter-toggle">⚙ Filters</span>
                 <span id="filtersCountBadge" class="text-[11px] font-bold">All</span>
             </summary>
-            <div class="tw-filter-panel absolute right-0 top-[calc(100%+0.5rem)] z-30 w-[19rem] md:w-[38rem] max-w-[calc(100vw-3rem)] bg-white rounded-2xl border border-slate-200 shadow-xl p-3.5">
+            <div class="tw-filter-panel absolute right-0 top-[calc(100%+0.5rem)] z-30 w-[19rem] md:w-[38rem] max-w-[calc(100vw-3rem)]">
+                <div class="tw-filter-panel-inner bg-white rounded-2xl border border-slate-200 shadow-xl p-3.5">
                 <div class="tw-filter-grid grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-3.5">
                     <div class="col-span-2 md:col-span-3 relative tw-field tw-customer-field">
                         <label class="label" for="customer_typeahead">Customer</label>
@@ -1702,16 +2722,18 @@
                         </a>
                     </div>
                 </div>
+                </div>
             </div>
         </details>
     </form>
 
 
+    <div id="tripsResults" data-trips-swap="results">
     <!-- SUMMARY STRIP -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3 mb-4 md:mb-5 tw-kpi-grid" data-animate>
         <div class="app-stat tw-kpi-card tw-kpi-hero">
             <span class="lbl">Total Trips</span>
-            <span class="val">{% if summary.is_internal_stock %}{{ summary.total_qty|floatformat:0 }}{% else %}{{ summary.total_count }}{% endif %}</span>
+            <span class="val" data-countup data-count-value="{% if summary.is_internal_stock %}{{ summary.total_qty|floatformat:0 }}{% else %}{{ summary.total_count }}{% endif %}" data-count-decimals="0"><span class="tw-count-num">{% if summary.is_internal_stock %}{{ summary.total_qty|floatformat:0 }}{% else %}{{ summary.total_count }}{% endif %}</span></span>
             <span class="kpi-sub block text-[11px] font-semibold text-slate-400 mt-1">
                 {{ summary.paid_count }} Paid · {{ summary.pending_count }} Pending
             </span>
@@ -1719,7 +2741,7 @@
         {% if selected_transaction_type == 'INTERNAL_STOCK' %}
             <div class="app-stat tw-kpi-card tw-kpi-stock col-span-2">
                 <span class="lbl"><span class="tw-mobile-only">📦 </span>Internal Stock</span>
-                <span class="val">{{ summary.total_qty|floatformat:0 }}</span>
+                <span class="val" data-countup data-count-value="{{ summary.total_qty|floatformat:0 }}" data-count-decimals="0"><span class="tw-count-num">{{ summary.total_qty|floatformat:0 }}</span></span>
                 <span class="kpi-sub block text-[11px] font-semibold text-slate-400 mt-1">
                     Stock transfer — no payment tracking
                 </span>
@@ -1727,18 +2749,18 @@
         {% else %}
             <div class="app-stat tw-kpi-card">
                 <span class="lbl">Total Amount</span>
-                <span class="val">{% inr_icon %}{{ summary.total_revenue|inr:2 }}</span>
+                <span class="val" data-countup data-count-value="{{ summary.total_revenue }}" data-count-decimals="2" data-count-money="1">{% inr_icon %}<span class="tw-count-num">{{ summary.total_revenue|inr:2 }}</span></span>
                 <span class="kpi-sub hidden md:block text-[11px] font-semibold text-slate-400 mt-1">Gross billed revenue</span>
             </div>
             {% widthratio summary.total_received summary.total_revenue 100 as collected_pct %}
             <div class="app-stat tw-kpi-card tw-kpi-received">
                 <span class="lbl">Total Received</span>
-                <span class="val text-emerald-600">{% inr_icon %}{{ summary.total_received|inr:2 }}</span>
+                <span class="val text-emerald-600" data-countup data-count-value="{{ summary.total_received }}" data-count-decimals="2" data-count-money="1">{% inr_icon %}<span class="tw-count-num">{{ summary.total_received|inr:2 }}</span></span>
                 <span class="kpi-sub hidden md:block text-[11px] font-semibold text-slate-400 mt-1">{{ collected_pct }}% collected</span>
             </div>
             <div class="app-stat tw-kpi-card {% if summary.total_pending > 0 %}tw-kpi-pending{% endif %}">
                 <span class="lbl">Total Pending</span>
-                <span class="val {% if summary.total_pending > 0 %}text-red-600{% else %}text-slate-900{% endif %}">{% inr_icon %}{{ summary.total_pending|inr:2 }}</span>
+                <span class="val {% if summary.total_pending > 0 %}text-red-600{% else %}text-slate-900{% endif %}" data-countup data-count-value="{{ summary.total_pending }}" data-count-decimals="2" data-count-money="1">{% inr_icon %}<span class="tw-count-num">{{ summary.total_pending|inr:2 }}</span></span>
                 <span class="kpi-sub hidden md:block text-[11px] font-semibold text-slate-400 mt-1">{{ summary.pending_count }} trips due</span>
             </div>
         {% endif %}
@@ -1896,65 +2918,53 @@
                 </div>
             </div>
 
-            <!-- MOBILE TRIP LIST (inner box scrolling) -->
-            <div id="tripMobileScroll" class="md:hidden px-3 max-h-[65vh] overflow-y-auto" data-skel-zone data-skel-list=".app-row">
+            <!-- MOBILE TRIP LIST (mock-matched card rows) -->
+            <div id="tripMobileScroll" class="md:hidden" data-skel-zone data-skel-list=".app-row">
                 {% for trip in trips %}
-                    <div class="app-row">
-                        <a href="{% url 'trips:detail' trip.id %}" class="flex-1 min-w-0">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span class="font-bold text-[15px] text-brand-600">{{ trip.trip_code }}</span>
-                                <span class="text-[11px] font-medium text-slate-400">{{ trip.trip_date|date:"d-M-Y" }}</span>
-                            </div>
-                            <div class="mt-0.5 text-sm font-semibold text-slate-900 truncate">
-                                {% if trip.transaction_type == 'INTERNAL_STOCK' %}📦 Internal Stock{% else %}{{ trip.customer.name }}{% endif %}
-                            </div>
-                            <div class="mt-0.5 text-[12px] text-slate-500 truncate">
-                                {{ trip.vehicle|vehicle_icon }} {{ trip.vehicle.registration_number|default:"—" }} · 📦 {{ trip.material.name }}{% if trip.destination %} · 📍 {{ trip.destination }}{% endif %}
-                                {% if trip.material.unit == 'PIECE' %} · {{ trip.quantity|floatformat:0 }} pcs{% endif %}
-                            </div>
-                            <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
-                                {% if trip.trip_status == 'PLANNED' %}
-                                    <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-50 text-orange-800">Planned</span>
-                                {% elif trip.trip_status == 'IN_PROGRESS' %}
-                                    <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700">In Progress</span>
-                                {% elif trip.trip_status == 'COMPLETED' %}
-                                    <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">Completed</span>
-                                {% elif trip.trip_status == 'CANCELLED' %}
-                                    <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700">Cancelled</span>
-                                {% endif %}
+                    {% with vcode=trip.vehicle.vehicle_type.code|default:''|upper %}
+                    <a href="{% url 'trips:detail' trip.id %}" class="tw-m-row app-row {% if trip.transaction_type == 'INTERNAL_STOCK' %}is-stock{% elif trip.calculated_payment_status == 'PAID' %}is-paid{% elif trip.calculated_payment_status == 'PARTIAL' %}is-partial{% else %}is-unpaid{% endif %}">
+                        <div class="tw-m-row-main">
+                            <span class="tw-m-row-icon {% if trip.transaction_type == 'INTERNAL_STOCK' %}is-stock{% elif vcode == 'HYVA' %}is-hyva{% elif vcode == 'TRACTOR' or vcode == 'TRACTOR-REPRO' %}is-tractor{% elif vcode == 'HALFTON' %}is-halfton{% elif vcode == 'JCB' %}is-jcb{% else %}is-default{% endif %}" aria-hidden="true">
                                 {% if trip.transaction_type == 'INTERNAL_STOCK' %}
-                                    <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500">Internal Stock</span>
-                                {% elif trip.calculated_payment_status == 'PAID' %}
-                                    <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">Paid</span>
-                                {% elif trip.calculated_payment_status == 'PARTIAL' %}
-                                    <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-50 text-orange-700">Partially Paid</span>
+                                    <svg class="tw-m-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-box"/></svg>
+                                {% elif vcode == 'HYVA' %}
+                                    <svg class="tw-m-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-hyva"/></svg>
+                                {% elif vcode == 'TRACTOR' or vcode == 'TRACTOR-REPRO' %}
+                                    <svg class="tw-m-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-tractor"/></svg>
+                                {% elif vcode == 'JCB' %}
+                                    <svg class="tw-m-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-jcb"/></svg>
                                 {% else %}
-                                    <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700">Unpaid</span>
+                                    <svg class="tw-m-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-truck"/></svg>
                                 {% endif %}
+                            </span>
+                            <div class="tw-m-row-info">
+                                <span class="tw-m-row-title {% if trip.transaction_type == 'INTERNAL_STOCK' %}is-stock{% endif %}">
+                                    {% if trip.transaction_type == 'INTERNAL_STOCK' %}Internal Stock{% else %}{{ trip.customer.name }}{% endif %}
+                                </span>
+                                <span class="tw-m-row-sub">
+                                    {{ trip.trip_date|date:"d M" }} · {{ trip.vehicle.vehicle_type.name|default:"—" }} · {% if trip.transaction_type == 'INTERNAL_STOCK' %}Qty {{ trip.quantity|floatformat:2 }}{% else %}{{ trip.material.name }}{% endif %}
+                                </span>
                             </div>
-                        </a>
-                        <div class="text-right shrink-0 pl-2">
-                            {% if trip.transaction_type == 'INTERNAL_STOCK' %}
-                                <div class="text-[15px] font-extrabold text-slate-900 whitespace-nowrap">{{ trip.quantity|floatformat }}</div>
-                                <div class="text-[11px] font-bold text-slate-400 whitespace-nowrap">📦 Stock Transfer</div>
-                            {% else %}
-                                <div class="text-[15px] font-extrabold text-slate-900 whitespace-nowrap">{% inr_icon %}{{ trip.total_amount|inr:2 }}</div>
-                                {% if trip.outstanding_amount > 0 %}
-                                    <div class="text-[11px] font-bold text-red-600 whitespace-nowrap">{% inr_icon %}{{ trip.outstanding_amount|inr:2 }} due</div>
-                                    {% if not request.is_viewer %}
-                                    <a href="{% url 'trips:payment_create' trip.id %}"
-                                       class="mt-1.5 inline-flex h-8 px-3 rounded-full bg-sky-100 text-sky-700 font-bold text-[12px] items-center transition active:scale-[0.95]">
-                                        + Pay
-                                    </a>
-                                    {% endif %}
-                                {% else %}
-                                    <div class="text-[11px] font-bold text-emerald-600 whitespace-nowrap">Settled</div>
-                                {% endif %}
-                            {% endif %}
                         </div>
-                    </div>
+                        <div class="tw-m-row-side">
+                            <div class="tw-m-row-figures">
+                                <span class="tw-m-row-amount">{% inr_icon %}{{ trip.total_amount|inr:0 }}</span>
+                                <span class="tw-m-row-status">
+                                    {% if trip.transaction_type == 'INTERNAL_STOCK' %}Stock{% elif trip.calculated_payment_status == 'PAID' %}Paid{% elif trip.calculated_payment_status == 'PARTIAL' %}Partial{% else %}Unpaid{% endif %}
+                                </span>
+                            </div>
+                            <svg class="tw-m-row-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                        </div>
+                    </a>
+                    {% endwith %}
                 {% empty %}
-                    <div class="py-12 text-center text-sm text-slate-500">No trips found.</div>
+                    <div class="tw-m-empty">
+                        <span class="tw-m-empty-ico" aria-hidden="true">
+                            <svg class="tw-m-ico" style="width:22px;height:22px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-truck"/></svg>
+                        </span>
+                        <span class="tw-m-empty-title">No trips found</span>
+                        <span class="tw-m-empty-sub">Try changing the filters or search.</span>
+                    </div>
                 {% endfor %}
             </div>
         </div>
@@ -2002,6 +3012,7 @@
         {% endif %}
     </div>
     {% endif %}
+    </div>
 
     <!-- EXPORT PREVIEW MODAL — LIQUID GLASS -->
     <div id="exportPreviewModal" class="lq-modal-overlay" onclick="if(event.target===this) closeExportPreview()">
@@ -2039,91 +3050,167 @@
             }
         }
 
-        // MOBILE: Sticky trips header + dynamic scroll height
-        (function () {
-            if (window.innerWidth >= 768) return;
-            var header = document.getElementById('tripsHeader');
-            var scrollBox = document.getElementById('tripMobileScroll');
-            var surface = header ? header.closest('.app-surface') : null;
-            if (!header || !scrollBox || !surface) return;
+        // MOBILE: old sticky header disabled (mobile UI redesigned to natural page scroll).
+        (function () { return; })();
 
-            var TOPBAR_H = 48;
-            var BOTTOMNAV_H = 95;
-            var HEADER_H = 48;
-
-            function setHeight() {
-                var vh = window.innerHeight;
-                scrollBox.style.height = (vh - TOPBAR_H - HEADER_H - BOTTOMNAV_H) + 'px';
-                scrollBox.style.paddingBottom = '25px';
-            }
-
-            function onScroll() {
-                var surfaceTop = surface.getBoundingClientRect().top;
-                var stuck = surfaceTop <= TOPBAR_H;
-
-                if (stuck) {
-                    header.style.position = 'fixed';
-                    header.style.top = TOPBAR_H + 'px';
-                    header.style.left = '0';
-                    header.style.right = '0';
-                    header.style.zIndex = '40';
-                    header.style.background = '#fff';
-                    header.style.borderBottom = '1px solid #eef1f6';
-                    header.style.boxShadow = '0 2px 8px rgba(15,23,42,0.06)';
-                    surface.style.paddingTop = HEADER_H + 'px';
-                } else {
-                    header.style.position = '';
-                    header.style.top = '';
-                    header.style.left = '';
-                    header.style.right = '';
-                    header.style.zIndex = '';
-                    header.style.background = '';
-                    header.style.borderBottom = '';
-                    header.style.boxShadow = '';
-                    surface.style.paddingTop = '';
-                }
-            }
-
-            setHeight();
-            window.addEventListener('resize', setHeight, { passive: true });
-            window.addEventListener('scroll', onScroll, { passive: true });
-        })();
-
-        // Transaction type chips
+        // Transaction type chips (AJAX swap, no full reload)
         document.querySelectorAll('.chip-type').forEach(function (chip) {
             chip.addEventListener('click', function () {
                 const form = document.getElementById('tripFiltersForm');
                 const hidden = form.querySelector('input[name="transaction_type"]');
                 if (hidden) hidden.value = chip.dataset.value;
                 const seg = chip.closest('.tw-seg');
-                if (seg) {
-                    const activeKey = chip.dataset.value === 'CUSTOMER_DELIVERY' ? 'delivery'
-                        : (chip.dataset.value === 'INTERNAL_STOCK' ? 'stock' : 'all');
-                    seg.dataset.active = activeKey;
-                }
-                submitTripFilters(form);
+                const activeKey = chip.dataset.value === 'CUSTOMER_DELIVERY' ? 'delivery'
+                    : (chip.dataset.value === 'INTERNAL_STOCK' ? 'stock' : 'all');
+                // Slide indicator immediately (no server wait).
+                if (seg) seg.dataset.active = activeKey;
+                // Update chip active classes immediately.
+                document.querySelectorAll('.chip-type').forEach(function (c) {
+                    c.classList.toggle('active', c === chip);
+                });
+                submitTripFilters(form, { swap: true, direction: (window.__tripTabOrder || {all:0,delivery:1,stock:2})[activeKey] >= (window.__tripTabOrder || {all:0,delivery:1,stock:2})[window.__currentTripTab || 'all'] ? 'left' : 'right', tab: activeKey });
             });
         });
 
-        // Filter toggle label + desktop drawer button
+        // Filter toggle label + desktop/mobile drawer buttons
         const filterDetails = document.getElementById('filter-details');
         const filterToggle = document.getElementById('filter-toggle');
         const filterDesktopBtn = document.getElementById('filterDesktopBtn');
-        if (filterDetails) {
-            if (filterToggle) {
-                filterDetails.addEventListener('toggle', () => {
-                    filterToggle.textContent = filterDetails.open ? 'Hide' : 'Filters';
-                });
-            }
+        const mobileFilterBtn = document.getElementById('mobileFilterBtn');
+        function syncFilterButtons() {
+            if (!filterDetails) return;
+            const open = !!filterDetails.open;
             if (filterDesktopBtn) {
-                filterDetails.addEventListener('toggle', () => {
-                    filterDesktopBtn.classList.toggle('is-open', filterDetails.open);
-                    filterDesktopBtn.setAttribute('aria-expanded', filterDetails.open ? 'true' : 'false');
+                filterDesktopBtn.classList.toggle('is-open', open);
+                filterDesktopBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+            if (mobileFilterBtn) {
+                mobileFilterBtn.classList.toggle('is-open', open);
+                mobileFilterBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+        }
+        function animateFilterPanel(open) {
+            if (!filterDetails) return;
+            const panel = filterDetails.querySelector('.tw-filter-panel');
+            const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            // Reduced motion: immediate.
+            if (!panel || reduce) {
+                filterDetails.open = !!open;
+                filterDetails.classList.toggle('is-filter-open', !!open);
+                filterDetails.classList.toggle('is-filter-visible', !!open);
+                syncFilterButtons();
+                if (filterToggle) filterToggle.textContent = filterDetails.open ? 'Hide' : 'Filters';
+                return;
+            }
+
+            const panelInner = panel.querySelector('.tw-filter-panel-inner');
+            const finishOpen = () => {
+                if (!filterDetails.open) return;
+                filterDetails.classList.add('is-filter-open');
+                filterDetails.classList.add('is-filter-visible');
+                if (panelInner) panelInner.style.overflow = 'visible';
+            };
+            const finishClose = () => {
+                filterDetails.classList.remove('is-filter-open');
+                filterDetails.classList.remove('is-filter-visible');
+                filterDetails.open = false;
+                if (panelInner) panelInner.style.overflow = '';
+                if (filterToggle) filterToggle.textContent = 'Filters';
+                syncFilterButtons();
+            };
+
+            // Cancel pending close handler.
+            if (filterDetails.__filterCloseHandler) {
+                panel.removeEventListener('transitionend', filterDetails.__filterCloseHandler);
+                filterDetails.__filterCloseHandler = null;
+            }
+            if (filterDetails.__filterOpenHandler) {
+                panel.removeEventListener('transitionend', filterDetails.__filterOpenHandler);
+                filterDetails.__filterOpenHandler = null;
+            }
+
+            if (open) {
+                if (filterDetails.open && filterDetails.classList.contains('is-filter-open')) {
+                    syncFilterButtons();
+                    return;
+                }
+                filterDetails.open = true;
+                if (filterToggle) filterToggle.textContent = 'Hide';
+                filterDetails.classList.remove('is-filter-visible');
+                if (panelInner) panelInner.style.overflow = 'hidden';
+                syncFilterButtons();
+                // Start from collapsed state, then open on next frame for transition.
+                filterDetails.classList.remove('is-filter-open');
+                // Force reflow so the browser sees collapsed state before opening.
+                panel.getBoundingClientRect();
+                requestAnimationFrame(() => {
+                    filterDetails.classList.add('is-filter-open');
                 });
-                filterDesktopBtn.addEventListener('click', () => {
-                    filterDetails.open = !filterDetails.open;
+                const onOpenEnd = (e) => {
+                    if (e.target !== panel || e.propertyName !== 'grid-template-rows') return;
+                    if (!filterDetails.classList.contains('is-filter-open')) return;
+                    panel.removeEventListener('transitionend', onOpenEnd);
+                    if (filterDetails.__filterOpenHandler === onOpenEnd) filterDetails.__filterOpenHandler = null;
+                    finishOpen();
+                };
+                filterDetails.__filterOpenHandler = onOpenEnd;
+                panel.addEventListener('transitionend', onOpenEnd);
+            } else {
+                if (!filterDetails.open && !filterDetails.classList.contains('is-filter-open')) {
+                    syncFilterButtons();
+                    return;
+                }
+                // Keep details open while animating closed.
+                filterDetails.open = true;
+                filterDetails.classList.remove('is-filter-visible');
+                if (panelInner) panelInner.style.overflow = 'hidden';
+                // Force reflow, then collapse.
+                panel.getBoundingClientRect();
+                requestAnimationFrame(() => {
+                    filterDetails.classList.remove('is-filter-open');
+                });
+                const onCloseEnd = (e) => {
+                    if (e.target !== panel || e.propertyName !== 'grid-template-rows') return;
+                    if (filterDetails.classList.contains('is-filter-open')) return;
+                    panel.removeEventListener('transitionend', onCloseEnd);
+                    if (filterDetails.__filterCloseHandler === onCloseEnd) filterDetails.__filterCloseHandler = null;
+                    finishClose();
+                };
+                filterDetails.__filterCloseHandler = onCloseEnd;
+                panel.addEventListener('transitionend', onCloseEnd);
+            }
+        }
+
+        if (filterDetails) {
+            // Keep toggle listener for non-button/programmatic changes.
+            filterDetails.addEventListener('toggle', () => {
+                if (filterToggle) filterToggle.textContent = filterDetails.open ? 'Hide' : 'Filters';
+                syncFilterButtons();
+            });
+            if (filterDesktopBtn) {
+                filterDesktopBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    animateFilterPanel(!(filterDetails.open && filterDetails.classList.contains('is-filter-open')));
                 });
             }
+            if (mobileFilterBtn) {
+                mobileFilterBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const willOpen = !(filterDetails.open && filterDetails.classList.contains('is-filter-open'));
+                    animateFilterPanel(willOpen);
+                    if (willOpen) {
+                        filterDetails.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                });
+            }
+            // Initialize open state (supports no-JS / pre-opened details).
+            if (filterDetails.open) {
+                filterDetails.classList.add('is-filter-open', 'is-filter-visible');
+                const _p = filterDetails.querySelector('.tw-filter-panel-inner');
+                if (_p) _p.style.overflow = 'visible';
+            }
+            syncFilterButtons();
         }
 
         // MULTI-SELECT PAYMENT STATUS CHIPS
@@ -2216,9 +3303,200 @@ function downloadExportCsv() {
     window.location.href = "{% url 'trips:export' %}?format=csv" + (query ? '&' + query : '');
 }
 
-        function submitTripFilters(form) {
+        window.__tripTabOrder = { all: 0, delivery: 1, stock: 2 };
+        (function () {
+            var seg = document.querySelector('.tw-seg');
+            window.__currentTripTab = (seg && seg.dataset.active) || 'all';
+        })();
+
+        var __tripsAbort = null;
+        function __tripSwapDirection(nextTab) {
+            var order = window.__tripTabOrder || {all:0,delivery:1,stock:2};
+            var cur = window.__currentTripTab || 'all';
+            if (!(nextTab in order)) return 'left';
+            if (order[nextTab] === order[cur]) return 'left';
+            return order[nextTab] > order[cur] ? 'left' : 'right';
+        }
+        function __setActiveTripTab(tabKey) {
+            window.__currentTripTab = tabKey || 'all';
+            var seg = document.querySelector('.tw-seg');
+            if (seg) seg.dataset.active = window.__currentTripTab;
+            var map = { all:'ALL', delivery:'CUSTOMER_DELIVERY', stock:'INTERNAL_STOCK' };
+            var val = map[window.__currentTripTab] || 'ALL';
+            document.querySelectorAll('.chip-type').forEach(function (c) {
+                c.classList.toggle('active', c.dataset.value === val);
+            });
+        }
+        function __bindTripsResultLinks(root) {
+            (root || document).querySelectorAll('#tripsResults a[href*="page="], #tripsResults .tw-pagination a[href], #tripsResults .tw-m-pagination a[href]').forEach(function (a) {
+                if (a.__tripAjaxBound) return;
+                a.__tripAjaxBound = true;
+                a.addEventListener('click', function (e) {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    e.preventDefault();
+                    navigateTrips(a.href, { push: true, swap: true, direction: 'left' });
+                });
+            });
+        }
+        function __countupKey(el) {
+            if (el.dataset && el.dataset.countKey) return el.dataset.countKey;
+            if (el.id) return 'id:' + el.id;
+            var card = el.closest('.app-stat');
+            var lbl = card ? card.querySelector('.lbl') : null;
+            var label = (lbl ? lbl.textContent : '').trim().replace(/\s+/g,' ').toLowerCase();
+            if (label) return label;
+            return '';
+        }
+        function __collectCountupValues(root) {
+            var map = {};
+            (root || document).querySelectorAll('[data-countup]').forEach(function (el) {
+                var key = __countupKey(el);
+                var v = parseFloat(el.getAttribute('data-count-value'));
+                if (key && !isNaN(v)) map[key] = v;
+            });
+            return map;
+        }
+        function __cancelCountups(root) {
+            (root || document).querySelectorAll('[data-countup]').forEach(function (el) {
+                if (el.__countupRaf) { cancelAnimationFrame(el.__countupRaf); el.__countupRaf = null; }
+            });
+        }
+        function animateCountups(root, prevValues) {
+            var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            (root || document).querySelectorAll('[data-countup]').forEach(function (el) {
+                if (el.__countupRaf) { cancelAnimationFrame(el.__countupRaf); el.__countupRaf = null; }
+                var numEl = el.querySelector('.tw-count-num') || el;
+                var finalText = (numEl.textContent || '').trim();
+                var target = parseFloat(el.getAttribute('data-count-value'));
+                var decimals = parseInt(el.getAttribute('data-count-decimals') || '0', 10) || 0;
+                if (isNaN(target)) { numEl.textContent = finalText; return; }
+                var key = __countupKey(el);
+                var from = (prevValues && key in prevValues) ? prevValues[key] : 0;
+                if (reduce || !isFinite(from) || from === target) {
+                    numEl.textContent = finalText;
+                    return;
+                }
+                var fmt = new Intl.NumberFormat('en-IN', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+                var duration = 700;
+                var start = null;
+                var step = function (ts) {
+                    if (!start) start = ts;
+                    var p = Math.min((ts - start) / duration, 1);
+                    var eased = 1 - Math.pow(1 - p, 3); // ease-out
+                    var val = from + (target - from) * eased;
+                    if (p >= 1) {
+                        numEl.textContent = finalText; // exact server value
+                        el.__countupRaf = null;
+                        return;
+                    }
+                    numEl.textContent = fmt.format(val);
+                    el.__countupRaf = requestAnimationFrame(step);
+                };
+                numEl.textContent = fmt.format(from);
+                el.__countupRaf = requestAnimationFrame(step);
+            });
+        }
+        window.animateCountups = animateCountups;
+
+        function __replaceTripsFromDoc(doc, url, opts) {
+            var nextResults = doc.getElementById('tripsResults');
+            var curResults = document.getElementById('tripsResults');
+            if (!nextResults || !curResults) { window.location.href = url; return; }
+
+            // Capture current count-up values before replacing.
+            var prevCountupValues = __collectCountupValues(document);
+
+            // Update mobile hero summary values if present.
+            var heroIds = ['mobileHeroCount','mobileHeroRevenue','mobileHeroSub','tripsResultMeta'];
+            heroIds.forEach(function (id) {
+                var n = doc.getElementById(id);
+                var c = document.getElementById(id);
+                if (n && c) c.innerHTML = n.innerHTML;
+            });
+
+            // Determine tab from fetched doc and sync hidden transaction_type.
+            var nextSeg = doc.querySelector('.tw-seg');
+            if (nextSeg && nextSeg.dataset.active) {
+                __setActiveTripTab(nextSeg.dataset.active);
+                var map = { all:'ALL', delivery:'CUSTOMER_DELIVERY', stock:'INTERNAL_STOCK' };
+                var curForm = document.getElementById('tripFiltersForm');
+                var curTx = curForm ? curForm.querySelector('input[name="transaction_type"]') : null;
+                if (curTx) curTx.value = map[nextSeg.dataset.active] || curTx.value;
+            }
+
+            var doSwap = function () {
+                __cancelCountups(curResults);
+                curResults.innerHTML = nextResults.innerHTML;
+                curResults.classList.remove('is-loading','tw-swap-out-left','tw-swap-out-right','tw-swap-in-left','tw-swap-in-right');
+                if (opts && opts.swap) {
+                    var inClass = (opts.direction === 'right') ? 'tw-swap-in-right' : 'tw-swap-in-left';
+                    curResults.classList.add(inClass);
+                    setTimeout(function(){ curResults.classList.remove(inClass); }, 320);
+                }
+                __bindTripsResultLinks(curResults);
+                animateCountups(document, prevCountupValues);
+            };
+
+            if (opts && opts.swap) {
+                var outClass = (opts.direction === 'right') ? 'tw-swap-out-right' : 'tw-swap-out-left';
+                curResults.classList.remove('tw-swap-out-left','tw-swap-out-right','tw-swap-in-left','tw-swap-in-right');
+                curResults.classList.add(outClass);
+                // Keep old content visible briefly, then swap.
+                setTimeout(function(){
+                    curResults.classList.remove(outClass);
+                    doSwap();
+                }, 150);
+            } else {
+                doSwap();
+            }
+
+            if (opts && opts.push) {
+                history.pushState({ tripsAjax: true }, '', url);
+            }
+        }
+
+        function navigateTrips(url, opts) {
+            opts = opts || {};
+            var curResults = document.getElementById('tripsResults');
+            if (!url) return;
+            if (__tripsAbort) { try { __tripsAbort.abort(); } catch(e) {} }
+            __tripsAbort = new AbortController();
+            if (curResults) curResults.classList.add('is-loading');
+            fetch(url, {
+                headers: { 'X-Requested-With': 'fetch' },
+                signal: __tripsAbort.signal,
+                credentials: 'same-origin'
+            }).then(function (res) {
+                if (!res.ok) throw new Error('bad status');
+                return res.text();
+            }).then(function (html) {
+                var doc = new DOMParser().parseFromString(html, 'text/html');
+                __replaceTripsFromDoc(doc, url, opts);
+            }).catch(function (err) {
+                if (err && err.name === 'AbortError') return;
+                window.location.href = url; // fallback
+            }).finally(function () {
+                if (curResults) curResults.classList.remove('is-loading');
+            });
+        }
+
+        window.navigateTrips = navigateTrips;
+        window.__bindTripsResultLinks = __bindTripsResultLinks;
+
+        function submitTripFilters(form, opts) {
             if (!form) return;
-            if (window.__beginNavSkeleton) window.__beginNavSkeleton(location.href);
+            opts = opts || {};
+            var params = new URLSearchParams(new FormData(form));
+            // clean empty values to keep URL tidy
+            Array.from(params.keys()).forEach(function(k){ if (!params.get(k)) params.delete(k); });
+            var action = (form.getAttribute('action') || window.location.pathname).split('?')[0];
+            var qs = params.toString();
+            var full = action + (qs ? ('?' + qs) : '');
+            if (opts.swap) {
+                navigateTrips(full, { push: true, swap: true, direction: opts.direction || __tripSwapDirection(opts.tab), tab: opts.tab });
+                return;
+            }
+            if (window.__beginNavSkeleton) window.__beginNavSkeleton(full);
             HTMLFormElement.prototype.submit.call(form);
         }
 
@@ -2230,6 +3508,57 @@ function toggleDateSort() {
     const form = document.getElementById('tripFiltersForm');
     if (form) submitTripFilters(form);
 }
+
+        // ============ MOBILE SEARCH PILL (expand/collapse) ============
+        (function () {
+            var shell = document.getElementById('tripSearchShell');
+            var toggle = document.getElementById('mobileSearchToggle');
+            var close = document.getElementById('mobileSearchClose');
+            var input = document.getElementById('trip-search-input');
+            if (!shell || !toggle || !input) return;
+            function setOpen(open) {
+                shell.classList.toggle('is-open', !!open);
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                if (open) { try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); } }
+            }
+            toggle.addEventListener('click', function () { setOpen(true); });
+            if (close) close.addEventListener('click', function () {
+                if (input.value && input.value.trim() !== '') {
+                    input.value = '';
+                    input.focus();
+                } else {
+                    setOpen(false);
+                }
+            });
+            if (input.value && input.value.trim() !== '') setOpen(true);
+            input.addEventListener('focus', function () { if (window.innerWidth < 768) setOpen(true); });
+        })();
+
+        // ============ MOBILE EXPORT MENU (real export actions) ============
+        (function () {
+            const btn = document.getElementById('mobileExportBtn');
+            const menu = document.getElementById('mobileExportMenu');
+            if (!btn || !menu) return;
+            function setOpen(open) {
+                menu.classList.toggle('is-open', !!open);
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                setOpen(!menu.classList.contains('is-open'));
+            });
+            document.addEventListener('click', function (e) {
+                if (!menu.classList.contains('is-open')) return;
+                if (!document.getElementById('mobileExportWrap').contains(e.target)) setOpen(false);
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && menu.classList.contains('is-open')) { setOpen(false); btn.focus(); }
+            });
+            window.mobileExportAction = function (fn) {
+                setOpen(false);
+                if (typeof fn === 'function') fn();
+            };
+        })();
 
         // ============ EXPORT SUMMARY DROPDOWN — Floating UI powered ============
         (function () {
@@ -2324,7 +3653,7 @@ function toggleDateSort() {
         document.addEventListener('DOMContentLoaded', function() {
             const badge = document.getElementById('filtersCountBadge');
             const form = document.getElementById('tripFiltersForm');
-            if (!form || !badge) return;
+            if (!form) return;
 
             let count = 0;
             ['search', 'material', 'vehicle', 'year', 'month', 'trip_status', 'payment_status', 'destination', 'driver', 'customer', 'from_date', 'to_date'].forEach(function(name) {
@@ -2334,10 +3663,14 @@ function toggleDateSort() {
             const typeEl = form.elements['transaction_type'];
             if (typeEl && typeEl.value && typeEl.value !== 'CUSTOMER_DELIVERY') count++;
 
-            badge.textContent = count > 0 ? (count + ' active') : 'All';
+            if (badge) badge.textContent = count > 0 ? (count + ' active') : 'All';
             const desktopLabel = document.getElementById('filterDesktopLabel');
             if (desktopLabel) {
                 desktopLabel.textContent = count > 0 ? ('Filters · ' + count + ' active') : 'Filters';
+            }
+            const mobileFilterLabel = document.getElementById('mobileFilterLabel');
+            if (mobileFilterLabel) {
+                mobileFilterLabel.textContent = count > 0 ? ('Filters (' + count + ')') : 'Filters';
             }
         });
     </script>
@@ -2407,9 +3740,7 @@ function toggleDateSort() {
     </script>
 
     <script>
-        // TRIP LIST BOX HEIGHT: box itna bada ki page scroll karne par
-        // uska top topbar (back+search) ke bilkul neeche aake ruk jaye —
-        // phir sirf list ke andar scroll hoti hai (payment jaisa feel)
+        // MOBILE: natural page scroll (mock-matched). Keep bottom padding above fixed nav.
         (function () {
             var el = document.getElementById('tripMobileScroll');
             if (!el) return;
@@ -2419,44 +3750,38 @@ function toggleDateSort() {
                 var barH = bar ? bar.offsetHeight : 62;
                 if (window.innerWidth >= 768) {
                     el.style.maxHeight = '';
+                    el.style.height = '';
                     if (shell) shell.style.paddingBottom = '';
                     return;
                 }
-                // Topbar ki ASLI height naapo (Back+Search+chips lamba hota hai)
-                var tb = document.getElementById('scroll-topbar');
-                var tbH = tb ? tb.offsetHeight : 56;
-                // Box: topbar ke bilkul neeche SE navbar ke bilkul upar TAK
-                var h = window.innerHeight - tbH - barH - 18;
-                el.style.maxHeight = Math.max(h, 200) + 'px';
-                // Scroll exactly tab ruke jab box top topbar se mile
-                if (shell) shell.style.paddingBottom = (barH + 18) + 'px';
+                el.style.maxHeight = '';
+                el.style.height = 'auto';
+                if (shell) shell.style.paddingBottom = (barH + 28) + 'px';
             }
             window.addEventListener('resize', fit);
             window.addEventListener('load', fit);
             document.addEventListener('DOMContentLoaded', fit);
             var fd = document.getElementById('filter-details');
-            if (fd) fd.addEventListener('toggle', function () { setTimeout(fit, 350); });
+            if (fd) fd.addEventListener('toggle', function () { setTimeout(fit, 80); });
             fit();
         })();
     </script>
 
     <script>
-        // AUTO TOP REDIRECT: list ke andar top par pahunchte hi (chahe
-        // andar se scroll karo ya bahar se) page smooth hoke poore top
-        // menu tak wapas chala jata hai — ek hi flow me, stuck nahi
+        // AUTO TOP REDIRECT: disabled for redesigned mobile natural-scroll layout.
+        (function () { return; })();
+    </script>
+    <script>
         (function () {
-            var el = document.getElementById('tripMobileScroll');
-            if (!el) return;
-            var prevTop = 0;
-            el.addEventListener('scroll', function () {
-                var t = el.scrollTop;
-                if (window.innerWidth < 768 && t === 0 && prevTop > 4 &&
-                    window.scrollY > 60) {
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (window.__bindTripsResultLinks) window.__bindTripsResultLinks(document);
+            if (window.animateCountups) window.animateCountups(document, null);
+            window.addEventListener('popstate', function () {
+                if (window.navigateTrips) {
+                    window.navigateTrips(window.location.href, { push: false, swap: true, direction: 'right' });
+                } else {
+                    window.location.reload();
                 }
-                prevTop = t;
-            }, { passive: true });
-            window.addEventListener('pageshow', function () { prevTop = el.scrollTop; });
+            });
         })();
     </script>
 {% endblock %}
