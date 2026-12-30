@@ -5,10 +5,10 @@
  * - Network-First: Dynamic pages (HTML, API responses)
  * - Fresh Prefetch: hover/touch prefetch HTML cached briefly; navigation instant
  * - Stale-While-Revalidate: Media files (/media/)
- * Version: 20261230.1 - shared Dashboard top nav across Home, Customers, Trips
+ * Version: 20261230.2 - mobile trips footer shares card surface
  */
 
-const CACHE_VERSION = 'bizinsights-v20261230.1';
+const CACHE_VERSION = 'bizinsights-v20261230.2';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const DYNAMIC_CACHE = `${CACHE_VERSION}-dynamic`;
 const MEDIA_CACHE = `${CACHE_VERSION}-media`;

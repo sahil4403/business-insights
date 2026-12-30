@@ -2109,15 +2109,28 @@
         body.trips-web .tw-seg .chip-type.app-chip.active { color: rgb(var(--tw-on-primary)) !important; }
 
         /* ---------- MOBILE LIST CARD ---------- */
-        body.trips-web .tw-table-shell { margin: 0 !important; }
-        body.trips-web .trips-surface.tw-table-card {
-            padding-top: 0 !important;
+        /* Whole box (card + footer) is one rounded surface so the pagination
+           strip shares the card background instead of floating as a square band. */
+        body.trips-web .tw-table-shell {
+            margin: 0 !important;
             background: rgb(var(--tw-surface-lowest) / .95) !important;
             border: 1px solid rgb(var(--tw-outline-variant) / .6) !important;
             border-radius: 16px !important;
             box-shadow: 0 14px 32px -12px rgb(var(--tw-primary) / .12),
                         inset 0 1px 0 rgb(var(--tw-highlight) / .95) !important;
             overflow: hidden !important;
+        }
+        body.trips-web .trips-surface.tw-table-card {
+            padding-top: 0 !important;
+            background: transparent !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            overflow: hidden !important;
+        }
+        body.trips-web .tw-panel-footer {
+            background: transparent !important;
+            border-top: 1px solid rgb(var(--tw-outline-variant) / .45) !important;
         }
         body.trips-web #tripMobileScroll {
             display: block !important;
@@ -2231,7 +2244,16 @@
         body.trips-web .tw-m-empty-sub { font-size: 12px; line-height: 16px; font-weight: 600; color: rgb(var(--tw-on-surface-variant)); }
 
         /* Mobile pagination */
-        body.trips-web .tw-m-pagination { margin: 12px 0 0 !important; padding: 0 !important; }
+        body.trips-web .tw-m-pagination { margin: 0 !important; padding: 10px 12px 12px !important; }
+        body.trips-web .tw-m-pagination .tw-m-page-info,
+        body.trips-web .tw-m-pagination > span.px-2 {
+            font-family: "PT Mono", monospace !important;
+            font-size: 11px !important;
+            line-height: 16px !important;
+            font-weight: 700 !important;
+            letter-spacing: .4px !important;
+            color: rgb(var(--tw-on-surface-variant)) !important;
+        }
         body.trips-web .tw-m-pagination .app-chip {
             display: inline-flex !important;
             align-items: center !important;
