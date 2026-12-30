@@ -2321,6 +2321,277 @@
             background: rgb(var(--tw-surface-container-high)) !important;
             color: rgb(var(--tw-primary)) !important;
         }
+
+        /* ================= MOBILE APP SHELL (<=767px only) =================
+           Top nav + Search/Export row + tabs stay fixed at the top; only the
+           trip rows scroll. Everything is flex/height-driven from 100dvh (no
+           hardcoded list heights). Desktop >=768px is untouched. */
+        html {
+            height: 100%;
+            overflow: hidden;
+        }
+        body.trips-web {
+            height: var(--tw-vvh, 100dvh) !important;
+            min-height: 0 !important;
+            max-height: var(--tw-vvh, 100dvh) !important;
+            overflow: hidden !important;
+            overscroll-behavior: none;
+            display: flex;
+            flex-direction: column;
+        }
+        body.trips-web #app-shell {
+            flex: 1 1 auto;
+            min-height: 0;
+            width: 100%;
+            max-width: none !important;
+            height: var(--tw-vvh, 100dvh) !important;
+            max-height: var(--tw-vvh, 100dvh) !important;
+            margin: 0 !important;
+            padding: 0 12px calc(72px + env(safe-area-inset-bottom, 0px)) !important;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+        body.trips-web.tw-kb-open #app-shell {
+            padding-bottom: 8px !important;
+        }
+        body.trips-web.tw-kb-open .lq-bar {
+            display: none !important;
+        }
+
+        /* Hero banner is removed from the mobile stack; its Filter / Add Trip
+           actions now live as compact icon buttons in the Search/Export row. */
+        body.trips-web .tw-m-hero {
+            display: none !important;
+        }
+
+        /* 1) Top nav — fixed at top, opaque backdrop covering the safe area */
+        body.trips-web .tw-m-topbar-wrap {
+            flex: 0 0 auto;
+            order: 0;
+            position: relative;
+            top: auto;
+            z-index: 40;
+            margin: 0 -12px 12px;
+            padding: calc(12px + env(safe-area-inset-top, 0px)) 12px 0;
+            background: rgb(var(--tw-bg)) !important;
+        }
+        body.trips-web .tw-m-topbar {
+            background: rgb(var(--tw-surface-lowest)) !important;
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
+        }
+
+        /* 2) Search/Export row + 3) All / Delivery / Stock tabs */
+        body.trips-web #tripFiltersForm.trips-filter-card {
+            position: relative;
+            z-index: 35;
+            flex: 0 0 auto;
+            order: 1;
+            display: flex !important;
+            flex-direction: column !important;
+            flex-wrap: nowrap !important;
+            align-items: stretch !important;
+            gap: 12px !important;
+            margin: 0 !important;
+            padding: 0 0 12px !important; /* 12px solid gap below the tabs */
+            background: rgb(var(--tw-bg)) !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+        body.trips-web .tw-filter-top { display: contents !important; }
+        body.trips-web .tw-search-row {
+            order: 2;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+            gap: 8px !important;
+            flex: 0 0 auto !important;
+            width: 100% !important;
+            height: 34px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        body.trips-web .tw-search-box {
+            margin-right: auto !important;
+        }
+        body.trips-web .tw-search-box.is-open {
+            flex: 1 1 auto;
+            margin-right: 0 !important;
+        }
+        body.trips-web .tw-m-export-wrap {
+            order: 0;
+            flex: 0 0 auto;
+        }
+        /* compact icon buttons in the Search/Export row (Filters + Add Trip) */
+        body.trips-web .tw-m-row-icon-btn {
+            position: relative;
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            flex: 0 0 34px;
+            padding: 0;
+            margin: 0;
+            border: 1px solid rgb(var(--tw-outline-variant) / .7);
+            border-radius: 999px;
+            background: rgb(var(--tw-surface-lowest));
+            color: rgb(var(--tw-on-surface));
+            box-shadow: 0 4px 12px -4px rgb(var(--tw-shadow) / .06);
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform .16s cubic-bezier(.22, 1, .36, 1), background-color .18s ease, color .18s ease;
+        }
+        body.trips-web .tw-m-row-icon-btn:active { transform: scale(.95); }
+        body.trips-web .tw-m-row-icon-btn .tw-m-ico { width: 16px; height: 16px; }
+        body.trips-web .tw-m-row-icon-btn.is-open {
+            background: rgb(var(--tw-primary));
+            border-color: rgb(var(--tw-primary));
+            color: rgb(var(--tw-on-primary));
+        }
+        body.trips-web .tw-m-filter-count {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            min-width: 16px;
+            height: 16px;
+            padding: 0 4px;
+            border-radius: 999px;
+            background: rgb(var(--tw-primary));
+            color: rgb(var(--tw-on-primary));
+            border: 1.5px solid rgb(var(--tw-bg));
+            box-sizing: border-box;
+            font-family: "PT Mono", monospace;
+            font-size: 9px;
+            line-height: 13px;
+            font-weight: 700;
+            text-align: center;
+            display: none;
+            pointer-events: none;
+        }
+        body.trips-web .tw-m-filter-count.is-on { display: block; }
+        body.trips-web .tw-controls-row {
+            order: 3;
+            flex: 0 0 auto !important;
+            height: 32px;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        /* Search input >=16px so iOS does not auto-zoom the locked layout */
+        body.trips-web .tw-search-box input#trip-search-input {
+            font-size: 16px !important;
+        }
+
+        /* Filter panel: overlay below the tabs (does not push/squash layout,
+           not clipped by the list card, scrollable inside the viewport). */
+        body.trips-web #filter-details {
+            display: contents !important;
+        }
+        body.trips-web #filter-details > summary { display: none !important; }
+        body.trips-web #filter-details > .tw-filter-panel {
+            position: absolute !important;
+            top: 100% !important;
+            left: 0 !important;
+            right: 0 !important;
+            width: auto !important;
+            max-width: none !important;
+            max-height: calc(var(--tw-vvh, 100dvh) - 200px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            display: block !important;
+            grid-template-rows: none !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            opacity: 0;
+            transform: translateY(-8px);
+            pointer-events: none;
+            z-index: 60;
+            transition: opacity .2s ease, transform .24s cubic-bezier(.22, 1, .36, 1) !important;
+        }
+        body.trips-web #filter-details.is-filter-open > .tw-filter-panel {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        body.trips-web #filter-details:not([open]):not(.is-filter-open) > .tw-filter-panel {
+            display: none !important;
+        }
+        body.trips-web #filter-details > .tw-filter-panel > .tw-filter-panel-inner {
+            min-height: 0;
+            overflow: visible !important;
+        }
+
+        /* 4) Trips list: fills remaining height; only rows scroll internally */
+        body.trips-web #tripsResults {
+            position: static !important;
+            top: auto !important;
+            z-index: auto !important;
+            order: 2;
+            align-self: stretch !important;
+            flex: 1 1 auto !important;
+            min-height: 0 !important;
+            height: auto !important;
+            max-height: none !important;
+            margin: 0 !important;
+            display: flex;
+            flex-direction: column;
+        }
+        body.trips-web .tw-table-shell,
+        body.trips-web.tw-sticky-fallback .tw-table-shell {
+            position: static !important;
+            top: auto !important;
+            flex: 1 1 auto !important;
+            min-height: 0 !important;
+            height: auto !important;
+            max-height: none !important;
+            display: flex;
+            flex-direction: column;
+            background: rgb(var(--tw-surface-lowest) / .95) !important;
+            border: 1px solid rgb(var(--tw-outline-variant) / .6) !important;
+            border-radius: 16px !important;
+            box-shadow: 0 14px 32px -12px rgb(var(--tw-primary) / .12),
+                        inset 0 1px 0 rgb(var(--tw-highlight) / .95) !important;
+            overflow: hidden !important;
+        }
+        body.trips-web .trips-surface.tw-table-card {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            padding-top: 0 !important;
+            background: transparent !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            overflow: hidden !important;
+        }
+        body.trips-web .tw-rows-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            background: rgb(var(--tw-surface-lowest)) !important;
+        }
+        body.trips-web #tripMobileScroll {
+            display: block !important;
+            max-height: none !important;
+            height: auto !important;
+            overflow: visible !important;
+        }
+        body.trips-web .tw-panel-footer {
+            flex: 0 0 auto;
+            background: transparent !important;
+            border-top: 1px solid rgb(var(--tw-outline-variant) / .45) !important;
+        }
     }
 </style>
 {% endblock %}
@@ -2410,11 +2681,6 @@
         </div>
 
         <div class="tw-m-hero-actions">
-            <button id="mobileFilterBtn" type="button" aria-expanded="false" aria-controls="filter-details" class="tw-m-hero-btn tw-m-hero-btn--filter">
-                <svg class="tw-m-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-                <span id="mobileFilterLabel">Filters</span>
-                <svg class="tw-m-ico tw-m-hero-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
             {% if not request.is_viewer %}
             <a href="{% url 'trips:create' %}" class="tw-m-hero-btn tw-m-hero-btn--add">
                 <svg class="tw-m-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
@@ -2552,6 +2818,16 @@
                     <span id="filterDesktopLabel">Filters</span>
                     <svg class="tw-ico tw-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
                 </button>
+
+                <button type="button" id="mobileFilterBtn" aria-expanded="false" aria-controls="filter-details" class="tw-m-row-icon-btn tw-mobile-only" aria-label="Filters" title="Filters">
+                    <svg class="tw-m-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                    <span class="tw-m-filter-count" id="mobileFilterCount" aria-hidden="true"></span>
+                </button>
+                {% if not request.is_viewer %}
+                <a href="{% url 'trips:create' %}" class="tw-m-row-icon-btn tw-mobile-only" aria-label="Add Trip" title="Add Trip">
+                    <svg class="tw-m-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                </a>
+                {% endif %}
 
                 <div class="tw-m-export-wrap tw-mobile-only" id="mobileExportWrap">
                     <button type="button" id="mobileExportBtn" class="tw-m-export-btn" aria-haspopup="true" aria-expanded="false" aria-controls="mobileExportMenu">
@@ -3228,6 +3504,19 @@
             if (!filterDetails) return;
             const panel = filterDetails.querySelector('.tw-filter-panel');
             const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const mobile = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
+
+            // Mobile app shell: panel is an overlay (absolute below tabs), so toggle
+            // state directly instead of waiting for the in-flow grid-row transition.
+            if (mobile) {
+                filterDetails.open = !!open;
+                filterDetails.classList.toggle('is-filter-open', !!open);
+                filterDetails.classList.toggle('is-filter-visible', !!open);
+                syncFilterButtons();
+                if (filterToggle) filterToggle.textContent = filterDetails.open ? 'Hide' : 'Filters';
+                if (open && window.__fitMobileFilterPanel) window.__fitMobileFilterPanel();
+                return;
+            }
 
             // Reduced motion: immediate.
             if (!panel || reduce) {
@@ -3334,7 +3623,7 @@
                     e.preventDefault();
                     const willOpen = !(filterDetails.open && filterDetails.classList.contains('is-filter-open'));
                     animateFilterPanel(willOpen);
-                    if (willOpen) {
+                    if (willOpen && window.innerWidth >= 768) {
                         filterDetails.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                     }
                 });
@@ -3799,8 +4088,6 @@ function toggleDateSort() {
                 const el = form.elements[name];
                 if (el && el.value && el.value.trim() !== '') count++;
             });
-            const typeEl = form.elements['transaction_type'];
-            if (typeEl && typeEl.value && typeEl.value !== 'CUSTOMER_DELIVERY') count++;
 
             if (badge) badge.textContent = count > 0 ? (count + ' active') : 'All';
             const desktopLabel = document.getElementById('filterDesktopLabel');
@@ -3811,6 +4098,13 @@ function toggleDateSort() {
             if (mobileFilterLabel) {
                 mobileFilterLabel.textContent = count > 0 ? ('Filters (' + count + ')') : 'Filters';
             }
+            const mobileCount = document.getElementById('mobileFilterCount');
+            if (mobileCount) {
+                mobileCount.textContent = count > 0 ? count : '';
+                mobileCount.classList.toggle('is-on', count > 0);
+            }
+            const mfb = document.getElementById('mobileFilterBtn');
+            if (mfb) mfb.setAttribute('aria-label', count > 0 ? ('Filters · ' + count + ' active') : 'Filters');
         });
     </script>
 
@@ -3879,30 +4173,52 @@ function toggleDateSort() {
     </script>
 
     <script>
-        // MOBILE: natural page scroll (mock-matched). Keep bottom padding above fixed nav.
+        // MOBILE APP LAYOUT: visual-viewport height (keyboard safe) + filter panel fit.
         (function () {
-            var el = document.getElementById('tripMobileScroll');
-            if (!el) return;
-            function fit() {
-                var shell = document.getElementById('app-shell');
-                var bar = document.querySelector('.lq-bar');
-                var barH = bar ? bar.offsetHeight : 62;
-                if (window.innerWidth >= 768) {
-                    el.style.maxHeight = '';
-                    el.style.height = '';
-                    if (shell) shell.style.paddingBottom = '';
-                    return;
-                }
-                el.style.maxHeight = '';
-                el.style.height = 'auto';
-                if (shell) shell.style.paddingBottom = (barH + 28) + 'px';
+            var root = document.documentElement;
+            function isMobile() { return window.innerWidth < 768; }
+            function vvh() {
+                var vv = window.visualViewport;
+                return (vv && vv.height) ? vv.height : window.innerHeight;
             }
-            window.addEventListener('resize', fit);
-            window.addEventListener('load', fit);
-            document.addEventListener('DOMContentLoaded', fit);
+            function fitFilterPanel() {
+                var fd = document.getElementById('filter-details');
+                var panel = fd ? fd.querySelector('.tw-filter-panel') : null;
+                if (!panel) return;
+                if (!isMobile() || !fd.open) { panel.style.maxHeight = ''; return; }
+                var top = panel.getBoundingClientRect().top;
+                var h = vvh() - top - 84; /* 12px gap + bottom nav reserve + room below */
+                panel.style.maxHeight = Math.max(100, Math.round(h)) + 'px';
+            }
+            function updateViewport() {
+                var h = Math.round(vvh());
+                if (isMobile()) {
+                    root.style.setProperty('--tw-vvh', h + 'px');
+                    var kb = (window.innerHeight - h) > 140;
+                    document.body.classList.toggle('tw-kb-open', kb);
+                } else {
+                    root.style.removeProperty('--tw-vvh');
+                    document.body.classList.remove('tw-kb-open');
+                }
+                fitFilterPanel();
+            }
+            window.__fitMobileFilterPanel = fitFilterPanel;
+            window.__updateTripsViewport = updateViewport;
+            window.addEventListener('resize', updateViewport);
+            window.addEventListener('orientationchange', updateViewport);
+            window.addEventListener('load', updateViewport);
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', updateViewport);
+                window.visualViewport.addEventListener('scroll', updateViewport);
+            }
             var fd = document.getElementById('filter-details');
-            if (fd) fd.addEventListener('toggle', function () { setTimeout(fit, 80); });
-            fit();
+            if (fd) {
+                var mo = new MutationObserver(function () { fitFilterPanel(); });
+                mo.observe(fd, { attributes: true, attributeFilter: ['open', 'class'] });
+            }
+            updateViewport();
+            setTimeout(updateViewport, 80);
+            setTimeout(updateViewport, 300);
         })();
     </script>
 
