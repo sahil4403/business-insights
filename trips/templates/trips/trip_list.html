@@ -846,6 +846,7 @@
         body.trips-web .tw-table {
             width: 100% !important;
             min-width: 1020px !important;
+            table-layout: fixed !important;
             border-collapse: collapse !important;
             text-align: left;
         }
@@ -1202,83 +1203,129 @@
 
     .tw-count-num { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; }
 
-    /* ===== FIXED-HEIGHT TRIPS PANEL (sticky summary + panel, internal scroll) ===== */
+    /* ===== SINGLE PAGE SCROLL + STICKY TRIPS CHROME =====
+       Only the page/document scrolls. No fixed panel heights and no inner
+       vertical scroll containers. Sticky bands pin flush below the top nav
+       in order: page heading -> Search/Export + tabs -> trips header -> table
+       header. The Prev/Next footer sticks to the bottom of the viewport. */
     body.trips-web {
-        --tw-sticky-top: 76px;
-        --tw-panel-bottom: 24px; /* #app-shell desktop padding-bottom */
+        --tw-sticky-top: 92px;
+        --tw-head-top: 92px;
+        --tw-filter-top: 144px;
+        --tw-trips-head-top: 262px;
+        --tw-thead-top: 313px;
+        --tw-footer-bottom: 0px;
     }
-    /* Summary strip (Total Trips / Total Amount / Received / Pending) + Trips panel
-       stick together 12px below the top nav and fill down to the bottom. */
     body.trips-web #tripsResults {
-        position: sticky;
-        top: calc(var(--tw-sticky-top) + 12px);
-        z-index: 20;
-        align-self: start;
-        display: flex;
-        flex-direction: column;
-        height: calc(100dvh - var(--tw-sticky-top) - 12px - var(--tw-panel-bottom));
-        max-height: calc(100dvh - var(--tw-sticky-top) - 12px - var(--tw-panel-bottom));
-    }
-    body.trips-web #tripsResults > .tw-kpi-grid { flex: 0 0 auto; }
-    body.trips-web .tw-table-shell {
-        flex: 1 1 auto;
-        min-height: 360px;
-        display: flex;
-        flex-direction: column;
-    }
-    /* Fallback (short viewport / mobile when rows < 360px): summary cards scroll
-       normally, only the Trips box sticks below the nav. Toggled by JS. */
-    body.trips-web.tw-sticky-fallback #tripsResults {
         position: static;
+        top: auto;
+        height: auto;
+        max-height: none;
         display: block;
-        height: auto;
-        max-height: none;
+        align-self: auto;
+        z-index: auto;
     }
+    body.trips-web #tripsResults > .tw-kpi-grid { flex: none; }
+    body.trips-web.tw-sticky-fallback #tripsResults,
     body.trips-web.tw-sticky-fallback .tw-table-shell {
-        position: sticky;
-        top: calc(var(--tw-sticky-top) + 12px);
-        z-index: 20;
-        align-self: start;
-        height: calc(100dvh - var(--tw-sticky-top) - 12px - var(--tw-panel-bottom));
-        max-height: calc(100dvh - var(--tw-sticky-top) - 12px - var(--tw-panel-bottom));
-    }
-    body.trips-web .tw-table-card {
-        display: flex !important;
-        flex-direction: column !important;
-        flex: 1 1 auto;
-        min-height: 0;
+        position: static;
         height: auto;
         max-height: none;
+        display: block;
+    }
+    body.trips-web .tw-table-shell {
+        display: block !important;
+        flex: none;
+        min-height: 0 !important;
+        height: auto !important;
+        max-height: none !important;
         overflow: visible !important;
     }
-    body.trips-web #tripsHeader { flex: 0 0 auto; }
+    body.trips-web .tw-table-card,
+    body.trips-web .trips-surface.tw-table-card {
+        display: block !important;
+        flex: none;
+        min-height: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
     body.trips-web .tw-rows-scroll {
-        flex: 1 1 auto;
+        flex: none;
         min-height: 0;
-        overflow: auto;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
         overscroll-behavior: auto;
-        -webkit-overflow-scrolling: touch;
         position: relative;
         background: rgb(var(--tw-surface-lowest));
     }
+    /* Desktop sticky stack (top offsets kept contiguous so rows never peek
+       through gaps between pinned bands). */
+    body.trips-web .tw-page-head {
+        position: sticky;
+        top: var(--tw-head-top, 92px);
+        z-index: 26;
+        background: rgb(var(--tw-bg));
+    }
+    body.trips-web #tripFiltersForm.trips-filter-card {
+        position: sticky;
+        top: var(--tw-filter-top, 144px);
+        z-index: 25;
+        background: rgb(var(--tw-bg)) !important;
+    }
+    body.trips-web #tripsHeader {
+        position: sticky;
+        top: var(--tw-trips-head-top, 262px);
+        z-index: 23;
+        background: rgb(var(--tw-surface-lowest)) !important;
+        border-radius: 15px 15px 0 0;
+    }
+    /* Desktop table: the header table lives in its own sticky wrapper outside
+       the horizontal scroll container (overflow-x:auto on an ancestor breaks
+       page-relative sticky). Body rows scroll horizontally inside
+       #tripsTableContainer; its scrollLeft is mirrored onto the header table. */
+    body.trips-web .tw-table-head-sticky {
+        position: sticky;
+        top: var(--tw-thead-top, 313px);
+        z-index: 22;
+        overflow: hidden;
+        background: #f1f5f9;
+        border-bottom: 1px solid rgb(var(--tw-outline-variant) / .6);
+        border-radius: 0;
+    }
+    body.trips-web .tw-table-head-sticky .tw-table thead tr,
+    body.trips-web .tw-table-head-sticky .tw-table thead th {
+        background: transparent !important;
+        border-bottom: 0 !important;
+    }
+    html[data-theme="dark"] body.trips-web .tw-table-head-sticky {
+        background: #1e293b;
+    }
+    body.trips-web .tw-table-head {
+        margin: 0;
+        transform: translateX(0);
+        will-change: transform;
+    }
+    body.trips-web .tw-table-scroll {
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        max-height: none !important;
+        height: auto !important;
+        overscroll-behavior-x: contain;
+        scroll-behavior: smooth;
+        -webkit-overflow-scrolling: touch;
+        width: 100%;
+    }
     body.trips-web .tw-panel-footer {
-        flex: 0 0 auto;
+        position: sticky;
+        bottom: var(--tw-footer-bottom, 0px);
+        z-index: 24;
         border-top: 1px solid rgb(var(--tw-outline-variant) / .45);
-        background: rgb(var(--tw-surface-lowest));
+        background: rgb(var(--tw-surface-lowest)) !important;
+        border-radius: 0 0 15px 15px;
+        box-shadow: 0 -6px 16px -10px rgb(var(--tw-shadow) / .18);
     }
-    /* Desktop table header sticks inside scroll area */
-    body.trips-web .tw-rows-scroll .tw-table thead th {
-        position: sticky !important;
-        top: 0;
-        z-index: 5;
-        background: #f1f5f9 !important;
-    }
-    [data-theme="dark"] body.trips-web .tw-rows-scroll .tw-table thead th {
-        background: #1e293b !important;
-    }
-    body.trips-web .tw-rows-scroll .tw-table thead { position: static !important; }
-    /* Keep table horizontal scroll unified with rows */
-    body.trips-web .tw-table-scroll { overflow: visible !important; max-height: none !important; }
     /* Mobile footer safe area */
     body.trips-web .tw-m-pagination {
         display: flex;
@@ -1289,16 +1336,6 @@
     }
     @media (min-width: 768px) {
         body.trips-web .tw-m-pagination { display: none !important; }
-    }
-    @media (max-width: 767px) {
-        body.trips-web { --tw-panel-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); /* mobile #app-shell padding-bottom */ }
-        body.trips-web #tripsResults {
-            top: calc(var(--tw-sticky-top) + 12px);
-            height: calc(100dvh - var(--tw-sticky-top) - 12px - var(--tw-panel-bottom));
-            max-height: calc(100dvh - var(--tw-sticky-top) - 12px - var(--tw-panel-bottom));
-        }
-        body.trips-web .tw-table-card { border-radius: 16px; }
-        body.trips-web .tw-rows-scroll { overflow-x: hidden; }
     }
     /* ===== LIST-ONLY SKELETON (All/Delivery/Stock tabs + Prev/Next) =====
        Only the trip rows/cards swap: summary cards, Search/Export, tabs,
@@ -1442,7 +1479,7 @@
         body.trips-web #scroll-topbar { display: none !important; }
         body.trips-web #app-shell {
             max-width: none !important;
-            padding: 0 12px calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+            padding: 0 12px calc(var(--tw-footer-bottom, 68px) + 28px + env(safe-area-inset-bottom, 0px)) !important;
         }
 
         /* ---------- COMPACT TRANSLUCENT TOP BAR ---------- */
@@ -2352,16 +2389,17 @@
             color: rgb(var(--tw-primary)) !important;
         }
 
-        /* ===== MOBILE STICKY SEARCH + TABS (natural page scroll) =====
-           The page starts with every section in view (top nav, hero, filters,
-           list). On scroll the top section moves away normally. When the
-           Search/Export row reaches below the sticky top nav, the form
-           (Search/Export row + All/Delivery/Stock tabs) sticks there and the
-           trips card sticks directly underneath it. After that only the trip
-           rows scroll. Scrolling back up releases them and the top section
-           comes back. Desktop >=768px is untouched (mobile-only block). */
+        /* ===== MOBILE SINGLE-SCROLL STICKY STACK =====
+           Only the page scrolls. Top bar stays pinned; when the Search/Export
+           + tabs form reaches below it, the form pins there. Trips rows flow
+           with the page and slide under the pinned form; the Prev/Next footer
+           sticks above the bottom nav. No inner vertical scroll containers. */
         body.trips-web {
+            --tw-sticky-top: 70px;
             --tw-filter-h: 90px;
+        }
+        body.trips-web .tw-m-topbar-wrap {
+            background: rgb(var(--tw-bg)) !important;
         }
         body.trips-web #tripFiltersForm.trips-filter-card {
             position: sticky !important;
@@ -2372,33 +2410,42 @@
             background: rgb(var(--tw-bg)) !important;
         }
         body.trips-web #tripsResults {
-            top: calc(var(--tw-sticky-top, 70px) + var(--tw-filter-h, 90px) + 12px) !important;
-            height: calc(100dvh - var(--tw-sticky-top, 70px) - var(--tw-filter-h, 90px) - 12px - var(--tw-panel-bottom, 96px)) !important;
-            max-height: calc(100dvh - var(--tw-sticky-top, 70px) - var(--tw-filter-h, 90px) - 12px - var(--tw-panel-bottom, 96px)) !important;
+            position: static !important;
+            top: auto !important;
+            height: auto !important;
+            max-height: none !important;
+            display: block !important;
         }
-        /* Let the card shrink to the remaining height on short phones instead
-           of overflowing past the bottom nav (no hardcoded list height). */
         body.trips-web .tw-table-shell,
-        body.trips-web .trips-surface.tw-table-card {
+        body.trips-web .trips-surface.tw-table-card,
+        body.trips-web .tw-table-card {
             min-height: 0 !important;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
         }
-        /* Before the page reaches the sticky point, a drag/wheel on the list
-           scrolls the page (top hero section moves away) instead of the rows.
-           Once the header is stuck, only the rows scroll. */
-        body.trips-web:not(.tw-m-stuck):not(.tw-m-filter-open) .tw-rows-scroll {
-            overflow-y: hidden !important;
+        body.trips-web .tw-rows-scroll {
+            overflow: visible !important;
+            height: auto !important;
+            max-height: none !important;
         }
+        body.trips-web .tw-table-scroll {
+            overflow-x: visible !important;
+            overflow-y: visible !important;
+        }
+        body.trips-web .tw-panel-footer {
+            position: sticky !important;
+            bottom: var(--tw-footer-bottom, 82px) !important;
+            z-index: 24 !important;
+            background: rgb(var(--tw-surface-lowest)) !important;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 -6px 16px -10px rgb(var(--tw-shadow) / .18);
+        }
+        body.trips-web .tw-m-row:first-child { border-top-left-radius: 15px; border-top-right-radius: 15px; }
         /* Filter drawer open: keep the original in-flow page (no sticky) so the
            drawer is never clipped or squashed by the pinned stack. */
         body.trips-web.tw-m-filter-open #tripFiltersForm.trips-filter-card {
             position: static !important;
-        }
-        body.trips-web.tw-m-filter-open #tripsResults {
-            position: static !important;
-            top: auto !important;
-        }
-        body.trips-web.tw-m-filter-open .tw-rows-scroll {
-            overflow-y: auto !important;
         }
     }
 </style>
@@ -3002,8 +3049,23 @@
             <div class="tw-rows-scroll" id="tripsRowsScroll">
             <!-- DESKTOP TABLE -->
             <div class="hidden md:block">
-                <div class="tw-table-scroll" id="tripsTableContainer" data-skel-zone>
-                    <table class="tw-table w-full min-w-[1080px] text-sm border-collapse">
+                <!-- Sticky header table: lives OUTSIDE the horizontal scroll
+                     container (overflow-x:auto on an ancestor breaks
+                     page-relative position:sticky). scrollLeft of
+                     #tripsTableContainer is mirrored onto this table. -->
+                <div class="tw-table-head-sticky">
+                    <table class="tw-table tw-table-head">
+                        <colgroup>
+                            <col style="width:12.5%">
+                            <col style="width:13.4%">
+                            <col style="width:13.2%">
+                            <col style="width:11.8%">
+                            <col style="width:8.5%">
+                            <col style="width:8.5%">
+                            <col style="width:10%">
+                            <col style="width:8.9%">
+                            <col style="width:13.2%">
+                        </colgroup>
                         <thead>
                             <tr class="bg-slate-100/95 text-left whitespace-nowrap border-b border-slate-200">
                                 <th class="px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Date &amp; Vehicle</th>
@@ -3017,6 +3079,21 @@
                                 <th class="px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-right">Action</th>
                             </tr>
                         </thead>
+                    </table>
+                </div>
+                <div class="tw-table-scroll" id="tripsTableContainer" data-skel-zone>
+                    <table class="tw-table w-full min-w-[1080px] text-sm border-collapse">
+                        <colgroup>
+                            <col style="width:12.5%">
+                            <col style="width:13.4%">
+                            <col style="width:13.2%">
+                            <col style="width:11.8%">
+                            <col style="width:8.5%">
+                            <col style="width:8.5%">
+                            <col style="width:10%">
+                            <col style="width:8.9%">
+                            <col style="width:13.2%">
+                        </colgroup>
                         <tbody class="divide-y divide-slate-200/70">
                             {% for trip in trips %}
                                 <tr class="hover:bg-slate-50/70 transition-colors align-top">
@@ -3252,17 +3329,52 @@
 {% block scripts %}
     <script>
         function scrollToTop() {
-            const container = document.getElementById('tripsTableContainer');
-            if (container) {
-                container.scrollTo({ top: 0, behavior: 'smooth' });
-            }
+            var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
         }
         function scrollToBottom() {
-            const container = document.getElementById('tripsTableContainer');
-            if (container) {
-                container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
-            }
+            var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            window.scrollTo({ top: max, behavior: reduce ? 'auto' : 'smooth' });
         }
+        // Scroll the page so the first trip row sits right below the sticky
+        // header stack (used after tab/page swaps and skeleton start).
+        function scrollToTripsListStart(instant) {
+            var isMobile = window.innerWidth < 768;
+            var targetEl = document.getElementById(isMobile ? 'tripMobileScroll' : 'tripsTableContainer');
+            if (!targetEl) return;
+            var stackBottom = 0;
+            var selectors = isMobile
+                ? ['.tw-m-topbar-wrap', '#tripFiltersForm']
+                : ['.lq-nav', '.tw-page-head', '#tripFiltersForm', '#tripsHeader', '.tw-table-head-sticky'];
+            selectors.forEach(function (sel) {
+                var el = document.querySelector(sel);
+                if (!el) return;
+                var cs = window.getComputedStyle(el);
+                if (cs.display === 'none' || cs.visibility === 'hidden') return;
+                var h = el.getBoundingClientRect().height;
+                if (sel === '#tripFiltersForm') {
+                    // While stuck, margins don't count; only the box height.
+                    stackBottom += h;
+                } else {
+                    stackBottom += h;
+                }
+            });
+            // Absolute document offset via offsetParent chain (stable even when
+            // a shrinking skeleton list clamps the current scroll position).
+            var docTop = 0;
+            var node = targetEl;
+            while (node) {
+                docTop += node.offsetTop || 0;
+                node = node.offsetParent;
+            }
+            var max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            var y = Math.max(0, Math.min(docTop - stackBottom, max));
+            var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            // NOTE: 'auto' inherits html{scroll-behavior:smooth}; 'instant' is a real jump.
+            window.scrollTo({ top: y, behavior: (instant || reduce) ? 'instant' : 'smooth' });
+        }
+        window.scrollToTripsListStart = scrollToTripsListStart;
 
         // MOBILE: old sticky header disabled (mobile UI redesigned to natural page scroll).
         (function () { return; })();
@@ -3641,7 +3753,7 @@ function downloadExportCsv() {
             return {
                 tbody: els.tbody ? els.tbody.innerHTML : null,
                 mobile: els.mobile ? els.mobile.innerHTML : null,
-                scrollTop: els.rowsScroll ? els.rowsScroll.scrollTop : 0,
+                scrollY: window.scrollY || window.pageYOffset || 0,
                 tab: tab,
                 txValue: txMap[tab] || 'ALL'
             };
@@ -3666,21 +3778,32 @@ function downloadExportCsv() {
                     if (mh > 0) rowHMobile = mh;
                 }
             }
-            var rowsH = els.rowsScroll ? els.rowsScroll.clientHeight : 0;
-            if (rowsH <= 0) rowsH = 560;
-            var theadH = 0;
-            if (els.results) {
-                var thead = els.results.querySelector('.tw-table thead');
-                if (thead) {
-                    var th = Math.round(thead.getBoundingClientRect().height);
-                    if (th > 0) theadH = th;
-                }
-            }
+            // Single-scroll layout: rows have no own viewport, so size the
+            // skeleton to the visible window below the sticky chrome.
+            var isMobile = window.innerWidth < 768;
+            var navSel = isMobile ? '.tw-m-topbar-wrap' : '.lq-nav';
+            var stack = 0;
+            var chrome = isMobile
+                ? [navSel, '#tripFiltersForm']
+                : [navSel, '.tw-page-head', '#tripFiltersForm', '#tripsHeader', '.tw-table-head-sticky'];
+            chrome.forEach(function (sel) {
+                var el = document.querySelector(sel);
+                if (!el) return;
+                var cs = window.getComputedStyle(el);
+                if (cs.display === 'none' || cs.visibility === 'hidden') return;
+                stack += el.getBoundingClientRect().height;
+            });
+            var footer = document.querySelector('.tw-panel-footer');
+            var footerH = footer ? footer.getBoundingClientRect().height : 0;
+            var footerBottom = isMobile
+                ? (parseFloat(window.getComputedStyle(document.body).getPropertyValue('--tw-footer-bottom')) || 0)
+                : 0;
+            var avail = Math.max(rowHDesktop, window.innerHeight - stack - footerH - footerBottom);
             return {
                 rowHDesktop: rowHDesktop,
                 rowHMobile: rowHMobile,
-                countDesktop: Math.max(1, Math.ceil(Math.max(0, rowsH - theadH) / rowHDesktop)),
-                countMobile: Math.max(1, Math.ceil(rowsH / rowHMobile))
+                countDesktop: Math.max(1, Math.ceil(avail / rowHDesktop)),
+                countMobile: Math.max(1, Math.ceil(avail / rowHMobile))
             };
         }
         function __buildDesktopSkeletonRows(count) {
@@ -3752,36 +3875,11 @@ function downloadExportCsv() {
             return html;
         }
         function __lockTripSkelColumns(els) {
-            // Freeze desktop column widths while skeleton rows are shown so the
-            // real table header never shifts horizontally.
-            if (!els.results) return;
-            var table = els.results.querySelector('.tw-table');
-            if (!table || table.dataset.skelCols === '1') return;
-            var ths = table.querySelectorAll('thead th');
-            if (!ths.length) return;
-            var cg = document.createElement('colgroup');
-            for (var i = 0; i < ths.length; i++) {
-                var w = ths[i].getBoundingClientRect().width;
-                if (!w) return;
-                var col = document.createElement('col');
-                col.style.width = w.toFixed(2) + 'px';
-                cg.appendChild(col);
-            }
-            var oldCg = table.querySelector('colgroup');
-            if (oldCg) oldCg.remove();
-            table.insertBefore(cg, table.firstChild);
-            table.style.tableLayout = 'fixed';
-            table.dataset.skelCols = '1';
+            // Column widths are fixed in CSS (table-layout:fixed + shared
+            // colgroup on the header and body tables), so skeleton rows can
+            // never shift the sticky header. Nothing to lock dynamically.
         }
         function __unlockTripSkelColumns(els) {
-            if (!els || !els.results) return;
-            var table = els.results.querySelector('.tw-table');
-            if (!table || table.dataset.skelCols !== '1') return;
-            var cg = table.querySelector('colgroup');
-            if (cg) cg.remove();
-            table.style.tableLayout = '';
-            if (!table.getAttribute('style')) table.removeAttribute('style');
-            delete table.dataset.skelCols;
         }
         function __showTripListSkeleton() {
             __tripSkel.fadeTimer = null;
@@ -3796,7 +3894,7 @@ function downloadExportCsv() {
             if (els.mobile) {
                 els.mobile.innerHTML = __buildMobileSkeletonRows(m.countMobile);
             }
-            if (els.rowsScroll) els.rowsScroll.scrollTop = 0;
+            if (window.scrollToTripsListStart) window.scrollToTripsListStart(true);
             [els.tbody, els.mobile].forEach(function (el) {
                 if (!el) return;
                 el.style.transition = 'none';
@@ -3902,7 +4000,7 @@ function downloadExportCsv() {
                     els.tbody.style.removeProperty('--tw-skel-row-h');
                 }
                 if (els.mobile && original.mobile !== null) els.mobile.innerHTML = original.mobile;
-                if (els.rowsScroll) els.rowsScroll.scrollTop = original.scrollTop || 0;
+                window.scrollTo({ top: original.scrollY || 0, behavior: 'instant' });
                 if (original.tab) __setActiveTripTab(original.tab);
                 var form = document.getElementById('tripFiltersForm');
                 var tx = form ? form.querySelector('input[name="transaction_type"]') : null;
@@ -3984,7 +4082,7 @@ function downloadExportCsv() {
             animateCountups(document, prevCountupValues);
 
             var els = readyEls;
-            if (els.rowsScroll) els.rowsScroll.scrollTop = 0;
+            if (window.scrollToTripsListStart) window.scrollToTripsListStart(true);
 
             __tripSkel.phase = 'idle';
             __tripSkel.original = null;
@@ -4290,14 +4388,14 @@ function toggleDateSort() {
     </script>
 
     <script>
-        // MOBILE: natural page scroll (mock-matched). Keep bottom padding above fixed nav.
+        // MOBILE: single page scroll. Keep bottom padding clear of the sticky
+        // Prev/Next footer and the fixed bottom nav (recomputed when the
+        // sticky metrics change the footer band size).
         (function () {
             var el = document.getElementById('tripMobileScroll');
             if (!el) return;
             function fit() {
                 var shell = document.getElementById('app-shell');
-                var bar = document.querySelector('.lq-bar');
-                var barH = bar ? bar.offsetHeight : 62;
                 if (window.innerWidth >= 768) {
                     el.style.maxHeight = '';
                     el.style.height = '';
@@ -4306,7 +4404,8 @@ function toggleDateSort() {
                 }
                 el.style.maxHeight = '';
                 el.style.height = 'auto';
-                if (shell) shell.style.paddingBottom = (barH + 28) + 'px';
+                // Bottom padding comes from the CSS calc() driven by
+                // --tw-footer-bottom (bottom nav + sticky footer band).
             }
             window.addEventListener('resize', fit);
             window.addEventListener('load', fit);
@@ -4323,104 +4422,78 @@ function toggleDateSort() {
     </script>
     <script>
         (function () {
-            function updateTripsStickyLayout(){
+            function isMobileView() { return window.innerWidth < 768; }
+            function px(v) { return (Math.round(v * 100) / 100) + 'px'; }
+            function visibleHeight(el) {
+                if (!el) return 0;
+                var cs = window.getComputedStyle(el);
+                if (cs.display === 'none' || cs.visibility === 'hidden') return 0;
+                return el.getBoundingClientRect().height || 0;
+            }
+            // Measure the sticky chrome (nav + heading + filters + trips header)
+            // and publish contiguous top offsets as CSS variables. Pure layout
+            // metrics; no scroll interception, no inner scroll containers.
+            function updateTripsStickyMetrics() {
                 var body = document.body;
                 if (!body) return;
-                var kpi = document.querySelector('#tripsResults > .tw-kpi-grid');
-                var hasCards = false, kpiH = 0;
-                if (kpi) {
-                    var kcs = window.getComputedStyle(kpi);
-                    if (kcs.display !== 'none' && kcs.visibility !== 'hidden') {
-                        var kr = kpi.getBoundingClientRect();
-                        if (kr.height > 0) {
-                            hasCards = true;
-                            kpiH = kr.height + (parseFloat(kcs.marginTop) || 0) + (parseFloat(kcs.marginBottom) || 0);
-                        }
-                    }
-                }
-                if (!hasCards) {
-                    body.classList.remove('tw-sticky-fallback');
+                var mobile = isMobileView();
+                var nav = document.querySelector(mobile ? '.tw-m-topbar-wrap' : '.lq-nav');
+                var navH = visibleHeight(nav);
+                if (!navH) navH = mobile ? 64 : 76;
+                body.style.setProperty('--tw-sticky-top', px(navH));
+                body.classList.remove('tw-sticky-fallback');
+                if (mobile) {
+                    var bar = document.querySelector('nav.lq-bar');
+                    var barH = visibleHeight(bar) || 62;
+                    var barBottom = 0;
+                    if (bar) barBottom = parseFloat(window.getComputedStyle(bar).bottom) || 0;
+                    body.style.setProperty('--tw-footer-bottom', px(barH + Math.max(0, barBottom) + 8));
                     return;
                 }
-                var stickyTop = parseFloat(window.getComputedStyle(body).getPropertyValue('--tw-sticky-top')) || 0;
-                var appShell = document.getElementById('app-shell');
-                var bottomPad = appShell ? (parseFloat(window.getComputedStyle(appShell).paddingBottom) || 0) : 0;
-                var gapTop = 12;
-                var availGroup = window.innerHeight - stickyTop - gapTop - bottomPad;
-                var footer = document.querySelector('.tw-panel-footer');
-                var footerH = footer ? footer.getBoundingClientRect().height : 0;
-                var header = document.getElementById('tripsHeader');
-                var headerH = 0;
-                if (header) {
-                    var hcs = window.getComputedStyle(header);
-                    if (hcs.display !== 'none' && hcs.visibility !== 'hidden') headerH = header.getBoundingClientRect().height;
-                }
-                var shell = document.querySelector('.tw-table-shell');
-                var borderV = 0;
-                if (shell) {
-                    var scs = window.getComputedStyle(shell);
-                    borderV = (parseFloat(scs.borderTopWidth) || 0) + (parseFloat(scs.borderBottomWidth) || 0);
-                }
-                var rowsAvail = availGroup - kpiH - footerH - headerH - borderV;
-                if (rowsAvail < 360) body.classList.add('tw-sticky-fallback');
-                else body.classList.remove('tw-sticky-fallback');
+                var headH = visibleHeight(document.querySelector('.tw-page-head'));
+                var formH = visibleHeight(document.getElementById('tripFiltersForm'));
+                var tripsHeadH = visibleHeight(document.getElementById('tripsHeader'));
+                body.style.setProperty('--tw-head-top', px(navH));
+                body.style.setProperty('--tw-filter-top', px(navH + headH));
+                body.style.setProperty('--tw-trips-head-top', px(navH + headH + formH));
+                body.style.setProperty('--tw-thead-top', px(navH + headH + formH + tripsHeadH));
+                body.style.setProperty('--tw-footer-bottom', '0px');
             }
-            function updateMobileStickyState(){
+            function updateMobileStickyState() {
                 var body = document.body;
-                var form = document.getElementById('tripFiltersForm');
-                if (!body || !form) return;
-                var isMobile = window.innerWidth < 768;
+                if (!body) return;
+                var mobile = isMobileView();
                 var fd = document.getElementById('filter-details');
                 var filterOpen = !!(fd && (fd.open || fd.classList.contains('is-filter-open')));
-                if (!isMobile) {
-                    body.style.removeProperty('--tw-filter-h');
-                    body.classList.remove('tw-m-filter-open', 'tw-m-stuck');
-                    return;
-                }
-                body.classList.toggle('tw-m-filter-open', filterOpen);
-                if (!filterOpen) {
-                    var fh = Math.round(form.getBoundingClientRect().height);
-                    if (fh > 0) body.style.setProperty('--tw-filter-h', fh + 'px');
-                }
-                // Once the page has scrolled as far as it can, the search/tabs
-                // have reached their sticky spot; from here only rows scroll.
-                var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-                var stuck = !filterOpen && window.scrollY >= (maxScroll - 1);
-                var wasStuck = body.classList.contains('tw-m-stuck');
-                body.classList.toggle('tw-m-stuck', stuck);
-                var rows = document.getElementById('tripsRowsScroll');
-                if (wasStuck && !stuck && rows) rows.scrollTop = 0;
+                body.classList.toggle('tw-m-filter-open', mobile && filterOpen);
+                body.classList.remove('tw-m-stuck');
             }
-            function setTripsStickyTop(){
-                var h = 0;
-                var navs = document.querySelectorAll('.lq-nav, .tw-m-topbar-wrap');
-                for (var i = 0; i < navs.length; i++) {
-                    var el = navs[i];
-                    var cs = window.getComputedStyle(el);
-                    if (cs.display !== 'none' && cs.position !== 'static' && cs.visibility !== 'hidden') {
-                        var nh = Math.round(el.getBoundingClientRect().height || 0);
-                        if (nh > 0) { h = nh; break; }
-                    }
-                }
-                if (!h) h = 8;
-                document.body.style.setProperty('--tw-sticky-top', h + 'px');
+            function setTripsStickyTop() {
+                updateTripsStickyMetrics();
                 updateMobileStickyState();
-                updateTripsStickyLayout();
             }
-            // Update the stuck/unstuck state while the page itself scrolls
-            // (rAF-throttled so the gesture stays smooth).
-            var stickyRaf = null;
-            window.addEventListener('scroll', function () {
-                if (stickyRaf) return;
-                stickyRaf = requestAnimationFrame(function () {
-                    stickyRaf = null;
-                    updateMobileStickyState();
-                });
-            }, { passive: true });
-            // Filter drawer open/close changes the sticky metrics.
+            // Mirror horizontal scroll of the body table onto the sticky
+            // header table (kept outside the overflow-x container).
+            function syncTripsTableHead() {
+                var scroller = document.getElementById('tripsTableContainer');
+                var head = document.querySelector('.tw-table-head');
+                if (!scroller || !head) return;
+                var x = scroller.scrollLeft || 0;
+                head.style.transform = x ? 'translateX(' + (-x) + 'px)' : '';
+            }
+            var tripScroller = document.getElementById('tripsTableContainer');
+            if (tripScroller) tripScroller.addEventListener('scroll', syncTripsTableHead, { passive: true });
+            window.addEventListener('resize', syncTripsTableHead);
+            syncTripsTableHead();
+
+            // Filter drawer open/close changes the sticky band heights.
             var fdObs = document.getElementById('filter-details');
             if (fdObs && window.MutationObserver) {
-                new MutationObserver(updateMobileStickyState).observe(fdObs, {
+                new MutationObserver(function () {
+                    updateMobileStickyState();
+                    updateTripsStickyMetrics();
+                    setTimeout(updateTripsStickyMetrics, 280);
+                }).observe(fdObs, {
                     attributes: true,
                     attributeFilter: ['open', 'class']
                 });
@@ -4431,9 +4504,13 @@ function toggleDateSort() {
             window.addEventListener('load', setTripsStickyTop);
             setTimeout(setTripsStickyTop, 60);
             setTimeout(setTripsStickyTop, 300);
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(setTripsStickyTop).catch(function () {});
+            }
             window.__setTripsStickyTop = setTripsStickyTop;
-            window.__updateTripsStickyLayout = updateTripsStickyLayout;
+            window.__updateTripsStickyLayout = updateTripsStickyMetrics;
             window.__updateMobileStickyState = updateMobileStickyState;
+            window.__syncTripsTableHead = syncTripsTableHead;
 
             if (window.__bindTripsResultLinks) window.__bindTripsResultLinks(document);
             if (window.animateCountups) window.animateCountups(document, null);
