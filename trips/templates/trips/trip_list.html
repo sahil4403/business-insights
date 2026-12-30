@@ -1300,23 +1300,53 @@
         body.trips-web .tw-table-card { border-radius: 16px; }
         body.trips-web .tw-rows-scroll { overflow-x: hidden; }
     }
-    /* AJAX tab/results swap (web + mobile) */
-    body.trips-web .tw-results { position: relative; will-change: transform, opacity; }
-    body.trips-web .tw-results.is-loading { opacity: .72; }
-    body.trips-web .tw-results.tw-swap-out-left  { animation: twSwapOutLeft 300ms cubic-bezier(0.32,0.72,0,1) both; }
-    body.trips-web .tw-results.tw-swap-out-right { animation: twSwapOutRight 300ms cubic-bezier(0.32,0.72,0,1) both; }
-    body.trips-web .tw-results.tw-swap-in-left   { animation: twSwapInLeft 300ms cubic-bezier(0.32,0.72,0,1) both; }
-    body.trips-web .tw-results.tw-swap-in-right  { animation: twSwapInRight 300ms cubic-bezier(0.32,0.72,0,1) both; }
-    @keyframes twSwapOutLeft  { from { opacity:1; transform:translateX(0); }    to { opacity:0; transform:translateX(-24px); } }
-    @keyframes twSwapOutRight { from { opacity:1; transform:translateX(0); }    to { opacity:0; transform:translateX(24px); } }
-    @keyframes twSwapInLeft   { from { opacity:0; transform:translateX(24px); } to { opacity:1; transform:translateX(0); } }
-    @keyframes twSwapInRight  { from { opacity:0; transform:translateX(-24px);} to { opacity:1; transform:translateX(0); } }
+    /* ===== LIST-ONLY SKELETON (All/Delivery/Stock tabs + Prev/Next) =====
+       Only the trip rows/cards swap: summary cards, Search/Export, tabs,
+       header and Prev/Next stay in place. Rows fade out 120ms, get a
+       left-to-right shimmering skeleton (1.2s loop), then fade in 250ms. */
+    body.trips-web {
+        --tw-skel-base: rgb(var(--tw-surface-container-high) / .62);
+        --tw-skel-hi: rgb(var(--tw-highlight) / .92);
+    }
+    html[data-theme="dark"] body.trips-web {
+        --tw-skel-base: rgb(var(--tw-surface-container-high) / .95);
+        --tw-skel-hi: rgb(var(--tw-highlight) / .16);
+    }
+    body.trips-web .tw-skel {
+        position: relative;
+        display: block;
+        overflow: hidden;
+        background: var(--tw-skel-base);
+        border-radius: 4px;
+        flex-shrink: 0;
+    }
+    body.trips-web .tw-skel::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent 0%, var(--tw-skel-hi) 50%, transparent 100%);
+        transform: translateX(-100%);
+        animation: twListShimmer 1.2s linear infinite;
+        will-change: transform;
+    }
+    @keyframes twListShimmer {
+        from { transform: translateX(-100%); }
+        to { transform: translateX(100%); }
+    }
+    body.trips-web .tw-skel-line { border-radius: 4px; }
+    body.trips-web .tw-skel-circle { width: 40px; height: 40px; border-radius: 999px; }
+    body.trips-web .tw-skel-pill { border-radius: 999px; }
+    body.trips-web .tw-table tbody tr.tw-skel-row { height: var(--tw-skel-row-h, 68px); }
+    body.trips-web .tw-table tbody tr.tw-skel-row:hover {
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+    body.trips-web .tw-m-skel-row { pointer-events: none; }
     @media (prefers-reduced-motion: reduce) {
-        body.trips-web .tw-results.tw-swap-out-left,
-        body.trips-web .tw-results.tw-swap-out-right,
-        body.trips-web .tw-results.tw-swap-in-left,
-        body.trips-web .tw-results.tw-swap-in-right { animation: none !important; }
-        body.trips-web .tw-results.is-loading { opacity: .72; }
+        body.trips-web .tw-skel::after {
+            animation: none !important;
+            display: none !important;
+        }
     }
 
     /* ================= MOBILE (matches approved mobile mock) ================= */
@@ -3582,7 +3612,323 @@ function downloadExportCsv() {
         }
         window.animateCountups = animateCountups;
 
-        function __replaceTripsFromDoc(doc, url, opts) {
+        // ===== LIST-ONLY SKELETON STATE (tabs + Prev/Next AJAX) =====
+        var __tripSkel = {
+            reqId: 0,
+            abort: null,
+            phase: 'idle', // idle | fadeout | skeleton
+            fadeTimer: null,
+            swapTimer: null,
+            enterTimer: null,
+            skeletonAt: 0,
+            original: null,
+            pending: null
+        };
+
+        function __tripListEls() {
+            var results = document.getElementById('tripsResults');
+            var rowsScroll = document.getElementById('tripsRowsScroll') || document.getElementById('tripsTableContainer');
+            return {
+                results: results,
+                rowsScroll: rowsScroll,
+                tbody: results ? results.querySelector('.tw-table tbody') : null,
+                mobile: document.getElementById('tripMobileScroll')
+            };
+        }
+        function __captureTripListOriginal(els) {
+            var tab = window.__currentTripTab || 'all';
+            var txMap = { all: 'ALL', delivery: 'CUSTOMER_DELIVERY', stock: 'INTERNAL_STOCK' };
+            return {
+                tbody: els.tbody ? els.tbody.innerHTML : null,
+                mobile: els.mobile ? els.mobile.innerHTML : null,
+                scrollTop: els.rowsScroll ? els.rowsScroll.scrollTop : 0,
+                tab: tab,
+                txValue: txMap[tab] || 'ALL'
+            };
+        }
+        function __measureTripSkeleton(els) {
+            var rowHDesktop = 68;
+            var rowHMobile = 65;
+            if (els.tbody) {
+                var trs = els.tbody.querySelectorAll('tr');
+                for (var i = 0; i < trs.length; i++) {
+                    if (trs[i].cells && trs[i].cells.length > 1 && !trs[i].querySelector('.tw-empty')) {
+                        var dh = Math.round(trs[i].getBoundingClientRect().height);
+                        if (dh > 0) rowHDesktop = dh;
+                        break;
+                    }
+                }
+            }
+            if (els.mobile) {
+                var mr = els.mobile.querySelector('.tw-m-row');
+                if (mr) {
+                    var mh = Math.round(mr.getBoundingClientRect().height);
+                    if (mh > 0) rowHMobile = mh;
+                }
+            }
+            var rowsH = els.rowsScroll ? els.rowsScroll.clientHeight : 0;
+            if (rowsH <= 0) rowsH = 560;
+            var theadH = 0;
+            if (els.results) {
+                var thead = els.results.querySelector('.tw-table thead');
+                if (thead) {
+                    var th = Math.round(thead.getBoundingClientRect().height);
+                    if (th > 0) theadH = th;
+                }
+            }
+            return {
+                rowHDesktop: rowHDesktop,
+                rowHMobile: rowHMobile,
+                countDesktop: Math.max(1, Math.ceil(Math.max(0, rowsH - theadH) / rowHDesktop)),
+                countMobile: Math.max(1, Math.ceil(rowsH / rowHMobile))
+            };
+        }
+        function __buildDesktopSkeletonRows(count) {
+            var html = '';
+            for (var i = 0; i < count; i++) {
+                var v = i % 4;
+                html += '<tr class="tw-skel-row" aria-hidden="true">' +
+                    '<td class="px-4 py-4 whitespace-nowrap">' +
+                        '<span class="tw-skel tw-skel-line" style="width:' + (84 - v * 8) + 'px;height:14px"></span>' +
+                        '<span class="tw-skel tw-skel-line" style="width:' + (56 - v * 4) + 'px;height:12px;margin-top:4px"></span>' +
+                    '</td>' +
+                    '<td class="px-3 py-4">' +
+                        '<span class="tw-skel tw-skel-line" style="width:' + (76 - v * 7) + '%;max-width:124px;height:18px"></span>' +
+                        '<span class="tw-skel tw-skel-line" style="width:' + (54 - v * 5) + '%;max-width:92px;height:12px;margin-top:5px"></span>' +
+                    '</td>' +
+                    '<td class="px-3 py-4">' +
+                        '<span class="tw-skel tw-skel-line" style="width:' + (66 - v * 6) + 'px;height:14px"></span>' +
+                    '</td>' +
+                    '<td class="px-3 py-4">' +
+                        '<span class="tw-skel tw-skel-line" style="width:' + (80 - v * 7) + 'px;height:14px"></span>' +
+                        '<span class="tw-skel tw-skel-line" style="width:' + (50 - v * 4) + 'px;height:12px;margin-top:4px"></span>' +
+                    '</td>' +
+                    '<td class="px-3 py-4 text-right whitespace-nowrap">' +
+                        '<span class="tw-skel tw-skel-line" style="width:' + (76 - v * 5) + 'px;height:14px;margin-left:auto"></span>' +
+                    '</td>' +
+                    '<td class="px-3 py-4 text-right whitespace-nowrap">' +
+                        '<span class="tw-skel tw-skel-line" style="width:' + (76 - v * 5) + 'px;height:14px;margin-left:auto"></span>' +
+                    '</td>' +
+                    '<td class="px-3 py-4 text-right whitespace-nowrap">' +
+                        '<span class="tw-skel tw-skel-line" style="width:' + (68 - v * 4) + 'px;height:16px;margin-left:auto"></span>' +
+                    '</td>' +
+                    '<td class="px-3 py-4 text-center">' +
+                        '<div class="tw-status-cell">' +
+                            '<span class="tw-skel tw-skel-line" style="width:' + (62 - v * 4) + 'px;height:14px"></span>' +
+                            '<span class="tw-skel tw-skel-pill" style="width:' + (54 - v * 3) + 'px;height:20px"></span>' +
+                        '</div>' +
+                    '</td>' +
+                    '<td class="px-4 py-4 text-right whitespace-nowrap">' +
+                        '<div class="tw-actions-cell">' +
+                            '<span class="tw-skel tw-skel-pill" style="width:52px;height:24px"></span>' +
+                            (v % 2 === 0 ? '<span class="tw-skel tw-skel-pill" style="width:44px;height:24px"></span>' : '') +
+                        '</div>' +
+                    '</td>' +
+                '</tr>';
+            }
+            return html;
+        }
+        function __buildMobileSkeletonRows(count) {
+            var html = '';
+            for (var i = 0; i < count; i++) {
+                var v = i % 4;
+                html += '<div class="tw-m-row tw-m-skel-row" aria-hidden="true">' +
+                    '<div class="tw-m-row-main">' +
+                        '<span class="tw-skel tw-skel-circle"></span>' +
+                        '<div class="tw-m-row-info" style="flex:1 1 auto">' +
+                            '<span class="tw-skel tw-skel-line" style="width:' + (94 - v * 10) + 'px;height:16px"></span>' +
+                            '<span class="tw-skel tw-skel-line" style="width:' + (126 - v * 12) + 'px;max-width:100%;height:11px;margin-top:5px"></span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="tw-m-row-side">' +
+                        '<div class="tw-m-row-figures">' +
+                            '<span class="tw-skel tw-skel-line" style="width:' + (64 - v * 4) + 'px;height:16px;margin-left:auto"></span>' +
+                            '<span class="tw-skel tw-skel-line" style="width:' + (44 - v * 3) + 'px;height:11px;margin-top:5px;margin-left:auto"></span>' +
+                        '</div>' +
+                        '<span class="tw-skel" style="width:14px;height:14px;border-radius:4px"></span>' +
+                    '</div>' +
+                '</div>';
+            }
+            return html;
+        }
+        function __lockTripSkelColumns(els) {
+            // Freeze desktop column widths while skeleton rows are shown so the
+            // real table header never shifts horizontally.
+            if (!els.results) return;
+            var table = els.results.querySelector('.tw-table');
+            if (!table || table.dataset.skelCols === '1') return;
+            var ths = table.querySelectorAll('thead th');
+            if (!ths.length) return;
+            var cg = document.createElement('colgroup');
+            for (var i = 0; i < ths.length; i++) {
+                var w = ths[i].getBoundingClientRect().width;
+                if (!w) return;
+                var col = document.createElement('col');
+                col.style.width = w.toFixed(2) + 'px';
+                cg.appendChild(col);
+            }
+            var oldCg = table.querySelector('colgroup');
+            if (oldCg) oldCg.remove();
+            table.insertBefore(cg, table.firstChild);
+            table.style.tableLayout = 'fixed';
+            table.dataset.skelCols = '1';
+        }
+        function __unlockTripSkelColumns(els) {
+            if (!els || !els.results) return;
+            var table = els.results.querySelector('.tw-table');
+            if (!table || table.dataset.skelCols !== '1') return;
+            var cg = table.querySelector('colgroup');
+            if (cg) cg.remove();
+            table.style.tableLayout = '';
+            if (!table.getAttribute('style')) table.removeAttribute('style');
+            delete table.dataset.skelCols;
+        }
+        function __showTripListSkeleton() {
+            __tripSkel.fadeTimer = null;
+            var els = __tripListEls();
+            if (!els.tbody && !els.mobile) return;
+            var m = __measureTripSkeleton(els);
+            if (els.tbody) {
+                __lockTripSkelColumns(els);
+                els.tbody.style.setProperty('--tw-skel-row-h', m.rowHDesktop + 'px');
+                els.tbody.innerHTML = __buildDesktopSkeletonRows(m.countDesktop);
+            }
+            if (els.mobile) {
+                els.mobile.innerHTML = __buildMobileSkeletonRows(m.countMobile);
+            }
+            if (els.rowsScroll) els.rowsScroll.scrollTop = 0;
+            [els.tbody, els.mobile].forEach(function (el) {
+                if (!el) return;
+                el.style.transition = 'none';
+                el.style.opacity = '1';
+            });
+            __tripSkel.phase = 'skeleton';
+            __tripSkel.skeletonAt = Date.now();
+            if (__tripSkel.pending) __scheduleTripListSwap(__tripSkel.pending);
+        }
+        function __beginTripListLoading() {
+            var st = __tripSkel;
+            clearTimeout(st.enterTimer);
+            st.enterTimer = null;
+            if (st.phase === 'idle') {
+                var els = __tripListEls();
+                if (!els.tbody && !els.mobile) return;
+                st.original = __captureTripListOriginal(els);
+                st.phase = 'fadeout';
+                st.pending = null;
+                [els.tbody, els.mobile].forEach(function (el) {
+                    if (!el) return;
+                    el.style.transition = 'opacity 120ms linear';
+                });
+                if (els.rowsScroll) void els.rowsScroll.offsetHeight;
+                [els.tbody, els.mobile].forEach(function (el) {
+                    if (!el) return;
+                    el.style.opacity = '0';
+                });
+                st.fadeTimer = setTimeout(__showTripListSkeleton, 120);
+            } else {
+                // Already fading/showing skeleton for an older request: keep it
+                // on screen and discard the older scheduled swap.
+                clearTimeout(st.swapTimer);
+                st.swapTimer = null;
+                st.pending = null;
+            }
+        }
+        function __fadeInTripRows(els) {
+            clearTimeout(__tripSkel.enterTimer);
+            __tripSkel.enterTimer = null;
+            [els.tbody, els.mobile].forEach(function (el) {
+                if (!el) return;
+                el.style.transition = 'none';
+                el.style.opacity = '0';
+            });
+            if (els.rowsScroll) void els.rowsScroll.offsetHeight;
+            [els.tbody, els.mobile].forEach(function (el) {
+                if (!el) return;
+                el.style.transition = 'opacity 250ms ease';
+                el.style.opacity = '1';
+            });
+            __tripSkel.enterTimer = setTimeout(function () {
+                __tripSkel.enterTimer = null;
+                if (__tripSkel.phase !== 'idle') return;
+                var cur = __tripListEls();
+                [cur.tbody, cur.mobile].forEach(function (el) {
+                    if (!el) return;
+                    el.style.transition = '';
+                    el.style.opacity = '';
+                    if (!el.style.cssText) el.removeAttribute('style');
+                });
+            }, 270);
+        }
+        function __tripListFail() {
+            var st = __tripSkel;
+            clearTimeout(st.fadeTimer);
+            clearTimeout(st.swapTimer);
+            clearTimeout(st.enterTimer);
+            st.fadeTimer = st.swapTimer = st.enterTimer = null;
+            st.pending = null;
+            var phase = st.phase;
+            var original = st.original;
+            st.phase = 'idle';
+            st.original = null;
+            st.skeletonAt = 0;
+            var els = __tripListEls();
+            if (!els.tbody && !els.mobile) return;
+            if (phase === 'fadeout') {
+                // Content never got replaced: just bring it back.
+                [els.tbody, els.mobile].forEach(function (el) {
+                    if (!el) return;
+                    el.style.transition = 'opacity 120ms ease';
+                    el.style.opacity = '1';
+                });
+                st.enterTimer = setTimeout(function () {
+                    st.enterTimer = null;
+                    if (st.phase !== 'idle') return;
+                    var cur = __tripListEls();
+                    [cur.tbody, cur.mobile].forEach(function (el) {
+                        if (!el) return;
+                        el.style.transition = '';
+                        el.style.opacity = '';
+                        if (el === cur.mobile && el.style.height) return;
+                        if (!el.style.cssText) el.removeAttribute('style');
+                    });
+                }, 150);
+                return;
+            }
+            if (phase === 'skeleton' && original) {
+                __unlockTripSkelColumns(els);
+                if (els.tbody) {
+                    if (original.tbody !== null) els.tbody.innerHTML = original.tbody;
+                    els.tbody.style.removeProperty('--tw-skel-row-h');
+                }
+                if (els.mobile && original.mobile !== null) els.mobile.innerHTML = original.mobile;
+                if (els.rowsScroll) els.rowsScroll.scrollTop = original.scrollTop || 0;
+                if (original.tab) __setActiveTripTab(original.tab);
+                var form = document.getElementById('tripFiltersForm');
+                var tx = form ? form.querySelector('input[name="transaction_type"]') : null;
+                if (tx && original.txValue !== null) tx.value = original.txValue;
+                if (els.results) __bindTripsResultLinks(els.results);
+                __fadeInTripRows(els);
+                if (window.__setTripsStickyTop) window.__setTripsStickyTop();
+                else if (window.__updateTripsStickyLayout) window.__updateTripsStickyLayout();
+            }
+        }
+        function __scheduleTripListSwap(pending) {
+            clearTimeout(__tripSkel.swapTimer);
+            __tripSkel.swapTimer = null;
+            if (!pending || pending.reqId !== __tripSkel.reqId) return;
+            var elapsed = Date.now() - (__tripSkel.skeletonAt || Date.now());
+            var delay = Math.max(0, 250 - elapsed);
+            __tripSkel.swapTimer = setTimeout(function () {
+                __tripSkel.swapTimer = null;
+                if (__tripSkel.phase !== 'skeleton') return;
+                if (!__tripSkel.pending || __tripSkel.pending.reqId !== __tripSkel.reqId) return;
+                var p = __tripSkel.pending;
+                __tripSkel.pending = null;
+                __applyTripsFromDoc(p.doc, p.url, p.opts);
+            }, delay);
+        }
+        function __applyTripsFromDoc(doc, url, opts) {
             var nextResults = doc.getElementById('tripsResults');
             var curResults = document.getElementById('tripsResults');
             if (!nextResults || !curResults) { window.location.href = url; return; }
@@ -3608,35 +3954,46 @@ function downloadExportCsv() {
                 if (curTx) curTx.value = map[nextSeg.dataset.active] || curTx.value;
             }
 
-            var doSwap = function () {
-                __cancelCountups(curResults);
-                curResults.innerHTML = nextResults.innerHTML;
-                curResults.classList.remove('is-loading','tw-swap-out-left','tw-swap-out-right','tw-swap-in-left','tw-swap-in-right');
-                if (opts && opts.swap) {
-                    var inClass = (opts.direction === 'right') ? 'tw-swap-in-right' : 'tw-swap-in-left';
-                    curResults.classList.add(inClass);
-                    setTimeout(function(){ curResults.classList.remove(inClass); }, 320);
-                }
-                __bindTripsResultLinks(curResults);
-                animateCountups(document, prevCountupValues);
-                var rowsScroll = document.getElementById('tripsRowsScroll') || document.getElementById('tripsTableContainer');
-                if (rowsScroll) rowsScroll.scrollTop = 0;
-                if (window.__setTripsStickyTop) window.__setTripsStickyTop();
-                else if (window.__updateTripsStickyLayout) window.__updateTripsStickyLayout();
-            };
-
-            if (opts && opts.swap) {
-                var outClass = (opts.direction === 'right') ? 'tw-swap-out-right' : 'tw-swap-out-left';
-                curResults.classList.remove('tw-swap-out-left','tw-swap-out-right','tw-swap-in-left','tw-swap-in-right');
-                curResults.classList.add(outClass);
-                // Keep old content visible briefly, then swap.
-                setTimeout(function(){
-                    curResults.classList.remove(outClass);
-                    doSwap();
-                }, 150);
-            } else {
-                doSwap();
+            __cancelCountups(curResults);
+            // Surgical in-place updates: keep outer containers/heights stable.
+            // Summary, table header meta and pagination refresh without a skeleton;
+            // only rows/cards had the skeleton state.
+            var readyEls = __tripListEls();
+            __unlockTripSkelColumns(readyEls);
+            if (readyEls.tbody) {
+                var nextTbody = nextResults.querySelector('.tw-table tbody');
+                if (nextTbody) readyEls.tbody.innerHTML = nextTbody.innerHTML;
+                readyEls.tbody.style.removeProperty('--tw-skel-row-h');
             }
+            if (readyEls.mobile) {
+                var nextMobile = nextResults.querySelector('#tripMobileScroll');
+                if (nextMobile) readyEls.mobile.innerHTML = nextMobile.innerHTML;
+            }
+            var swapPairs = [
+                ['.tw-kpi-grid', '.tw-kpi-grid'],
+                ['#tripsHeader', '#tripsHeader'],
+                ['.tw-panel-footer', '.tw-panel-footer']
+            ];
+            swapPairs.forEach(function (pair) {
+                var c = curResults.querySelector(pair[0]);
+                var n = nextResults.querySelector(pair[1]);
+                if (c && n) c.innerHTML = n.innerHTML;
+            });
+            curResults.classList.remove('is-loading','tw-swap-out-left','tw-swap-out-right','tw-swap-in-left','tw-swap-in-right');
+            __bindTripsResultLinks(curResults);
+            animateCountups(document, prevCountupValues);
+
+            var els = readyEls;
+            if (els.rowsScroll) els.rowsScroll.scrollTop = 0;
+
+            __tripSkel.phase = 'idle';
+            __tripSkel.original = null;
+            __tripSkel.skeletonAt = 0;
+            __fadeInTripRows(els);
+
+            if (window.__setTripsStickyTop) window.__setTripsStickyTop();
+            else if (window.__updateTripsStickyLayout) window.__updateTripsStickyLayout();
+            if (els.results) __bindTripsResultLinks(els.results);
 
             if (opts && opts.push) {
                 history.pushState({ tripsAjax: true }, '', url);
@@ -3645,26 +4002,31 @@ function downloadExportCsv() {
 
         function navigateTrips(url, opts) {
             opts = opts || {};
-            var curResults = document.getElementById('tripsResults');
             if (!url) return;
             if (__tripsAbort) { try { __tripsAbort.abort(); } catch(e) {} }
-            __tripsAbort = new AbortController();
-            if (curResults) curResults.classList.add('is-loading');
+            __tripSkel.reqId += 1;
+            var reqId = __tripSkel.reqId;
+            var ctrl = new AbortController();
+            __tripSkel.abort = ctrl;
+            __tripsAbort = ctrl;
+            __beginTripListLoading();
             fetch(url, {
                 headers: { 'X-Requested-With': 'fetch' },
-                signal: __tripsAbort.signal,
+                signal: ctrl.signal,
                 credentials: 'same-origin'
             }).then(function (res) {
                 if (!res.ok) throw new Error('bad status');
                 return res.text();
             }).then(function (html) {
+                if (reqId !== __tripSkel.reqId) return;
                 var doc = new DOMParser().parseFromString(html, 'text/html');
-                __replaceTripsFromDoc(doc, url, opts);
+                if (!doc.getElementById('tripsResults')) throw new Error('bad payload');
+                __tripSkel.pending = { reqId: reqId, doc: doc, url: url, opts: opts };
+                if (__tripSkel.phase === 'skeleton') __scheduleTripListSwap(__tripSkel.pending);
             }).catch(function (err) {
                 if (err && err.name === 'AbortError') return;
-                window.location.href = url; // fallback
-            }).finally(function () {
-                if (curResults) curResults.classList.remove('is-loading');
+                if (reqId !== __tripSkel.reqId) return;
+                __tripListFail();
             });
         }
 
