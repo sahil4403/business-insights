@@ -1480,8 +1480,8 @@
         body.trips-web #scroll-topbar { display: none !important; }
         body.trips-web #app-shell {
             max-width: none !important;
-            /* room for fixed bottom nav (tw-footer-bottom) + sticky pagination footer */
-            padding: 0 12px calc(var(--tw-footer-bottom, 68px) + var(--tw-footer-h, 44px) + 12px + env(safe-area-inset-bottom, 0px)) !important;
+            /* Only enough room so content/footer doesn't hide behind fixed bottom nav. */
+            padding: 0 12px calc(var(--tw-nav-clearance, 74px) + env(safe-area-inset-bottom, 0px)) !important;
         }
 
         /* ---------- COMPACT TRANSLUCENT TOP BAR ---------- */
@@ -2399,6 +2399,7 @@
         body.trips-web {
             --tw-sticky-top: 70px;
             --tw-filter-h: 90px;
+            --tw-nav-clearance: 74px;
         }
         body.trips-web .tw-m-topbar-wrap {
             background: rgb(var(--tw-bg)) !important;
@@ -2436,12 +2437,17 @@
             overflow-y: visible !important;
         }
         body.trips-web .tw-panel-footer {
-            position: sticky !important;
-            bottom: var(--tw-footer-bottom, 82px) !important;
-            z-index: 24 !important;
+            /* Mobile: footer sits AFTER the last row in normal flow (no sticky/
+               fixed overlay). Bottom-nav clearance is handled by #app-shell
+               padding so the footer never hides behind the fixed nav. */
+            position: static !important;
+            bottom: auto !important;
+            top: auto !important;
+            z-index: auto !important;
             background: rgb(var(--tw-surface-lowest)) !important;
             border-radius: 0 0 15px 15px;
-            box-shadow: 0 -6px 16px -10px rgb(var(--tw-shadow) / .18);
+            box-shadow: none !important;
+            margin-top: 0;
         }
         body.trips-web .tw-m-row:first-child { border-top-left-radius: 15px; border-top-right-radius: 15px; }
         /* Filter drawer open: keep the original in-flow page (no sticky) so the
@@ -3797,10 +3803,9 @@ function downloadExportCsv() {
             });
             var footer = document.querySelector('.tw-panel-footer');
             var footerH = footer ? footer.getBoundingClientRect().height : 0;
-            var footerBottom = isMobile
-                ? (parseFloat(window.getComputedStyle(document.body).getPropertyValue('--tw-footer-bottom')) || 0)
-                : 0;
-            var avail = Math.max(rowHDesktop, window.innerHeight - stack - footerH - footerBottom);
+            // Mobile footer is in normal flow (no sticky overlay reserve).
+            var footerBottom = 0;
+            var avail = Math.max(rowHDesktop, window.innerHeight - stack - (isMobile ? 0 : footerH) - footerBottom);
             return {
                 rowHDesktop: rowHDesktop,
                 rowHMobile: rowHMobile,
@@ -4446,12 +4451,16 @@ function toggleDateSort() {
                 body.classList.remove('tw-sticky-fallback');
                 if (mobile) {
                     var bar = document.querySelector('nav.lq-bar');
-                    var barH = visibleHeight(bar) || 62;
-                    var barBottom = 0;
-                    if (bar) barBottom = parseFloat(window.getComputedStyle(bar).bottom) || 0;
-                    body.style.setProperty('--tw-footer-bottom', px(barH + Math.max(0, barBottom) + 8));
-                    var foot = document.querySelector('.tw-panel-footer');
-                    body.style.setProperty('--tw-footer-h', px(visibleHeight(foot) || 44));
+                    var clearance = 74;
+                    if (bar) {
+                        var br = bar.getBoundingClientRect();
+                        var fromBottom = Math.max(0, window.innerHeight - br.top);
+                        if (fromBottom > 0) clearance = fromBottom + 8;
+                    }
+                    // Mobile footer is in normal flow; only clear the fixed bottom nav.
+                    body.style.setProperty('--tw-nav-clearance', px(clearance));
+                    body.style.setProperty('--tw-footer-bottom', '0px');
+                    body.style.removeProperty('--tw-footer-h');
                     return;
                 }
                 var headH = visibleHeight(document.querySelector('.tw-page-head'));
